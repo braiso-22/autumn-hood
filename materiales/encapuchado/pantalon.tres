@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/arpillera.gdshader" id="1_b0x8h"]
+[ext_resource type="Texture2D" path="res://materiales/ruido.tres" id="2_14wuq"]
+[ext_resource type="Texture2D" path="res://assets/encapuchado/trama.png" id="3_ugsye"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_b0x8h")
+shader_parameter/trama = ExtResource("3_ugsye")
+shader_parameter/ruido = ExtResource("2_14wuq")
+shader_parameter/hebra = 0.0026
+shader_parameter/relieve = 0.5
+shader_parameter/claridad = 1.7

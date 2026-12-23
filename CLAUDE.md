@@ -1,0 +1,73 @@
+# Cozy Village
+
+Juego 3D tipo Animal Crossing hecho con Godot 4.8 (edición estándar, GDScript). «Cozy Village» es un nombre provisional.
+
+## Cómo trabajamos
+
+- **El diseño lo dirige el usuario; Claude implementa.** El usuario quiere entender y decidir las abstracciones.
+- **Primero el diseño, después el código.** Cada funcionalidad nueva se diseña antes, entre los dos, en `DESIGN.md` con
+  diagramas mermaid (clases, secuencias, escenas...). Claude pregunta, propone opciones con una recomendación y
+  escribe en el documento solo lo acordado.
+- **No crear escenas, scripts ni recursos hasta que el usuario lo diga explícitamente.**
+- Cada decisión de `DESIGN.md` va numerada, con su porqué y las alternativas descartadas. Si el código y el documento
+  dejan de coincidir, avisar y actualizar el que corresponda.
+
+## Intenciones
+
+Cada vez que el usuario pida una feature o un cambio nuevo, guardarlo en `intenciones/` **antes de empezar a trabajar en ello**,
+sin esperar a que lo pida. Dos hooks de `.claude/settings.json` ayudan: `SessionStart` carga la carpeta al empezar cada sesión
+y `UserPromptSubmit` recuerda esta norma con cada mensaje.
+
+- Un archivo por intención: `intenciones/NNNN-titulo-corto.md`, con el número siguiente al último.
+- Si la petición matiza o amplía una intención que ya existe, actualizar ese archivo en vez de crear otro.
+- No guardar preguntas, dudas ni correcciones pequeñas de algo que ya está en marcha.
+- Guardar una intención no es permiso para implementarla: primero se diseña (ver «Cómo trabajamos»).
+- Mantener el estado al día: `pendiente`, `en diseño`, `en curso`, `hecha` o `descartada` (con el motivo en las notas).
+- Ser breve: las abiertas se cargan enteras en cada sesión. El diseño detallado va en `DESIGN.md`.
+
+```markdown
+# Título
+
+- Estado: pendiente
+- Fecha: AAAA-MM-DD
+
+## Qué se pidió
+
+> Las palabras del usuario.
+
+## Notas
+
+- Para qué sirve, si lo ha dicho, y las decisiones o dudas que afecten a la intención.
+```
+
+## Principios de diseño
+
+- **Top-down**: pensar cómo se va a usar cada abstracción antes de decidir cómo se construye.
+- **Variación por datos y composición, no por subclases**: objetos, muebles, vecinos, etc. son instancias configuradas
+  (en Godot, `Resource` propios y escenas compuestas), no una clase por tipo.
+- **Abstracciones que reduzcan complejidad**: no añadir clases que hoy no aporten nada.
+- **Hacer imposibles los estados imposibles** cuando se pueda. Usar GDScript con tipos estáticos.
+- **Reglas separadas de la presentación**: la lógica del juego no depende de nodos, de la interfaz ni del guardado en disco.
+- **Invariantes en el código, parámetros en datos**: los números que se ajustan al probar el juego (precios, tiempos,
+  tamaños) van en recursos de configuración, no repartidos por los scripts.
+
+## Tests
+
+- Claude escribe tests cuando el usuario los pide.
+- No reescribir ni borrar los tests del usuario sin preguntar. Si uno parece incorrecto, decirlo antes de tocarlo.
+
+## Git
+
+- Repositorio: `braiso-22/autumn-hood` en GitHub, privado. Trabajar directamente en `main`: sin worktrees, ramas ni pull requests.
+
+## Comandos
+
+Godot está en `~/Applications/Godot.app` y no está en el `PATH`.
+
+```shell
+# Abrir el proyecto en el editor
+~/Applications/Godot.app/Contents/MacOS/Godot --editor --path .
+
+# Importar los recursos sin abrir ventana y ver si hay errores
+~/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
+```

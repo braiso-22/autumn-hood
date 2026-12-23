@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/hierba.gdshader" id="1_eqlik"]
+[ext_resource type="Texture2D" path="res://materiales/ruido.tres" id="2_udwee"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_eqlik")
+shader_parameter/ruido = ExtResource("2_udwee")
+shader_parameter/brizna = false

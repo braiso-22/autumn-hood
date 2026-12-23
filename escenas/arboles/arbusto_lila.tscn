@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/arboles/arbusto_lila.glb" id="1_modelo"]
+[ext_resource type="Material" path="res://materiales/casita/hojas.tres" id="2_hojas"]
+[ext_resource type="Material" path="res://materiales/casita/tallo.tres" id="3_interior"]
+[ext_resource type="Material" path="res://materiales/casita/petalo.tres" id="4_flor"]
+
+[node name="ArbustoLila" instance=ExtResource("1_modelo")]
+
+[node name="interior" parent="." index="0"]
+material_override = ExtResource("3_interior")
+
+[node name="hojas" parent="." index="1"]
+material_override = ExtResource("2_hojas")
+
+[node name="flor" parent="." index="2"]
+material_override = ExtResource("4_flor")

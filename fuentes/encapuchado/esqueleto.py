@@ -1,0 +1,69 @@
+# Huesos, reparto de la piel entre ellos y animaciones. El muneco mira hacia -Y; D es su derecha (x<0), I su izquierda
+from nucleo import *
+LADOS=((-1,'D'),(1,'I'))
+def monta(brazo_pt):
+    ar=bpy.data.armatures.new('Esqueleto'); rig=bpy.data.objects.new('Encapuchado',ar); bpy.context.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active=rig; bpy.ops.object.mode_set(mode='EDIT')
+    def hueso(n,a,b,p=None): e=ar.edit_bones.new(n); e.head=a; e.tail=b; e.parent=ar.edit_bones[p] if p else None
+    hueso('raiz',(0,0,0),(0,0,.12)); hueso('cadera',(0,0,.27),(0,0,.36),'raiz'); hueso('torso',(0,0,.36),(0,0,.60),'cadera'); hueso('cabeza',(0,.006,.60),(0,.006,1.0),'torso')
+    hueso('capa_atras',(0,.10,.55),(0,.18,.30),'torso'); hueso('capa_cola',(0,.18,.30),(0,.22,.08),'capa_atras'); hueso('cabo',(.062,-.150,.565),(.075,-.17,.39),'torso')
+    for s,l in LADOS:
+        hueso('capa.'+l,(s*.13,0,.55),(s*.24,0,.12),'torso'); hueso('brazo.'+l,brazo_pt(s,0),brazo_pt(s,1),'torso')
+        hueso('pierna.'+l,(s*.068,.003,.27),(s*.070,.003,.09),'cadera'); hueso('pie.'+l,(s*.070,.004,.085),(s*.085,-.09,.025),'pierna.'+l)
+    bpy.ops.object.mode_set(mode='OBJECT'); return rig
+def peso(pieza,g,p):
+    x,y,z=p; l='DI'[x>0]
+    if g=='cabeza': return {'cabeza':1}
+    if g=='cuello': k=ss(.57,.625,z); return {'cabeza':k,'torso':1-k}
+    if g=='bufanda': return {'torso':1}
+    if g=='cabo': k=ss(.57,.50,z); return {'cabo':k,'torso':1-k}
+    if g=='chaleco': k=ss(.42,.28,z); q=.35*ss(.34,.22,z)*ss(.0,.05,abs(x)); return {'torso':1-k,'cadera':k*(1-q),'pierna.'+l:k*q}
+    if g[:5]=='brazo': k=ss(.57,.50,z); return {'brazo.'+g[5]:k,'torso':1-k}
+    if g[:6]=='pierna': l=g[6]; k=ss(.29,.21,z); q=ss(.105,.075,z); return {'cadera':1-k,'pierna.'+l:k*(1-q),'pie.'+l:k*q}
+    if g=='capa': # cuelga de los hombros: atras, cola y los dos lados
+        az=math.atan2(x,-y); t=ss(.57,.34,z); a=max(-math.cos(az),0)**2; c=ss(.36,.16,z); return {'torso':1-t,'capa_atras':t*a*(1-c),'capa_cola':t*a*c,'capa.'+l:t*(1-a)}
+    raise ValueError(g)
+# la cabeza va algo levantada: la camara mira desde arriba y si no la capucha taparia los ojos
+VEL,ESCALA=2.4,1.3 # velocidad_de_la_animacion en ajustes_jugador.tres y escala del modelo en encapuchado.tscn: si cambian, regenerar
+X,Y,Z=(1,0,0),(0,1,0),(0,0,1); g=math.radians
+def anima(rig):
+    bpy.context.scene.render.fps=30; ad=rig.animation_data_create()
+    def pon(fr,b,rots=(),loc=None): # giros en ejes del muneco, no del hueso
+        pb=rig.pose.bones[b]; pb.rotation_mode='QUATERNION'; R0=pb.bone.matrix_local.to_3x3(); R=Matrix.Identity(3)
+        for ax,an in rots: R=Matrix.Rotation(an,3,Vector(ax))@R
+        pb.rotation_quaternion=(R0.inverted()@R@R0).to_quaternion(); pb.keyframe_insert('rotation_quaternion',frame=fr)
+        if loc is not None: pb.location=R0.inverted()@Vector(loc); pb.keyframe_insert('location',frame=fr)
+    def accion(nombre,N,fn):
+        a=bpy.data.actions.new(nombre); ad.action=a
+        for fr in range(N+1): fn(fr,2*math.pi*fr/N)
+        tr=ad.nla_tracks.new(); tr.name=nombre; st=tr.strips.new(nombre,0,a); st.action_slot=a.slots[0]; ad.action=None
+        for pb in rig.pose.bones: pb.matrix_basis=Matrix.Identity(4)
+    def quieto(fr,t): # respira; la tela llega un poco tarde
+        b=math.sin(t); pon(fr,'cadera',loc=(0,0,0)); pon(fr,'torso',[(X,g(1.0)*b)]); pon(fr,'cabeza',[(X,-g(9)+g(1.3)*math.sin(t-.7)),(Z,g(2.5)*math.sin(t))])
+        pon(fr,'capa_atras',[(X,g(1.6)*math.sin(t-.9))]); pon(fr,'capa_cola',[(X,g(2.0)*math.sin(t-1.5))]); pon(fr,'cabo',[(X,-g(1.5)*max(math.sin(t-.8),0))])
+        for s,l in LADOS: pon(fr,'capa.'+l,[(Y,-s*g(1.0)*(1+math.sin(t-1.0)))]); pon(fr,'brazo.'+l,[(X,g(1.5)*math.sin(t-.5))]); pon(fr,'pierna.'+l,loc=(0,0,0)); pon(fr,'pie.'+l)
+    def piernas(fr,t,h,avance,sube,phi=0): # cada pie pisa en t=0 (derecho) y t=pi (izquierdo) y se queda clavado en el suelo hasta que despega
+        J0=Vector((-.001,-.185)); TAL,PUN=Vector((-.031,-.085)),Vector((.064,-.085)) # tobillo desde la cadera; talon y punta desde el tobillo (adelante, arriba)
+        D=.36; d=D/avance; R=lambda a,v: Vector((v.x*math.cos(a)+v.y*math.sin(a),-v.x*math.sin(a)+v.y*math.cos(a)))
+        def apoyo(w): # w: 0 pisa, 1 despega. Primero gira sobre el talon y al final sobre la punta
+            th=g(-10)*(1-ss(0,.25,w))+g(34)*ss(.5,1,w); piv=TAL if th<0 else PUN; return Vector((.185-D*w,.085))+piv-R(th,piv),th
+        for s,l in LADOS:
+            u=(t/(2*math.pi)+(0 if s<0 else .5))%1
+            if u<d: J,th=apoyo(u/d)
+            else:
+                w=(u-d)/(1-d); (A,ta),(B,tb)=apoyo(1),apoyo(0); m=-.45*avance*(1-d); w2,w3=w*w,w*w*w
+                J=Vector((A.x*(2*w3-3*w2+1)+m*(w3-2*w2+w)+B.x*(3*w2-2*w3)+m*(w3-w2),A.y+(B.y-A.y)*w+sube*math.sin(math.pi*w))); th=ta+(tb-ta)*ss(.15,1,w)+g(22)*math.sin(math.pi*w)*(1-w)
+            v=J-Vector((-.003,h)); a=math.atan2(-v.x,-v.y); q=v-R(a,J0); q=R(-phi,q)
+            pon(fr,'pierna.'+l,[(X,a-phi)],loc=(0,-q.x,q.y)); pon(fr,'pie.'+l,[(X,th-a)])
+        return d
+    def bote(t,d): return -math.cos(4*math.pi*((t/(2*math.pi))%.5-d/2)) # abajo a mitad del apoyo, arriba a mitad del vuelo
+    def andar(fr,t): # trote: a VEL metros por segundo el pie apoyado no se mueve del sitio
+        avance=VEL/ESCALA*20/30; b=bote(t,.36/avance); c=-math.cos(t); s_=math.sin(t); pon(fr,'cadera',[(Y,g(3)*s_)],loc=(0,0,-.010+.017*b)); piernas(fr,t,.27-.010+.017*b,avance,.055)
+        pon(fr,'torso',[(X,g(7)-g(1.5)*b),(Z,-g(9)*c),(Y,-g(2)*s_)]); pon(fr,'cabeza',[(X,-g(15)+g(1.5)*bote(t-.5,.29)),(Z,g(4)*c),(Y,-g(3)*math.sin(t-.4))])
+        pon(fr,'capa_atras',[(X,g(11)-g(5)*bote(t-.5,.29)),(Y,g(4)*math.sin(t-.7))]); pon(fr,'capa_cola',[(X,g(10)-g(8)*bote(t-.9,.29)),(Y,g(6)*math.sin(t-1.4))]); pon(fr,'cabo',[(X,-g(7)+g(6)*bote(t-.6,.29)),(Y,g(6)*math.sin(t-.6))])
+        for s,l in LADOS: q=-s; pon(fr,'brazo.'+l,[(X,g(3)-g(7)*c*q),(Y,s*g(5))]); pon(fr,'capa.'+l,[(X,g(7)+g(5)*c*q),(Y,-s*(g(5)-g(3)*bote(t-.6,.29)))])
+    def dash(fr,t): # sprint echado hacia delante, con la tela volando detras; el juego lo acelera (dash_pasos_por_segundo)
+        avance=1.5/ESCALA; b=bote(t,.36/avance); c,v=-math.cos(t),math.sin(t); phi=g(8); pon(fr,'cadera',[(X,phi)],loc=(0,0,-.022+.012*b)); piernas(fr,t,.27-.022+.012*b,avance,.080,phi)
+        pon(fr,'torso',[(X,g(16)),(Z,-g(12)*c)]); pon(fr,'cabeza',[(X,-g(24)),(Z,g(3)*c)]); pon(fr,'capa_atras',[(X,g(26)+g(3)*math.sin(2*t))]); pon(fr,'capa_cola',[(X,g(18)+g(7)*math.sin(2*t-1))]); pon(fr,'cabo',[(X,g(20)+g(6)*v)])
+        for s,l in LADOS: q=-s; pon(fr,'brazo.'+l,[(X,g(12)-g(8)*c*q),(Y,s*g(5))]); pon(fr,'capa.'+l,[(X,g(20)+g(4)*math.sin(2*t)),(Y,-s*g(5))])
+    accion('dash-loop',12,dash); accion('quieto-loop',90,quieto); accion('andar-loop',20,andar)

@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/personaje.gdshader" id="1_tvpev"]
+[ext_resource type="Texture2D" path="res://materiales/ruido.tres" id="2_62gm5"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tvpev")
+shader_parameter/ruido = ExtResource("2_62gm5")
+shader_parameter/rugosidad = 1.0
+shader_parameter/pelusa = 0.1
+shader_parameter/grano = 0.16
+shader_parameter/claridad = 1.6

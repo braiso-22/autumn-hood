@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/pintado.gdshader" id="1_51xl6"]
+[ext_resource type="Texture2D" path="res://materiales/ruido.tres" id="2_twl8c"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_51xl6")
+shader_parameter/ruido = ExtResource("2_twl8c")
+shader_parameter/rugosidad = 0.92
+shader_parameter/pincel = 0.34
+shader_parameter/escala = Vector3(0.45, 0.8, 0.45)
+shader_parameter/desgaste = 0.0
+shader_parameter/musgo = 0.6
+shader_parameter/suciedad = 0.7

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/arboles/abeto_viejo.glb" id="1_modelo"]
+[ext_resource type="Material" path="res://materiales/arboles/madera.tres" id="2_madera"]
+[ext_resource type="Material" path="res://materiales/arboles/hojas.tres" id="3_hojas"]
+[ext_resource type="Material" path="res://materiales/arboles/interior.tres" id="4_interior"]
+
+[node name="AbetoViejo" groups=["se_transparenta"] instance=ExtResource("1_modelo")]
+
+[node name="madera" parent="." index="0"]
+material_override = ExtResource("2_madera")
+
+[node name="interior" parent="." index="1"]
+material_override = ExtResource("4_interior")
+
+[node name="hojas" parent="." index="2"]
+material_override = ExtResource("3_hojas")

@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/encapuchado.gdshader" id="1_f0awy"]
+[ext_resource type="Texture2D" path="res://assets/encapuchado/encapuchado_cabeza.png" id="2_4mxwi"]
+[ext_resource type="Texture2D" path="res://materiales/ruido.tres" id="3_lqhji"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_f0awy")
+shader_parameter/dibujo = ExtResource("2_4mxwi")
+shader_parameter/ruido = ExtResource("3_lqhji")
+shader_parameter/capucha = 1.0
+shader_parameter/fuerza = 2.2
