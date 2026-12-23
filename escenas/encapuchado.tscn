@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/jugador.gd" id="1_7m8ox"]
 [ext_resource type="Resource" path="res://configuracion/ajustes_jugador.tres" id="2_wocfd"]
+[ext_resource type="Script" path="res://scripts/pestaneo.gd" id="13_pestaneo"]
 [ext_resource type="PackedScene" path="res://assets/encapuchado/encapuchado.glb" id="3_wu4q5"]
 [ext_resource type="Material" path="res://materiales/encapuchado/tela.tres" id="4_obe7m"]
 [ext_resource type="Material" path="res://materiales/encapuchado/cara.tres" id="5_33qg3"]
@@ -79,5 +80,9 @@ unit_size = 14.0
 max_polyphony = 6
 script = ExtResource("10_pasos")
 animacion = NodePath("../Modelo/AnimationPlayer")
+
+[node name="Pestaneo" type="Node" parent="." node_paths=PackedStringArray("cabeza")]
+script = ExtResource("13_pestaneo")
+cabeza = NodePath("../Modelo/Encapuchado/Skeleton3D/cabeza")
 
 [editable path="Modelo"]

@@ -7,7 +7,7 @@ uniform vec2 centro = vec2(0.36, -0.13);  // ojo, en radianes
 uniform vec2 radio = vec2(0.066, 0.098);
 uniform vec3 brillo : source_color = vec3(1.0, 0.84, 0.52);
 uniform float fuerza = 1.25;
-uniform float abierto = 1.0;   // para parpadear
+instance uniform float abierto = 1.0;   // para parpadear, propio de cada personaje
 void fragment() {
 	vec3 c = COLOR.rgb * texture(dibujo, UV).rgb * (1.0 + (texture(ruido, UV * vec2(6.0, 3.0)).r - 0.5) * 0.10);
 	float el = (0.5 - UV.y) * PI, az = (UV.x - 0.5) * TAU * cos(el * 0.85);
