@@ -1,6 +1,6 @@
 # Correr y dash
 
-- Estado: hecha
+- Estado: en curso
 - Fecha: 2026-12-23
 
 ## Qué se pidió
@@ -18,13 +18,25 @@
 > quiero que en vez de pulsar shift se camine a velocidad normal cuando acabas de pulsar el botón de caminar y que se pase a
 > velocidad rápida cuando llevas un poquito caminado
 
+> haz que en vez de un sprint, si mantengo pulsado el espacio, esa es la velocidad, y hay un círculo azul que se va gastando (se va borrando por
+> quesitos), y cuando se gasta voy a la velocidad lenta de iniciar a andar durante 2 segundos y el círculo azul se pone en gris y no puedo
+> correr; se gasta a 1/4 de círculo cada 2 sec o la subdivisión que digas, 1/8 por sec
+
+> se recupera demasiado pronto del gris y los quesitos, hazlo más lento, el doble
+
+> que la velocidad de gastar sea el doble de recuperar siempre, y en vez de gastar por quesitos que sea porcentaje de círculo, un poquito cada
+> milisegundo
+
 ## Notas
 
 - Shift ya no hace nada: sustituido por la carrera automática. Elegido al implementarlo: empieza a los 0,6 s y tarda 0,4 s en
   alcanzar la velocidad rápida.
 
-- Amplía el movimiento de la 0005. Los números están en `configuracion/ajustes_jugador.tres`.
-- Elegido al implementarlo, por confirmar con el usuario: el dash recorre 3,6 m en 0,4 s (al alargarlo se mantuvo la rapidez), va hacia donde se pulsa (o hacia donde
-  mira si está parado).
-- La recarga es ahora 0; el ajuste se conserva por si se quiere volver a poner.
-- La regla del dash está en `scripts/dash.gd`, separada de las teclas y del personaje.
+- El dash ya no existe: desde el 2026-12-23, Espacio mantenido es un sprint a 9 m/s (la rapidez que tenía el dash) con un círculo de aguante
+  que se vacía poco a poco en 8 s y se rellena siempre a la mitad de velocidad (16 s de vacío a lleno).
+- Al gastarlo, cuatro segundos andando a la velocidad lenta y con el círculo gris. En ese rato se rellena al mismo ritmo, así que al acabar
+  queda un cuarto.
+- Elegido al implementarlo, por confirmar con el usuario: quieto no gasta; el círculo va junto a la cabeza.
+- El círculo se esconde cuando está lleno, a petición del usuario.
+- Amplía el movimiento de la 0005. Los números están en `configuracion/ajustes_jugador.tres`, grupo «Sprint».
+- La regla está en `scripts/aguante.gd`, separada de las teclas y del personaje; el círculo, en `escenas/interfaz/circulo_de_aguante.tscn`.

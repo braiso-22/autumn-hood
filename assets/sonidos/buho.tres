@@ -1,0 +1,13 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/sonidos/buho_1.wav" id="1_solo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/buho_2.wav" id="2_tres"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/buho_3.wav" id="3_doble"]
+
+[resource]
+random_pitch = 1.04
+random_volume_offset_db = 2.0
+streams_count = 3
+stream_0/stream = ExtResource("1_solo")
+stream_1/stream = ExtResource("2_tres")
+stream_2/stream = ExtResource("3_doble")

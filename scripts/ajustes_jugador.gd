@@ -18,13 +18,16 @@ extends Resource
 ## VEL en fuentes/encapuchado/esqueleto.py y regenerar el modelo.
 @export_range(0.1, 10.0, 0.01, "suffix:m/s") var velocidad_de_la_animacion := 2.4
 @export_range(0.0, 1.0, 0.01, "suffix:s") var mezcla_de_animaciones := 0.18
-@export_group("Dash", "dash_")
-@export_range(0.1, 10.0, 0.1, "suffix:m") var dash_distancia := 3.6
-@export_range(0.05, 1.0, 0.01, "suffix:s") var dash_duracion := 0.4
-## Tiempo hasta poder repetirlo, contado desde que termina. Con 0 se pueden encadenar.
-@export_range(0.0, 10.0, 0.1, "suffix:s") var dash_recarga := 0.0
-## Lo rápido que mueve los pies, como en un sprint.
-@export_range(1.0, 30.0, 0.5) var dash_pasos_por_segundo := 12.0
-@export_group("")
-## Lo que tarda en tomar la postura del dash.
-@export_range(0.0, 0.5, 0.01, "suffix:s") var mezcla_del_dash := 0.05
+@export_group("Sprint", "sprint_")
+@export_range(0.1, 20.0, 0.1, "suffix:m/s") var sprint_velocidad := 9.0
+@export_range(0.1, 200.0, 0.5, "suffix:m/s²") var sprint_aceleracion := 45.0
+## Lo que dura el círculo de aguante, de lleno a vacío.
+@export_range(0.5, 60.0, 0.5, "suffix:s") var sprint_duracion := 8.0
+## Cuántas veces más lento se recupera que se gasta. Vale siempre, también cansado.
+@export_range(0.1, 10.0, 0.1) var sprint_lentitud_al_recuperar := 2.0
+## Al gastarlo todo, tiempo que pasa andando despacio y sin poder correr.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var sprint_cansancio := 4.0
+## Lo rápido que mueve los pies.
+@export_range(1.0, 30.0, 0.5) var sprint_pasos_por_segundo := 12.0
+## Lo que tarda en tomar la postura del sprint.
+@export_range(0.0, 0.5, 0.01, "suffix:s") var sprint_mezcla := 0.05

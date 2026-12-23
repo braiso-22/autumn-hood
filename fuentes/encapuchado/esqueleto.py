@@ -62,7 +62,7 @@ def anima(rig):
         pon(fr,'torso',[(X,g(7)-g(1.5)*b),(Z,-g(9)*c),(Y,-g(2)*s_)]); pon(fr,'cabeza',[(X,-g(15)+g(1.5)*bote(t-.5,.29)),(Z,g(4)*c),(Y,-g(3)*math.sin(t-.4))])
         pon(fr,'capa_atras',[(X,g(11)-g(5)*bote(t-.5,.29)),(Y,g(4)*math.sin(t-.7))]); pon(fr,'capa_cola',[(X,g(10)-g(8)*bote(t-.9,.29)),(Y,g(6)*math.sin(t-1.4))]); pon(fr,'cabo',[(X,-g(7)+g(6)*bote(t-.6,.29)),(Y,g(6)*math.sin(t-.6))])
         for s,l in LADOS: q=-s; pon(fr,'brazo.'+l,[(X,g(3)-g(7)*c*q),(Y,s*g(5))]); pon(fr,'capa.'+l,[(X,g(7)+g(5)*c*q),(Y,-s*(g(5)-g(3)*bote(t-.6,.29)))])
-    def dash(fr,t): # sprint echado hacia delante, con la tela volando detras; el juego lo acelera (dash_pasos_por_segundo)
+    def dash(fr,t): # sprint echado hacia delante, con la tela volando detras; el juego lo acelera (sprint_pasos_por_segundo)
         avance=1.5/ESCALA; b=bote(t,.36/avance); c,v=-math.cos(t),math.sin(t); phi=g(8); pon(fr,'cadera',[(X,phi)],loc=(0,0,-.022+.012*b)); piernas(fr,t,.27-.022+.012*b,avance,.080,phi)
         pon(fr,'torso',[(X,g(16)),(Z,-g(12)*c)]); pon(fr,'cabeza',[(X,-g(24)),(Z,g(3)*c)]); pon(fr,'capa_atras',[(X,g(26)+g(3)*math.sin(2*t))]); pon(fr,'capa_cola',[(X,g(18)+g(7)*math.sin(2*t-1))]); pon(fr,'cabo',[(X,g(20)+g(6)*v)])
         for s,l in LADOS: q=-s; pon(fr,'brazo.'+l,[(X,g(12)-g(8)*c*q),(Y,s*g(5))]); pon(fr,'capa.'+l,[(X,g(20)+g(4)*math.sin(2*t)),(Y,-s*g(5))])

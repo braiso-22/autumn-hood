@@ -10,6 +10,11 @@
 [ext_resource type="Script" path="res://scripts/borde.gd" id="8_borde"]
 [ext_resource type="Script" path="res://scripts/seto.gd" id="20_seto"]
 [ext_resource type="Script" path="res://scripts/trama_al_tapar.gd" id="30_trama"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/circulo_de_aguante.tscn" id="31_circulo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/viento.wav" id="32_viento"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/grillos.wav" id="33_grillos"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/buho.tres" id="34_buho"]
+[ext_resource type="Script" path="res://scripts/sonido_a_ratos.gd" id="35_a_ratos"]
 [ext_resource type="PackedScene" path="res://escenas/rocas/roca_a.tscn" id="40_roca_a"]
 [ext_resource type="PackedScene" path="res://escenas/rocas/roca_b.tscn" id="41_roca_b"]
 [ext_resource type="PackedScene" path="res://escenas/rocas/roca_c.tscn" id="42_roca_c"]
@@ -92,6 +97,31 @@ objetivo = NodePath("../Jugador")
 script = ExtResource("30_trama")
 camara = NodePath("../Camara")
 objetivo = NodePath("../Jugador")
+
+[node name="Ambiente" type="Node3D" parent="."]
+
+[node name="Viento" type="AudioStreamPlayer" parent="Ambiente"]
+stream = ExtResource("32_viento")
+volume_db = -11.0
+autoplay = true
+
+[node name="Grillos" type="AudioStreamPlayer" parent="Ambiente"]
+stream = ExtResource("33_grillos")
+volume_db = -24.0
+autoplay = true
+
+[node name="Buho" type="AudioStreamPlayer3D" parent="Ambiente"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.41, 5, -4.21)
+stream = ExtResource("34_buho")
+attenuation_model = 3
+volume_db = -8.0
+script = ExtResource("35_a_ratos")
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+
+[node name="CirculoDeAguante" parent="Interfaz" node_paths=PackedStringArray("camara", "jugador") instance=ExtResource("31_circulo")]
+camara = NodePath("../../Camara")
+jugador = NodePath("../../Jugador")
 
 [node name="Borde" type="Path3D" parent="."]
 curve = SubResource("Curve3D_claro")

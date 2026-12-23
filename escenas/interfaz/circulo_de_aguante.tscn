@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/circulo_de_aguante.gd" id="1_circulo"]
+[ext_resource type="Shader" path="res://shaders/circulo_de_aguante.gdshader" id="2_circulo"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_circulo"]
+resource_local_to_scene = true
+shader = ExtResource("2_circulo")
+
+[node name="CirculoDeAguante" type="ColorRect"]
+material = SubResource("ShaderMaterial_circulo")
+custom_minimum_size = Vector2(40, 40)
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("1_circulo")

@@ -74,6 +74,7 @@ omni_range = 4.5
 
 [node name="Pasos" type="AudioStreamPlayer3D" parent="." node_paths=PackedStringArray("animacion")]
 stream = ExtResource("11_hierba")
+volume_db = -6.4
 unit_size = 14.0
 max_polyphony = 6
 script = ExtResource("10_pasos")
