@@ -1,33 +1,80 @@
 class_name Jugador
 extends CharacterBody3D
-## Personaje que camina con WASD, corre si lleva un rato caminando, esprinta con Espacio mientras
-## le quede aguante y mira hacia donde va.
+## Personaje que camina con WASD, corre si lleva un rato caminando, y mira hacia donde va.
+## La acción principal usa lo que tenga a mano; si no hay nada, esprinta mientras se mantenga pulsada y quede aguante.
 
 ## Por debajo de esta velocidad se considera parado.
 const QUIETO := 0.1
 
 @export var ajustes: AjustesJugador
 
+var mochila := Mochila.new()
+
 var _tiempo_caminando := 0.0
+## La pulsación actual de la acción principal es para esprintar, no para usar algo.
+var _pulsa_para_esprintar := false
+## Hablando, leyendo o llamando a una puerta: no se mueve ni puede usar nada.
+var _ocupado := false
+var _parado := true
+var _giro := 0.0
 
 @onready var aguante := Aguante.new(ajustes)
 
+@onready var _alcance: Alcance = $Alcance
 @onready var _modelo: Node3D = $Modelo
 @onready var _animacion: AnimationPlayer = $Modelo/AnimationPlayer
 
 
 func _physics_process(delta: float) -> void:
-	var entrada := Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_arriba", &"mover_abajo")
-	aguante.avanzar(delta, Input.is_action_pressed(&"esprintar") and not entrada.is_zero_approx())
+	var entrada := Vector2.ZERO if _ocupado else Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_arriba", &"mover_abajo")
+	_pulsa_para_esprintar = _pulsa_para_esprintar and Input.is_action_pressed(&"accion_principal")
+	aguante.avanzar(delta, _pulsa_para_esprintar and not entrada.is_zero_approx())
 	_contar_tiempo_caminando(entrada, delta)
 	var plano := _velocidad_en_el_suelo(entrada, delta)
 	velocity = Vector3(plano.x, velocity.y, plano.y)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	move_and_slide()
+	_parado = entrada.is_zero_approx() and Vector2(velocity.x, velocity.z).length() < QUIETO
 
 	_girar(entrada, delta)
 	_animar()
+
+
+func _unhandled_input(evento: InputEvent) -> void:
+	if _ocupado or not evento.is_action_pressed(&"accion_principal"):
+		return
+	get_viewport().set_input_as_handled()
+	var objeto := interactuable_a_mano()
+	if objeto:
+		var hacia := objeto.global_position - global_position
+		_giro = atan2(hacia.x, hacia.z)
+		objeto.usar()
+	else:
+		_pulsa_para_esprintar = true
+
+
+## Lo que usaría ahora mismo la acción principal. Null si no hay nada o está ocupado.
+func interactuable_a_mano() -> Interactuable:
+	return null if _ocupado else _alcance.mas_cercano()
+
+
+## Ni quiere moverse ni se desliza. Empujando contra algo no está parado, aunque no avance.
+func parado() -> bool:
+	return _parado
+
+
+func guardar(objeto: Objeto) -> void:
+	mochila.guardar(objeto)
+
+
+func ocupar() -> void:
+	_ocupado = true
+	_pulsa_para_esprintar = false
+
+
+func liberar() -> void:
+	_ocupado = false
 
 
 ## Solo vuelve a cero al detenerse, así cambiar de tecla sin parar no corta la carrera.
@@ -62,7 +109,8 @@ func _velocidad_en_el_suelo(entrada: Vector2, delta: float) -> Vector2:
 
 func _girar(entrada: Vector2, delta: float) -> void:
 	if not entrada.is_zero_approx():
-		_modelo.rotation.y = lerp_angle(_modelo.rotation.y, atan2(entrada.x, entrada.y), 1.0 - exp(-ajustes.giro * delta))
+		_giro = atan2(entrada.x, entrada.y)
+	_modelo.rotation.y = lerp_angle(_modelo.rotation.y, _giro, 1.0 - exp(-ajustes.giro * delta))
 
 
 func _animar() -> void:

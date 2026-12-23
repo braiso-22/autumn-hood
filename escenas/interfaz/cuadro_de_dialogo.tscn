@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="1_tema"]
+[ext_resource type="Script" path="res://scripts/cuadro_de_dialogo.gd" id="2_cuadro"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_espacio.tscn" id="3_tecla"]
+
+[node name="CuadroDeDialogo" type="PanelContainer"]
+visible = false
+custom_minimum_size = Vector2(760, 84)
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -104.0
+offset_right = 380.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("1_tema")
+script = ExtResource("2_cuadro")
+
+[node name="Fila" type="HBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Texto" type="Label" parent="Fila"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 21
+vertical_alignment = 1
+autowrap_mode = 2
+visible_characters_behavior = 1
+
+[node name="Seguir" parent="Fila" instance=ExtResource("3_tecla")]
+unique_name_in_owner = true
+size_flags_vertical = 8

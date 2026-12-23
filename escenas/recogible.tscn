@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/interactuable.tscn" id="1_interactuable"]
+[ext_resource type="Script" path="res://scripts/recogible.gd" id="2_recogible"]
+
+[node name="ObjetoEnElSuelo" instance=ExtResource("1_interactuable")]
+sitio_del_aviso = Vector3(0, 0.15, 0)
+color_del_destello = Color(1, 0.66, 0.1, 1)
+se_ve_desde = 7.0
+
+[node name="Recogible" type="Node" parent="." index="1"]
+script = ExtResource("2_recogible")
+
+[connection signal="usado" from="." to="Recogible" method="coger"]

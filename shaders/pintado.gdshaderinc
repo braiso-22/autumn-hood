@@ -19,7 +19,7 @@ float tri(vec3 p, vec3 n) {
 }
 void fragment() {
 #ifdef CON_TRAMA
-	if (oculto > 0.0 && !IN_SHADOW_PASS && en_hueco(FRAGCOORD.xy, VIEWPORT_SIZE.y)) discard; // la sombra sigue entera
+	if (oculto > 0.0 && !IN_SHADOW_PASS && en_hueco(FRAGCOORD.xy, VIEWPORT_SIZE.y, -VERTEX.z)) discard; // la sombra sigue entera
 #endif
 	float a = tri(wp * escala, wn) - 0.5;
 	float b = tri(wp * escala * 4.3 + 0.37, wn) - 0.5;

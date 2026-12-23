@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/recogible.tscn" id="1_recogible"]
+[ext_resource type="Resource" path="res://objetos/carta.tres" id="2_carta"]
+[ext_resource type="Texture2D" path="res://assets/objetos/carta.png" id="3_imagen"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_papel"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+cull_mode = 2
+albedo_texture = ExtResource("3_imagen")
+roughness = 0.95
+metallic_specular = 0.1
+
+[sub_resource type="QuadMesh" id="QuadMesh_hoja"]
+material = SubResource("StandardMaterial3D_papel")
+size = Vector2(0.5, 0.5)
+
+[node name="Carta" instance=ExtResource("1_recogible")]
+sitio_del_aviso = Vector3(0.2, 1.19, 0.03)
+
+[node name="Recogible" parent="." index="1"]
+objeto = ExtResource("2_carta")
+
+[node name="Hoja" type="MeshInstance3D" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, 0.99863, -0.052336, 0, 0.052336, 0.99863, 0, 0.98, 0)
+mesh = SubResource("QuadMesh_hoja")

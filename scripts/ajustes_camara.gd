@@ -1,0 +1,24 @@
+class_name AjustesCamara
+extends Resource
+## Números del zoom de la cámara, para ajustarlos probando el juego sin tocar código.
+## La vista de juego no está aquí: es la que tenga la cámara en la escena.
+
+@export_group("De cerca", "cerca_")
+## Altura del personaje a la que mira la cámara con el zoom al máximo.
+@export_range(0.0, 3.0, 0.01, "suffix:m") var cerca_altura := 1.15
+@export_range(0.3, 10.0, 0.05, "suffix:m") var cerca_distancia := 1.9
+## Cuánto mira hacia abajo con el zoom al máximo: 0 es a la altura de la cara.
+@export_range(-10.0, 60.0, 0.5, "radians_as_degrees") var cerca_inclinacion := deg_to_rad(4.0)
+@export_group("Gestos", "por_")
+# Godot 4.8 entrega dos veces cada gesto del trackpad (la rueda no), así que en la práctica avanzan el doble.
+## Parte del recorrido que avanza cada muesca de la rueda.
+@export_range(0.01, 1.0, 0.01) var por_muesca := 0.12
+## Parte del recorrido que avanza al separar los dedos hasta el doble.
+@export_range(0.1, 5.0, 0.05) var por_pellizco := 0.6
+## Parte del recorrido que avanza cada paso de deslizar dos dedos.
+@export_range(0.005, 1.0, 0.005) var por_deslizar := 0.04
+@export_group("Suavidad", "rapidez_")
+## Lo rápido que la cámara alcanza el zoom pedido.
+@export_range(0.5, 30.0, 0.5) var rapidez_al_acercar := 9.0
+## Lo rápido que vuelve a la vista de juego al echar a andar.
+@export_range(0.5, 30.0, 0.5) var rapidez_al_volver := 5.0
