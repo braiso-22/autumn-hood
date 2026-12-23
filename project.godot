@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Cozy Village"
+config/name="Autumn Hood"
 run/main_scene="res://escenas/pueblo_de_noche.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"

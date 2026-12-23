@@ -1,6 +1,7 @@
-# Cozy Village
+# Autumn Hood
 
-Juego 3D tipo Animal Crossing hecho con Godot 4.8 (edición estándar, GDScript). «Cozy Village» es un nombre provisional.
+Juego 3D tipo Animal Crossing hecho con Godot 4.8 (edición estándar, GDScript). La carpeta local conserva el nombre
+provisional que tuvo al principio, `cozy-village`.
 
 ## Cómo trabajamos
 
