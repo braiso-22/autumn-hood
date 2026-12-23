@@ -42,6 +42,7 @@
 [ext_resource type="PackedScene" path="res://escenas/arboles/abeto_viejo.tscn" id="13_abeto_viejo"]
 [ext_resource type="PackedScene" path="res://escenas/arboles/matorral.tscn" id="25_matorral"]
 [ext_resource type="Script" path="res://scripts/sotobosque.gd" id="26_sotobosque"]
+[ext_resource type="PackedScene" path="res://escenas/pelota.tscn" id="53_pelota"]
 
 [sub_resource type="Curve3D" id="Curve3D_claro"]
 _data = {
@@ -116,6 +117,9 @@ objeto = ExtResource("49_llave")
 [node name="Jugador" parent="." unique_id=1046304468 instance=ExtResource("6_l38xf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0, 3.7)
 
+[node name="Pelota" parent="." instance=ExtResource("53_pelota")]
+transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, 2.3, 0.2, 5)
+
 [node name="Camara" type="Camera3D" parent="." unique_id=107408871 node_paths=PackedStringArray("objetivo")]
 transform = Transform3D(0.9989201, -0.022625064, 0.0405804, 0, 0.87342167, 0.4869647, -0.046461407, -0.4864388, 0.8724784, 0, 8.5, 13.5)
 current = true
@@ -166,6 +170,7 @@ cuadro = NodePath("../CuadroDeDialogo")
 [node name="Borde" type="Path3D" parent="."]
 curve = SubResource("Curve3D_claro")
 script = ExtResource("8_borde")
+alto = 16.0
 
 [node name="Seto" type="Node3D" parent="." node_paths=PackedStringArray("borde")]
 script = ExtResource("20_seto")
@@ -593,6 +598,7 @@ rocas = [NodePath("../Rocas"), NodePath("../Muralla")]
 [connection signal="usado" from="Casita/Pomo" to="Casita/Pomo/Golpes" method="play"]
 [connection signal="usado" from="Casita/Pomo" to="Jugador" method="ocupar"]
 [connection signal="finished" from="Casita/Pomo/Golpes" to="Jugador" method="liberar"]
+[connection signal="acertada" from="Jugador/Patada" to="Camara" method="temblar"]
 [connection signal="recogido" from="Llave/Recogible" to="Jugador" method="guardar"]
 [connection signal="recogido" from="Llave/Recogible" to="Interfaz/EscenaDeHallazgo" method="mostrar"]
 [connection signal="abierto" from="Interfaz/CuadroDeDialogo" to="Jugador" method="ocupar"]
@@ -600,3 +606,4 @@ rocas = [NodePath("../Rocas"), NodePath("../Muralla")]
 
 [editable path="Casita/Carta"]
 [editable path="Llave"]
+[editable path="Jugador"]

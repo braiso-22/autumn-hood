@@ -18,6 +18,8 @@ extends Resource
 ## VEL en fuentes/encapuchado/esqueleto.py y regenerar el modelo.
 @export_range(0.1, 10.0, 0.01, "suffix:m/s") var velocidad_de_la_animacion := 2.4
 @export_range(0.0, 1.0, 0.01, "suffix:s") var mezcla_de_animaciones := 0.18
+## Lo que tarda en empezar a verse la patada. Corto, para que la tecla responda al momento.
+@export_range(0.0, 0.5, 0.01, "suffix:s") var mezcla_de_la_patada := 0.04
 @export_group("Sprint", "sprint_")
 @export_range(0.1, 20.0, 0.1, "suffix:m/s") var sprint_velocidad := 9.0
 @export_range(0.1, 200.0, 0.5, "suffix:m/s²") var sprint_aceleracion := 45.0

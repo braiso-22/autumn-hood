@@ -1,7 +1,7 @@
 class_name Jugador
 extends CharacterBody3D
 ## Personaje que camina con WASD, corre si lleva un rato caminando, y mira hacia donde va.
-## La acción principal usa lo que tenga a mano; si no hay nada, esprinta mientras se mantenga pulsada y quede aguante.
+## Da patadas sin dejar de andar. La acción principal usa lo que tenga a mano; si no hay nada, esprinta mientras se mantenga pulsada y quede aguante.
 
 ## Por debajo de esta velocidad se considera parado.
 const QUIETO := 0.1
@@ -21,6 +21,7 @@ var _giro := 0.0
 @onready var aguante := Aguante.new(ajustes)
 
 @onready var _alcance: Alcance = $Alcance
+@onready var _patada: Patada = $Patada
 @onready var _modelo: Node3D = $Modelo
 @onready var _animacion: AnimationPlayer = $Modelo/AnimationPlayer
 
@@ -42,9 +43,17 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if _ocupado or not evento.is_action_pressed(&"accion_principal"):
+	if _ocupado:
 		return
-	get_viewport().set_input_as_handled()
+	if evento.is_action_pressed(&"accion_principal"):
+		get_viewport().set_input_as_handled()
+		_usar_o_esprintar()
+	elif evento.is_action_pressed(&"patada"):
+		get_viewport().set_input_as_handled()
+		_patada.dar(_rapidez() / ajustes.sprint_velocidad)
+
+
+func _usar_o_esprintar() -> void:
 	var objeto := interactuable_a_mano()
 	if objeto:
 		var hacia := objeto.global_position - global_position
@@ -75,6 +84,11 @@ func ocupar() -> void:
 
 func liberar() -> void:
 	_ocupado = false
+
+
+## Lo que avanza de verdad por el suelo, también si algo lo frena.
+func _rapidez() -> float:
+	return Vector2(get_real_velocity().x, get_real_velocity().z).length()
 
 
 ## Solo vuelve a cero al detenerse, así cambiar de tecla sin parar no corta la carrera.
@@ -111,11 +125,15 @@ func _girar(entrada: Vector2, delta: float) -> void:
 	if not entrada.is_zero_approx():
 		_giro = atan2(entrada.x, entrada.y)
 	_modelo.rotation.y = lerp_angle(_modelo.rotation.y, _giro, 1.0 - exp(-ajustes.giro * delta))
+	_patada.rotation.y = _modelo.rotation.y
 
 
 func _animar() -> void:
-	var rapidez := Vector2(get_real_velocity().x, get_real_velocity().z).length()
-	if rapidez <= QUIETO:
+	var rapidez := _rapidez()
+	if _patada.dando():
+		var velocidad := _animacion.get_animation(&"patada").length / _patada.ajustes.duracion
+		_animacion.play(&"patada", ajustes.mezcla_de_la_patada, velocidad)
+	elif rapidez <= QUIETO:
 		_animacion.play(&"quieto", ajustes.mezcla_de_animaciones)
 	elif aguante.esprintando():
 		# En el modelo, la animación del sprint se llama «dash».

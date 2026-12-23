@@ -66,4 +66,12 @@ def anima(rig):
         avance=1.5/ESCALA; b=bote(t,.36/avance); c,v=-math.cos(t),math.sin(t); phi=g(8); pon(fr,'cadera',[(X,phi)],loc=(0,0,-.022+.012*b)); piernas(fr,t,.27-.022+.012*b,avance,.080,phi)
         pon(fr,'torso',[(X,g(16)),(Z,-g(12)*c)]); pon(fr,'cabeza',[(X,-g(24)),(Z,g(3)*c)]); pon(fr,'capa_atras',[(X,g(26)+g(3)*math.sin(2*t))]); pon(fr,'capa_cola',[(X,g(18)+g(7)*math.sin(2*t-1))]); pon(fr,'cabo',[(X,g(20)+g(6)*v)])
         for s,l in LADOS: q=-s; pon(fr,'brazo.'+l,[(X,g(12)-g(8)*c*q),(Y,s*g(5))]); pon(fr,'capa.'+l,[(X,g(20)+g(4)*math.sin(2*t)),(Y,-s*g(5))])
+    def patada(fr,t): # con la derecha, sin bucle: coge impulso (2), el pie llega en el fotograma 4 de 12 (momento_del_golpe en ajustes_patada.tres), sigue (6) y vuelve
+        def k(*v): i=max(j for j in range(5) if TIEMPOS[j]<=fr); i=min(i,3); return v[i]+(v[i+1]-v[i])*ss(TIEMPOS[i],TIEMPOS[i+1],fr)
+        TIEMPOS=(0,2,4,6,12); c=k(0,8,-13,-9,0); pon(fr,'cadera',[(X,g(c)),(Z,g(k(0,-10,14,10,0)))],loc=(0,k(0,.02,-.05,-.05,0),k(0,-.015,.012,.006,0)))
+        pon(fr,'pierna.D',[(X,g(k(0,48,-88,-72,0)))],loc=(0,0,0)); pon(fr,'pie.D',[(X,g(k(0,25,22,14,0)))]); pon(fr,'pierna.I',[(X,g(k(0,-14,24,20,0)))],loc=(0,0,0)); pon(fr,'pie.I',[(X,g(k(0,4,-8,-8,0)))])
+        pon(fr,'torso',[(X,g(k(0,12,-6,-2,0))),(Z,g(k(0,-14,20,14,0)))]); pon(fr,'cabeza',[(X,g(k(-9,-24,6,0,-9))),(Z,g(k(0,14,-24,-16,0)))])
+        pon(fr,'capa_atras',[(X,g(k(0,-4,30,34,0)))]); pon(fr,'capa_cola',[(X,g(k(0,-8,26,36,0)))]); pon(fr,'cabo',[(X,g(k(0,12,-18,-10,0)))])
+        for s,l in LADOS: q=-s; pon(fr,'brazo.'+l,[(X,g(k(0,-34,46,34,0)*q)),(Y,s*g(k(0,18,30,24,0)))]); pon(fr,'capa.'+l,[(X,g(k(0,0,14,16,0))),(Y,-s*g(k(0,6,16,12,0)))])
+    accion('patada',12,patada)
     accion('dash-loop',12,dash); accion('quieto-loop',90,quieto); accion('andar-loop',20,andar)

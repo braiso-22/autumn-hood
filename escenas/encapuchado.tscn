@@ -14,6 +14,11 @@
 [ext_resource type="Script" path="res://scripts/pasos.gd" id="10_pasos"]
 [ext_resource type="Script" path="res://scripts/alcance.gd" id="12_alcance"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/pasos_hierba.tres" id="11_hierba"]
+[ext_resource type="Script" path="res://scripts/patada.gd" id="14_patada"]
+[ext_resource type="Resource" path="res://configuracion/ajustes_patada.tres" id="15_ajustes_patada"]
+[ext_resource type="Script" path="res://scripts/castanazo.gd" id="16_castanazo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/punetazo.wav" id="17_punetazo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/silbido.wav" id="18_silbido"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wc8rx"]
 radius = 0.3
@@ -21,6 +26,9 @@ height = 1.3
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_alcance"]
 radius = 0.4
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_patada"]
+size = Vector3(1.1, 0.9, 1.1)
 
 [node name="Encapuchado" type="CharacterBody3D" unique_id=1046304468]
 script = ExtResource("1_7m8ox")
@@ -87,6 +95,31 @@ script = ExtResource("12_alcance")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("SphereShape3D_alcance")
 
+[node name="Patada" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+script = ExtResource("14_patada")
+ajustes = ExtResource("15_ajustes_patada")
+
+[node name="Zona" type="CollisionShape3D" parent="Patada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.6)
+shape = SubResource("BoxShape3D_patada")
+
+[node name="Castanazo" type="AudioStreamPlayer3D" parent="Patada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.5)
+stream = ExtResource("17_punetazo")
+volume_db = -0.5
+unit_size = 14.0
+script = ExtResource("16_castanazo")
+ajustes = ExtResource("15_ajustes_patada")
+
+[node name="Silbido" type="AudioStreamPlayer3D" parent="Patada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.5)
+stream = ExtResource("18_silbido")
+volume_db = -4.0
+unit_size = 14.0
+
 [node name="Pasos" type="AudioStreamPlayer3D" parent="." node_paths=PackedStringArray("animacion")]
 stream = ExtResource("11_hierba")
 volume_db = -6.4
@@ -98,5 +131,8 @@ animacion = NodePath("../Modelo/AnimationPlayer")
 [node name="Pestaneo" type="Node" parent="." node_paths=PackedStringArray("cabeza")]
 script = ExtResource("13_pestaneo")
 cabeza = NodePath("../Modelo/Encapuchado/Skeleton3D/cabeza")
+
+[connection signal="acertada" from="Patada" to="Patada/Castanazo" method="sonar"]
+[connection signal="fallada" from="Patada" to="Patada/Silbido" method="play"]
 
 [editable path="Modelo"]

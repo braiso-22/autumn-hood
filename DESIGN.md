@@ -327,3 +327,168 @@ queda una rayita de brillo.
 **D22. Lo anima un nodo aparte, `Pestaneo`, que solo conoce la cabeza.** Mueve el parámetro `abierto` del shader de la cara, que es propio de
 cada personaje aunque compartan material. Los tiempos se ajustan en el nodo, como en `SonidoARatos`.
 - Porqué: `Jugador` no tiene que saber de ojos, y otro personaje pestañea a su ritmo con solo añadirle el nodo.
+
+## Patada y pelota de tela
+
+Intención: [0017](intenciones/0017-golpear-cosas-y-enemigos.md). Estado: implementado y aprobado por el usuario.
+
+En el claro hay una pelota de tela cosida a mano. Con la J se le da una patada y sale disparada con un castañazo. Es el primer golpe del juego
+y la base de los que vengan, también contra los bichos.
+
+### Decisiones
+
+**D23. Las acciones nuevas van en J, K, L y Ñ. La patada es la J.** Se guardan por su sitio en el teclado, como WASD.
+- Porqué: lo decidió el usuario. La mano izquierda mueve y la derecha actúa, y Espacio sigue para usar cosas y esprintar.
+- Descartado: E; clic izquierdo; Espacio según lo que haya delante, que impediría esprintar cerca de un bicho.
+
+**D24. La fuerza depende de lo rápido que se vaya.** Parado es un toque; esprintando, un castañazo enorme.
+- Porqué: aprovecha el sprint y no hay nada nuevo que aprender.
+- Sin esprintar, la pelota sale alta y corta: unos 2 m parado, 3 andando y 5 a la carrera; esprintando, más de 17. Lo pidió el usuario, y
+  así vuelve menos contra el personaje al chutar cerca de una pared.
+- Descartado: siempre la misma fuerza; cargarla manteniendo la tecla.
+
+**D25. El golpe es exagerado.** Al acertar suena seco y fuerte, el juego se congela como mucho una décima de segundo, la cámara tiembla un
+poco y la pelota se aplasta. Todo crece con la fuerza, así que un toque parado casi no se nota.
+- Porqué: es el segundo pilar del [GDD](GDD.md): cada golpe da gusto.
+- El sonido, elegido por el usuario: esprintando, un puñetazo de película, seco y grave. En las patadas más flojas no hay castañazo:
+  suena la pelota, como al botar. La fuerza a partir de la que suena está en `AjustesPatada`.
+- Descartado: el primer castañazo, que sonaba a hojalata; caja china; claqueta de cine, seca o con eco de iglesia o de catedral; un chasquido
+  más bajo para las patadas flojas.
+- Descartado: estilo de dibujos animados, con estrellitas o «¡PAM!»; realista, sin efectos.
+
+**D26. La patada se da en marcha, sin frenar.** No corta la carrera ni el sprint.
+- Porqué: perseguir la pelota tiene que ser ágil.
+- Descartado: que frene un momento; quedarse quieto, como al llamar a la puerta.
+
+**D27. La pelota sale en línea recta desde el personaje hacia ella**, un poco levantada del suelo.
+- Porqué: lo eligió el usuario. Se apunta colocándose, como con una pelota de verdad.
+- Descartado: hacia donde mira el personaje; una mezcla de las dos.
+
+**D28. Andar contra la pelota la empuja suave**, sin castañazo, y se puede llevar con los pies.
+- Descartado: que frene al personaje; que se atraviese.
+
+**D29. Sin nada delante, la patada se da al aire**, con un silbido suave.
+- Porqué: la tecla responde siempre.
+- Descartado: que no haga nada.
+
+**D30. La pelota la hizo la hermana.** Retales de colores de otoño con puntadas gruesas y torcidas. De momento es solo un detalle y ningún
+texto lo cuenta.
+- Porqué: habla de ella antes de saber qué le ha pasado.
+- Descartado: retales sin relación con la historia; una sola tela.
+
+**D31. Lo que se puede golpear lleva un nodo `Golpeable`.** La patada solo conoce ese nodo, y cada cosa decide cómo reacciona.
+- Porqué: un bicho o una roca se podrán golpear añadiendo el nodo, sin tocar la patada. Es como `Recogible` con lo que se coge.
+- Descartado: que la patada pregunte si es una pelota o un bicho; una clase base de la que hereden todos.
+
+**D32. Se golpea en el momento en que el pie llega, no al pulsar.** Si hay varias cosas delante, a la más cercana. Hasta que la patada termina no
+empieza otra, y con un diálogo abierto no hay patada.
+- Porqué: el sonido coincide con lo que se ve.
+- Descartado: golpear al pulsar, que se adelantaría a la animación.
+
+**D33. La pelota no puede salir del claro.** Rebota en el borde, en las rocas y en la casita. Los choques invisibles del borde y de la casita suben hasta
+16 m, más de lo que puede llegar la pelota.
+- Porqué: no hay forma de perderla, así que no hace falta una regla para devolverla.
+- Descartado: que reaparezca al perderse.
+
+**D34. Los números van en `AjustesPatada`**: fuerza hacia delante y hacia arriba, parado y esprintando, duración, momento del golpe y
+congelación, y la fuerza a partir de la que suena. El temblor va en `AjustesCamara` y el alcance es la forma de choque de la patada en la escena del personaje.
+- Porqué: el castañazo se afina probando el juego.
+- Descartado: añadirlos a `AjustesJugador`, que es solo del movimiento.
+
+**D35. Si la pelota rebota y vuelve contra el personaje, se va hacia un lado** en vez de quedarse parada delante. Sale hacia el lado al que ya
+iba; si viene justo de frente, a cualquiera. También si se queda encajada entre el personaje y una pared. Vale para todo lo que ande, también para los bichos que vengan.
+- Porqué: lo pidió el usuario. Chutar de frente a una pared la dejaba quieta entre los dos.
+- Descartado: que atraviese al personaje.
+
+**D36. La pelota suena a hierba, con los mismos sonidos que los pasos**: al botar y cada cierto tramo rodado, más flojo cuanto más despacio va.
+- Porqué: lo pidió el usuario.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Jugador {
+        <<CharacterBody3D>>
+    }
+    class Patada {
+        <<Area3D>>
+        +AjustesPatada ajustes
+        +dar(fuerza)
+        +dando() bool
+        acertada(fuerza)
+        fallada()
+    }
+    class AjustesPatada {
+        <<Resource>>
+        fuerza parado y esprintando
+        cuánto levanta
+        duración y momento del golpe
+        congelación
+    }
+    class Golpeable {
+        <<Area3D>>
+        +golpear(impulso)
+        golpeado(impulso)
+    }
+    class Pelota {
+        <<RigidBody3D>>
+        +recibir(impulso)
+    }
+    class Castanazo {
+        <<AudioStreamPlayer3D>>
+        +sonar(fuerza)
+    }
+    class CamaraSeguimiento {
+        <<Camera3D>>
+        +temblar(fuerza)
+    }
+    Jugador *-- Patada
+    Patada --> AjustesPatada
+    Patada ..> Golpeable : busca el más cercano
+    Pelota *-- Golpeable : hijo
+    Golpeable --> Pelota : golpeado
+    Patada --> Castanazo : acertada
+    Patada --> CamaraSeguimiento : acertada
+```
+
+- `fuerza` va de 0, parado, a 1, esprintando. `impulso` es el empujón, con su dirección.
+- `Castanazo` suena si la patada es fuerte y congela el juego. `Pelota` se mueve, se aplasta, suena y esquiva a quien se le pone delante.
+
+### Una patada
+
+```mermaid
+sequenceDiagram
+    actor P as Quien juega
+    participant J as Jugador
+    participant A as Patada
+    participant G as Golpeable
+    participant B as Pelota
+    participant C as Castanazo
+    participant V as CamaraSeguimiento
+    P->>J: J
+    J->>A: dar(fuerza)
+    Note over J,A: empieza la animación, sin dejar de andar
+    A->>A: espera a que el pie llegue
+    alt algo delante
+        A->>G: golpear(impulso)
+        G->>B: golpeado(impulso)
+        B->>B: sale disparada y se aplasta
+        A->>C: acertada(fuerza)
+        C->>C: congela el juego un instante y, si es fuerte, suena
+        A->>V: acertada(fuerza)
+        V->>V: tiembla
+    else nada
+        A->>A: silbido al aire
+    end
+```
+
+### Lo que hizo falta al implementarlo
+
+- **`Golpeable` es una zona, no un nodo suelto**, como `Interactuable`: así la patada encuentra lo que tiene delante igual que `Alcance`.
+- **La pelota no frena al personaje.** Ella choca con él, pero él no con ella. Si no, se pararía en seco cada vez que la tocara.
+- **Cada patada borra la velocidad que llevara la pelota**, para que la misma patada la mande siempre igual de lejos.
+- **Topes invisibles:** los choques de los arbustos, el buzón y la jardinera acababan en plano a 1,5 o 2 m, y la pelota podía quedarse encima.
+  Ahora suben hasta 16 m, como los de D33.
+- **Detrás de la casita:** quedaba un pasillo de medio metro hasta el borde donde cabía la pelota, pero no el personaje. El choque de la casita
+  llega ahora hasta más allá del borde. Revisados todos los sitios del claro, no queda ninguno donde no se pueda recuperar.
+- La pelota sale de `fuentes/pelota/pelota.py` y los sonidos de `fuentes/sonidos/patada.py`.

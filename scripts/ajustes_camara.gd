@@ -17,6 +17,10 @@ extends Resource
 @export_range(0.1, 5.0, 0.05) var por_pellizco := 0.6
 ## Parte del recorrido que avanza cada paso de deslizar dos dedos.
 @export_range(0.005, 1.0, 0.005) var por_deslizar := 0.04
+@export_group("Temblor", "temblor_")
+## Lo que se mueve la imagen con el golpe más fuerte.
+@export_range(0.0, 1.0, 0.01, "suffix:m") var temblor_tamano := 0.16
+@export_range(0.05, 2.0, 0.01, "suffix:s") var temblor_duracion := 0.28
 @export_group("Suavidad", "rapidez_")
 ## Lo rápido que la cámara alcanza el zoom pedido.
 @export_range(0.5, 30.0, 0.5) var rapidez_al_acercar := 9.0

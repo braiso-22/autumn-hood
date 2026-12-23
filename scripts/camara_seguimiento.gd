@@ -12,6 +12,9 @@ var _distancia: float
 var _descentrado: Vector3
 var _orientacion: Quaternion
 var _orientacion_de_cerca: Quaternion
+## De 1, recién golpeado, a 0, quieta.
+var _temblor := 0.0
+var _fuerza_del_temblor := 0.0
 
 @onready var _zoom := Zoom.new(ajustes)
 
@@ -34,6 +37,12 @@ func _unhandled_input(evento: InputEvent) -> void:
 	_zoom.acercar(cantidad)
 
 
+## La fuerza va de 0 a 1. Un golpe flojo casi no se nota.
+func temblar(fuerza: float) -> void:
+	_temblor = 1.0
+	_fuerza_del_temblor = fuerza * fuerza
+
+
 func _physics_process(delta: float) -> void:
 	_zoom.avanzar(delta, objetivo.parado())
 	var cuanto := _zoom.cuanto()
@@ -41,7 +50,15 @@ func _physics_process(delta: float) -> void:
 	var distancia := _distancia * pow(ajustes.cerca_distancia / _distancia, cuanto)
 	var giro := Basis(_orientacion.slerp(_orientacion_de_cerca, cuanto))
 	var desde_la_cabeza := giro * (Vector3.BACK + _descentrado * (1.0 - cuanto)) * distancia
-	global_transform = Transform3D(giro, objetivo.global_position + Vector3.UP * ajustes.cerca_altura + desde_la_cabeza)
+	var donde := objetivo.global_position + Vector3.UP * ajustes.cerca_altura + desde_la_cabeza
+	global_transform = Transform3D(giro, donde + giro * _sacudida(delta))
+
+
+## Lo que se aparta la cámara de su sitio por un golpe: a los lados y arriba o abajo, cada vez menos.
+func _sacudida(delta: float) -> Vector3:
+	_temblor = move_toward(_temblor, 0.0, delta / ajustes.temblor_duracion)
+	var cuanto := ajustes.temblor_tamano * _fuerza_del_temblor * _temblor * _temblor
+	return Vector3(randf_range(-cuanto, cuanto), randf_range(-cuanto, cuanto), 0.0)
 
 
 ## Parte del recorrido del zoom que pide un gesto; en negativo, aleja. Cero si no es un gesto de zoom.
