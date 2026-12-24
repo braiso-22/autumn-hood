@@ -52,6 +52,20 @@ y `UserPromptSubmit` recuerda esta norma con cada mensaje.
 - **Invariantes en el código, parámetros en datos**: los números que se ajustan al probar el juego (precios, tiempos,
   tamaños) van en recursos de configuración, no repartidos por los scripts.
 
+## README y capturas
+
+`README.md` tiene que dar ganas de jugar, no contar el juego: una frase y unas pocas capturas, que están en `capturas/`. Cuando se termina algo
+nuevo que merece la pena ver y el usuario lo aprueba, su captura o GIF entra en el README sin esperar a que lo pida.
+
+- Pocas, tres o cuatro como mucho. Si entra una y ya hay bastantes, sale la que menos diga, y se borra de `capturas/`.
+- Sin explicar mecánicas ni controles, y sin destripar la historia, los objetos que se encuentran ni las zonas que se descubren.
+- GIF si la gracia está en el movimiento; si no, una imagen.
+- Se captura el juego de verdad, con un guion temporal fuera del proyecto (`--script`) que coloca al personaje y pulsa las teclas. La cámara
+  puede ser otra si así se ve mejor.
+- Para un GIF, `--write-movie ruta/f.png --fixed-fps 50` saca todos los fotogramas, y `ffmpeg` los une con `palettegen` y `paletteuse`:
+  640 px de ancho, 25 fps (50 si se mueve muy rápido), 2 o 3 segundos y menos de 8 MB. Las imágenes, en JPG de 1280 × 720.
+- La ventana del juego tiene que verse entera (`--always-on-top`): tapada, repite fotogramas; y al perder el foco se sueltan las teclas.
+
 ## Tests
 
 - Claude escribe tests cuando el usuario los pide.
