@@ -15,6 +15,8 @@
 [ext_resource type="Material" path="res://materiales/arboles/hojas.tres" id="13_hojas"]
 [ext_resource type="Material" path="res://materiales/arboles/interior.tres" id="14_interior"]
 [ext_resource type="Material" path="res://materiales/arboles/madera.tres" id="15_madera"]
+[ext_resource type="Material" path="res://materiales/casita/musgo.tres" id="16_musgo"]
+[ext_resource type="Material" path="res://materiales/casita/chimenea.tres" id="17_chimenea"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_qmq0h"]
 size = Vector3(4.2, 16, 6)
@@ -99,6 +101,12 @@ material_override = ExtResource("14_interior")
 
 [node name="arbol_wood" parent="Modelo/arbol" index="2"]
 material_override = ExtResource("15_madera")
+
+[node name="musgo" parent="Modelo" index="12"]
+material_override = ExtResource("16_musgo")
+
+[node name="chimenea" parent="Modelo" index="13"]
+material_override = ExtResource("17_chimenea")
 
 [node name="LuzFarol" type="OmniLight3D" parent="." unique_id=1542015055]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 1.6, 2.15)

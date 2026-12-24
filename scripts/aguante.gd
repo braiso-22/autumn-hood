@@ -1,6 +1,6 @@
 class_name Aguante
 extends RefCounted
-## Regla del sprint: se gasta mientras se esprinta y se recupera más despacio al dejarlo. Si se gasta del todo,
+## Regla del sprint: se gasta mientras se esprinta y se recupera al dejarlo. Si se gasta del todo,
 ## durante un rato no se puede esprintar aunque se esté recuperando. No sabe nada de teclas ni de nodos.
 
 var _ajustes: AjustesJugador

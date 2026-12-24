@@ -27,15 +27,17 @@
 > que la velocidad de gastar sea el doble de recuperar siempre, y en vez de gastar por quesitos que sea porcentaje de círculo, un poquito cada
 > milisegundo
 
+> que el círculo de estamina tenga la mitad de contenido y se rellene al doble de velocidad
+
 ## Notas
 
 - Shift ya no hace nada: sustituido por la carrera automática. Elegido al implementarlo: empieza a los 0,6 s y tarda 0,4 s en
   alcanzar la velocidad rápida.
 
 - El dash ya no existe: desde el 2026-12-23, Espacio mantenido es un sprint a 9 m/s (la rapidez que tenía el dash) con un círculo de aguante
-  que se vacía poco a poco en 8 s y se rellena siempre a la mitad de velocidad (16 s de vacío a lleno).
+  que se vacía poco a poco en 4 s y se rellena igual de rápido (4 s de vacío a lleno). Antes eran 8 s y 16 s.
 - Al gastarlo, cuatro segundos andando a la velocidad lenta y con el círculo gris. En ese rato se rellena al mismo ritmo, así que al acabar
-  queda un cuarto.
+  está lleno.
 - Elegido al implementarlo, por confirmar con el usuario: quieto no gasta; el círculo va junto a la cabeza.
 - El círculo se esconde cuando está lleno, a petición del usuario.
 - Amplía el movimiento de la 0005. Los números están en `configuracion/ajustes_jugador.tres`, grupo «Sprint».

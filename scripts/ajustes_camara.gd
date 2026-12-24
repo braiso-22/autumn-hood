@@ -9,6 +9,9 @@ extends Resource
 @export_range(0.3, 10.0, 0.05, "suffix:m") var cerca_distancia := 1.9
 ## Cuánto mira hacia abajo con el zoom al máximo: 0 es a la altura de la cara.
 @export_range(-10.0, 60.0, 0.5, "radians_as_degrees") var cerca_inclinacion := deg_to_rad(4.0)
+@export_group("En marcha")
+## Parte del recorrido hasta la que se puede acercar sin dejar de caminar. Con más de 0,45 se empiezan a cortar los pies.
+@export_range(0.0, 1.0, 0.01) var tope_en_marcha := 0.45
 @export_group("Gestos", "por_")
 # Godot 4.8 entrega dos veces cada gesto del trackpad (la rueda no), así que en la práctica avanzan el doble.
 ## Parte del recorrido que avanza cada muesca de la rueda.
@@ -24,5 +27,5 @@ extends Resource
 @export_group("Suavidad", "rapidez_")
 ## Lo rápido que la cámara alcanza el zoom pedido.
 @export_range(0.5, 30.0, 0.5) var rapidez_al_acercar := 9.0
-## Lo rápido que vuelve a la vista de juego al echar a andar.
+## Lo rápido que se aleja hasta el tope al echar a andar desde más cerca.
 @export_range(0.5, 30.0, 0.5) var rapidez_al_volver := 5.0

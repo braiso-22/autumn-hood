@@ -3,6 +3,7 @@ import numpy as np
 from mathutils import Vector, Matrix, noise
 random.seed(7)
 rv=random.Random(21) # azar propio del envejecido: no altera el resto de la escena
+ra=random.Random(33) # y otro para lo que la hace parecer abandonada: musgo, farol roto y arbustos crecidos
 OUT = sys.argv[sys.argv.index('--')+1]
 #VIEWS = sys.argv[sys.argv.index('--')+2].split(',')
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -127,7 +128,7 @@ for s in (1,-1):
             if q>.90: tilt=R(rv.uniform(-.17,.17),'Y')@tilt; pos=pos+tdir*rv.uniform(.02,.09)  # teja corrida
             if q>.45 and q<.60: c=c*.68                                          # quemada por el sol o sucia
             if q>.60 and q<.68: c=hexc('B79A7C')*rv.uniform(.8,1.05)             # liquen
-            k_=min(max((mus-.16)*2.6,0),.62); c=c*(1-k_)+hexc('6F8A3E')*k_
+            k_=min(max((mus+.10)*2.2,0),.80); c=c*(1-k_)+hexc('6F8A3E')*k_
             add(teja(),'tile',c,T(*pos)@M@tilt,grad=.12)
 # cumbrera
 n=11
@@ -299,23 +300,36 @@ hiedra(T(W,0,0)@R(math.pi/2,'Z'),[(-1.45,.1),(-1.38,.8),(-1.28,1.4),(-1.05,1.95)
 
 # ---------- chimenea
 CX,CY=1.18,.75; zb=rz(CX)-.25
-add(rbox(.56,.56,7*.235+.1,r=.05),'stone',hexc('9A8B7A'),T(CX,CY,zb+3*.235))
+add(rbox(.56,.56,7*.235+.1,r=.05),'chimenea',hexc('9A8B7A'),T(CX,CY,zb+3*.235))
 for r in range(7):
     z=zb+r*.235; k=1-r*.018
     for i in range(4):
         a=i*math.pi/2+(math.pi/4 if False else 0); sh=(.06 if r%2 else -.06)
-        add(rbox(.46,.24,.225,r=.06,wob=.01),'stone',vary(hexc('C9B8A4'),.1,.03),T(CX,CY,z)@R(a,'Z')@T(.10 if r%2 else -.10,-.24,0),grad=.2)
+        add(rbox(.46,.24,.225,r=.06,wob=.01),'chimenea',vary(hexc('C9B8A4'),.1,.03),T(CX,CY,z)@R(a,'Z')@T(.10 if r%2 else -.10,-.24,0),grad=.2)
 zt=zb+7*.235-.04
-add(rbox(.86,.86,.17,r=.06,seg=4,wob=.01),'stone',vary(STONE,.02),T(CX,CY,zt),grad=.2)
+add(rbox(.86,.86,.17,r=.06,seg=4,wob=.01),'chimenea',vary(STONE,.02),T(CX,CY,zt),grad=.2)
 bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=16,radius1=.2,radius2=.16,depth=.3); bmesh.ops.bevel(bm,geom=[e for e in bm.edges if e.calc_face_angle()>1],offset=.03,segments=2,affect='EDGES')
 add(bm,'tile',CORAL*.9,T(CX,CY,zt+.2),grad=.2)
 
 # ---------- farol junto a la puerta
 LX=DX-.93; LZ=1.62
 add(tube([(LX,FY,LZ+.32),(LX,FY-.16,LZ+.38),(LX,FY-.27,LZ+.33),(LX,FY-.28,LZ+.22)],.022,8),'metal',hexc('55504E'))
-add(ball(.105,2,(1,1,1.2)),'glow',hexc('FFD27A'),T(LX,FY-.28,LZ+.03),grad=0)
-bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=12,radius1=.16,radius2=.03,depth=.13); add(bm,'metal',hexc('55504E'),T(LX,FY-.28,LZ+.18))
-add(rbox(.17,.17,.045,r=.018),'metal',hexc('55504E'),T(LX,FY-.28,LZ-.11))
+for _ in range(42): random.random() # lo que gastaba la bombilla de antes: el follaje de debajo sale igual
+P=Vector((LX,FY-.28,LZ+.22)); CAIDO=T(*P)@R(.34,'Y')@R(-.16,'X')@T(*-P) # cuelga torcido de su brazo
+METAL=hexc('4E4845')
+bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=16,radius1=.165,radius2=.03,depth=.13)
+for v in bm.verts: # pantalla abollada
+    if v.co.z<0: a=math.atan2(v.co.y,v.co.x); v.co*=1-.20*max(0,math.cos(a+.9))**4; v.co.z+=.050*max(0,math.cos(a+.9))**4+.012*math.sin(3*a)
+add(bm,'metal',METAL,CAIDO@T(LX,FY-.28,LZ+.18))
+add(ball(.066,2,(1,1,1.25)),'glow',hexc('FFD27A'),CAIDO@T(LX,FY-.28,LZ+.055),grad=0) # la bombilla, que aun alumbra
+bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=3,radius=.112); boquete=Vector((.42,-.85,.30)).normalized() # globo de cristal con un boquete de bordes picudos
+bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.calc_center_median().normalized().angle(boquete)<.80+.62*noise.noise(f.calc_center_median()*31)],context='FACES')
+bmesh.ops.solidify(bm,geom=bm.faces[:],thickness=.010)
+for v in bm.verts: v.co.z*=1.2
+add(bm,'glow',hexc('8A5520'),CAIDO@T(LX,FY-.28,LZ+.03),grad=.1)
+add(rbox(.17,.17,.04,r=.016),'metal',METAL,CAIDO@T(LX+.03,FY-.28,LZ-.135)@R(.30,'Y')) # la base, medio suelta
+for x,y,z,a in ((-1.56,FY-.98,.10,.3),(-1.44,FY-.74,.20,1.9),(-1.60,FY-.80,.10,2.8),(-1.36,FY-1.02,.10,4.4)): # cristales en los escalones
+    add(prism([(-.035,-.02),(.045,-.012),(.004,.045)],.008,r=0),'glass',hexc('C7DAD6'),T(x,y,z)@R(a,'Z')@R(math.pi/2-.12,'X'),grad=0)
 
 # ---------- follaje: hojas sueltas con normales de esfera
 def leaves(center,r,n,size,c1,c2,sq=(1,1,1)):
@@ -357,14 +371,60 @@ bm=prism(arch(.36,.40,10),.55,r=.03); add(bm,'metal',CORAL,T(BX,BY,.9),grad=.2)
 add(ring(arch(.36,.40,10,grow=.025),arch(.36,.40,10,grow=-.03),.05,r=.01),'metal',TRIM,T(BX,BY-.27,.9)); add(ball(.03,1),'metal',GOLD,T(BX,BY-.30,1.10))
 add(rbox(.03,.05,.26,r=.01),'metal',GOLD,T(BX+.20,BY+.05,1.22)); add(rbox(.03,.16,.11,r=.01),'metal',GOLD,T(BX+.20,BY-.02,1.31))
 
+# ---------- abandonada: cojines de musgo en el tejado y la chimenea
+MUSGO=[hexc('6F9440'),hexc('88A848'),hexc('5C7F3A')]
+def cojin(p,n,r,alto=.42,sub=1):
+    """Media bola irregular pegada a una superficie de normal n."""
+    n=Vector(n).normalized(); o=Vector((ra.uniform(0,9),ra.uniform(0,9),0)); bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=sub,radius=1); M=n.to_track_quat('Z','Y').to_matrix().to_4x4()
+    for v in bm.verts: k=1+.30*noise.noise(v.co*1.5+o); v.co=Vector((v.co.x*k*r,v.co.y*k*r,max(v.co.z,-.15)*k*r*alto))
+    bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.calc_center_median().z<-.10*r*alto and f.normal.z<-.5],context='FACES')
+    add(bm,'musgo',MUSGO[ra.randrange(3)]*ra.uniform(.85,1.12),T(*p)@M@R(ra.uniform(0,6.28),'Z'),grad=.35)
+def en_el_tejado(s,x,y,r,**k): sl=(rz(x+.02)-rz(max(x-.02,0)))/(.04 if x>.02 else .02+x); n=Vector((-sl*s,0,1)).normalized(); cojin(Vector((s*x,y,rz(x)+sag(y)))+n*.185,n,r,**k)
+puestos=0
+while puestos<120: # a manchas: donde hay, hay mucho
+    s_,x,y=ra.choice((1,1,-1)),ra.uniform(.15,HX-.05),ra.uniform(-LY+.05,LY-.1)
+    if noise.noise(Vector((s_*x*1.1+5,y*1.1,7.7)))+.22*(x/HX)<.08 or (s_>0 and abs(x-1.18)<.36 and abs(y-.75)<.36): continue
+    en_el_tejado(s_,x,y,ra.uniform(.07,.21),sub=2 if puestos%4==0 else 1); puestos+=1
+for i in range(20): y=ra.uniform(-LY,LY-.2); a=ra.uniform(-1.1,1.1); cojin((.205*math.sin(a),y,ZR+sag(y)+.08+.205*math.cos(a)),(math.sin(a),0,math.cos(a)),ra.uniform(.07,.17)) # cumbrera
+for s_ in (1,-1): # por el borde de delante, y colgando del alero
+    for i in range(13): x=ra.uniform(.15,HX); en_el_tejado(s_,x,-LY+ra.uniform(.0,.10),ra.uniform(.06,.13))
+    for i in range(16): y=ra.uniform(-LY,LY-.4); l=ra.uniform(.06,.17); add(ball(1,1,(.035,.045,l)),'musgo',MUSGO[ra.randrange(3)]*ra.uniform(.8,1),T(s_*(HX+.13),y,rz(HX)+sag(y)+.03-l*.5),grad=.4)
+for i in range(16): a=ra.uniform(0,6.28); d=.40*ra.uniform(.55,1); cojin((CX+max(min(d*1.3*math.cos(a),.38),-.38),CY+max(min(d*1.3*math.sin(a),.38),-.38),zt+.08),(0,0,1),ra.uniform(.07,.16)) # tapa de la chimenea
+for i in range(15): x=ra.uniform(-.40,.40); l=ra.uniform(.05,.16); add(ball(1,1,(.04,.035,l)),'musgo',MUSGO[ra.randrange(3)]*ra.uniform(.8,1),T(*((CX+x,CY-.43,zt+.04-l*.6) if i%5<3 else (CX+(.43 if i%2 else -.43),CY+x,zt+.04-l*.6))),grad=.4)
+for i in range(26): # repisas de los sillares, sobre todo abajo
+    f=int(7*ra.random()**1.5); z=zb+f*.235+.10
+    if ra.random()<.65: cojin((CX+ra.uniform(-.33,.33),CY-.35,z),(0,-1,.55),ra.uniform(.05,.11),alto=.6)
+    else: cojin((CX+ra.choice((-.35,.35)),CY+ra.uniform(-.3,.3),z),(0,-.2,1),ra.uniform(.05,.10))
+for i in range(12): a=ra.uniform(math.pi,2*math.pi); x,y=CX+.40*math.cos(a),CY+.40*math.sin(a); en_el_tejado(1,x,y,ra.uniform(.10,.18)) # al pie
+
+# ---------- abandonada: arbustos crecidos contra las paredes
+O1,O2=hexc('5C8A3E'),hexc('93B352')
+def mata(p,d,size,c):
+    tan=(d+Vector([ra.uniform(-.5,.5) for _ in range(3)])).normalized(); up=(Vector((ra.uniform(-.6,.6),-1,.6))).normalized(); lado=tan.cross(up).normalized(); up=lado.cross(tan); q=size*ra.uniform(.75,1.25)
+    bm=bmesh.new(); v=[bm.verts.new(p+tan*q*b+lado*q*w_+up*q*u) for b,w_,u in ((0,0,0),(.30,-.34,.06),(.30,.34,.06),(.70,-.30,.05),(.70,.30,.05),(1.05,0,-.05))]
+    for f in ((0,2,1),(1,2,4,3),(3,4,5)): bm.faces.new([v[k] for k in f])
+    add(bm,'leaf',c*ra.uniform(.85,1.12),grad=0,normals=[Vector((ra.uniform(-.3,.3),-.55,.7)).normalized()[:]]*6)
+def crecido(x,y,alto,ancho,fondo,varas):
+    """Arbusto sin podar: bolas desiguales apiladas y varas que se escapan por arriba."""
+    n=max(2,round(alto/.42))
+    for i in range(n):
+        t=i/(n-1); r=ancho*(1-.38*t)*ra.uniform(.88,1.1); leaves((x+ra.uniform(-.10,.10)*(1+t),y+ra.uniform(-.04,.04),r*.75+(alto-r*1.6)*t),r,int(230*r/.4),.150,O1,O2,(1,fondo/ancho,ra.uniform(.95,1.15)))
+    for k in range(varas):
+        a=ra.uniform(-.5,.5); l=ra.uniform(.28,.60); b=Vector((x+ra.uniform(-.6,.6)*ancho,y-ra.uniform(0,.12),alto*ra.uniform(.70,.92))); pt=[b+Vector((math.sin(a)*l*q+.10*a*q*q,-.06*q,math.cos(a)*l*q)) for q in (0,.35,.7,1)]
+        add(tube(pt,[.012,.010,.008,.004],5),'leafblob',hexc('5A6B35'),grad=.1)
+        for q in range(7): f=.15+.85*q/6; i=min(int(f*3),2); mata(pt[i].lerp(pt[i+1],f*3-i),Vector((.9 if q%2 else -.9,-.2,.55)),.115,O1*(1-f)+O2*f)
+random.seed(41)
+for q in ((-2.34,FY-.26,1.28,.36,.32,5),(1.92,FY-.22,1.78,.40,.34,6),(2.42,FY-.02,1.30,.36,.34,4),(1.02,FY-.42,.80,.34,.24,3),(.50,FY-.36,.62,.27,.22,2), # delante, sin tapar puerta, farol ni carta
+          (-2.36,-.75,1.75,.38,.42,5),(-2.38,.15,1.35,.36,.44,4),(-2.36,1.05,1.90,.38,.42,5),(2.44,-.60,2.00,.42,.46,5),(2.42,.35,1.55,.40,.46,4),(2.44,1.25,2.05,.42,.44,5)): crecido(*q)
+
 # ---------- a mallas de Blender
-ROUGH=dict(brick=.95,plaster=.95,wood=.75,tile=.7,stone=.9,leaf=.85,leafblob=.9,petal=.7,glass=.25,metal=.45,glow=.6)
+ROUGH=dict(musgo=1,chimenea=.9,brick=.95,plaster=.95,wood=.75,tile=.7,stone=.9,leaf=.85,leafblob=.9,petal=.7,glass=.25,metal=.45,glow=.6)
 tris=0; arbol=bpy.data.objects.new('arbol',None); bpy.context.collection.objects.link(arbol)
 for name,P in PARTS.items():
     me=bpy.data.meshes.new(name); me.from_pydata(P['v'],[],P['f']); me.update()
     N=np.zeros((len(P['v']),3))
     for pl in me.polygons: N[list(pl.vertices)]+=np.array(pl.normal)*pl.area   # normales ponderadas por area: planos limpios y bordes suaves
-    if name in ('tile','brick','wood','stone','metal','glass'): # fuera las caras de la casa que solo se verian desde atras o por debajo de las tejas
+    if name in ('tile','brick','wood','stone','chimenea','metal','glass'): # fuera las caras de la casa que solo se verian desde atras o por debajo de las tejas
         casa=lambda c: abs(c.x)<2.95 and abs(c.y)<2.35
         F_=[list(pl.vertices) for pl in me.polygons if not (casa(pl.center) and (pl.normal.y>.55 or (name=='stone' and pl.center.y>1.5) or (name=='wood' and pl.center.y>1.92) or (name=='tile' and pl.normal.z<-.35 and pl.center.y>-1.45)))]
         us=sorted({i for f in F_ for i in f}); nu={k:i for i,k in enumerate(us)}

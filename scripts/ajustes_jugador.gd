@@ -24,9 +24,9 @@ extends Resource
 @export_range(0.1, 20.0, 0.1, "suffix:m/s") var sprint_velocidad := 9.0
 @export_range(0.1, 200.0, 0.5, "suffix:m/s²") var sprint_aceleracion := 45.0
 ## Lo que dura el círculo de aguante, de lleno a vacío.
-@export_range(0.5, 60.0, 0.5, "suffix:s") var sprint_duracion := 8.0
-## Cuántas veces más lento se recupera que se gasta. Vale siempre, también cansado.
-@export_range(0.1, 10.0, 0.1) var sprint_lentitud_al_recuperar := 2.0
+@export_range(0.5, 60.0, 0.5, "suffix:s") var sprint_duracion := 4.0
+## Cuántas veces más lento se recupera que se gasta: con 1, igual de rápido. Vale siempre, también cansado.
+@export_range(0.1, 10.0, 0.1) var sprint_lentitud_al_recuperar := 1.0
 ## Al gastarlo todo, tiempo que pasa andando despacio y sin poder correr.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var sprint_cansancio := 4.0
 ## Lo rápido que mueve los pies.

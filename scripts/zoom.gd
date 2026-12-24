@@ -1,6 +1,6 @@
 class_name Zoom
 extends RefCounted
-## Regla del zoom: solo se puede acercar con el personaje parado, y al echar a andar se pierde.
+## Regla del zoom: en marcha solo se puede acercar hasta un tope. Lo que pase de ahí es para mirar con el personaje parado.
 ## No sabe nada de gestos, de cámaras ni de nodos.
 
 ## Diferencia que ya no se nota: a partir de ahí se da por alcanzado lo pedido.
@@ -20,15 +20,15 @@ func cuanto() -> float:
 	return _cuanto
 
 
-## En negativo, aleja. Lo que se pida andando se olvida en el siguiente paso.
+## En negativo, aleja. Lo que en marcha pase del tope se olvida en el siguiente paso.
 func acercar(cantidad: float) -> void:
 	_pedido = clampf(_pedido + cantidad, 0.0, 1.0)
 
 
 func avanzar(delta: float, parado: bool) -> void:
-	if not parado:
-		_pedido = 0.0
-	var rapidez := _ajustes.rapidez_al_acercar if parado else _ajustes.rapidez_al_volver
+	var tope := 1.0 if parado else _ajustes.tope_en_marcha
+	_pedido = minf(_pedido, tope)
+	var rapidez := _ajustes.rapidez_al_volver if _cuanto > tope else _ajustes.rapidez_al_acercar
 	_cuanto = lerpf(_cuanto, _pedido, 1.0 - exp(-rapidez * delta))
 	if absf(_cuanto - _pedido) < IMPERCEPTIBLE:
 		_cuanto = _pedido
