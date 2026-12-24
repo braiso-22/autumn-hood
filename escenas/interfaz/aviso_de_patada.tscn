@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/aviso_de_patada.gd" id="1_aviso"]
-[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_letra.tscn" id="2_tecla"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_de_accion.tscn" id="2_tecla"]
 
 [node name="AvisoDePatada" type="Control"]
 visible = false
@@ -9,5 +9,7 @@ mouse_filter = 2
 script = ExtResource("1_aviso")
 
 [node name="Tecla" parent="." instance=ExtResource("2_tecla")]
-offset_top = -14.0
-offset_bottom = 14.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_vertical = 2
+accion = &"patada"

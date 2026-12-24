@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://escenas/interfaz/aviso_de_accion.tscn" id="37_aviso"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/cuadro_de_dialogo.tscn" id="38_cuadro"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/escena_de_hallazgo.tscn" id="50_hallazgo"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/menu.tscn" id="51_menu"]
+[ext_resource type="Script" path="res://scripts/pausa.gd" id="52_pausa"]
 
 [node name="ZonaJugable" type="Node3D"]
 
@@ -45,9 +47,17 @@ cuadro = NodePath("../CuadroDeDialogo")
 [node name="Inventario" parent="Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("inventario")]
 jugador = NodePath("../../Jugador")
 
+[node name="Menu" parent="Interfaz" instance=ExtResource("51_menu")]
+
+[node name="Pausa" type="Node" parent="." node_paths=PackedStringArray("menu")]
+process_mode = 3
+script = ExtResource("52_pausa")
+menu = NodePath("../Interfaz/Menu")
+
 [connection signal="encontrado" from="Jugador" to="Interfaz/EscenaDeHallazgo" method="mostrar"]
 [connection signal="acertada" from="Jugador/Patada" to="Camara" method="temblar"]
 [connection signal="abierto" from="Interfaz/CuadroDeDialogo" to="Jugador" method="ocupar"]
 [connection signal="cerrado" from="Interfaz/CuadroDeDialogo" to="Jugador" method="liberar"]
+[connection signal="elegido" from="Interfaz/Menu" to="Interfaz/Menu" method="cerrar"]
 
 [editable path="Jugador"]

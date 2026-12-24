@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lista_de_volumenes.gd" id="1_lista"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/fila_de_volumen.tscn" id="2_fila"]
+[ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="3_tema"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/hallazgo.wav" id="hallazgo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/recoger.wav" id="recoger"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/sonajero.wav" id="sonajero"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/punetazo.wav" id="punetazo"]
+
+[node name="ListaDeVolumenes" type="VBoxContainer"]
+theme = ExtResource("3_tema")
+theme_override_constants/separation = 14
+script = ExtResource("1_lista")
+
+[node name="Papel" type="PanelContainer" parent="."]
+
+[node name="Filas" type="VBoxContainer" parent="Papel"]
+unique_name_in_owner = true
+theme_override_constants/separation = 2
+
+[node name="General" parent="Papel/Filas" instance=ExtResource("2_fila")]
+categoria = &"Master"
+nombre = "General"
+ejemplo = ExtResource("hallazgo")
+
+[node name="Efectos" parent="Papel/Filas" instance=ExtResource("2_fila")]
+categoria = &"Efectos"
+nombre = "Efectos de sonido"
+ejemplo = ExtResource("recoger")
+
+[node name="Enemigos" parent="Papel/Filas" instance=ExtResource("2_fila")]
+categoria = &"Enemigos"
+nombre = "Enemigos"
+ejemplo = ExtResource("sonajero")
+
+[node name="Golpes" parent="Papel/Filas" instance=ExtResource("2_fila")]
+categoria = &"Golpes"
+nombre = "Golpes y ataques"
+ejemplo = ExtResource("punetazo")
+
+[node name="Botones" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 14
+
+[node name="DeSerie" type="Button" parent="Botones"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "Como al principio"
+
+[node name="Volver" type="Button" parent="Botones"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "Volver"

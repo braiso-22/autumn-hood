@@ -1,37 +1,35 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/aviso_de_moverse.gd" id="1_aviso"]
-[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_letra.tscn" id="2_tecla"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_de_accion.tscn" id="2_tecla"]
 
 [node name="AvisoDeMoverse" type="Control"]
 visible = false
 mouse_filter = 2
 script = ExtResource("1_aviso")
 
-[node name="W" parent="." instance=ExtResource("2_tecla")]
-offset_left = 32.0
+[node name="Cruceta" type="GridContainer" parent="."]
 offset_top = -30.0
-offset_right = 60.0
-offset_bottom = -2.0
-text = "W"
+offset_bottom = -30.0
+mouse_filter = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 3
 
-[node name="A" parent="." instance=ExtResource("2_tecla")]
-offset_left = 0.0
-offset_top = 2.0
-offset_right = 28.0
-offset_bottom = 30.0
-text = "A"
+[node name="Hueco" type="Control" parent="Cruceta"]
+mouse_filter = 2
 
-[node name="S" parent="." instance=ExtResource("2_tecla")]
-offset_left = 32.0
-offset_top = 2.0
-offset_right = 60.0
-offset_bottom = 30.0
-text = "S"
+[node name="Arriba" parent="Cruceta" instance=ExtResource("2_tecla")]
+accion = &"mover_arriba"
 
-[node name="D" parent="." instance=ExtResource("2_tecla")]
-offset_left = 64.0
-offset_top = 2.0
-offset_right = 92.0
-offset_bottom = 30.0
-text = "D"
+[node name="Hueco2" type="Control" parent="Cruceta"]
+mouse_filter = 2
+
+[node name="Izquierda" parent="Cruceta" instance=ExtResource("2_tecla")]
+accion = &"mover_izquierda"
+
+[node name="Abajo" parent="Cruceta" instance=ExtResource("2_tecla")]
+accion = &"mover_abajo"
+
+[node name="Derecha" parent="Cruceta" instance=ExtResource("2_tecla")]
+accion = &"mover_derecha"

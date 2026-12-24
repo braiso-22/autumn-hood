@@ -18,6 +18,8 @@ extends Node3D
 @export_range(0.0, 1.0, 0.05) var sueltos := 0.4
 ## A qué distancia del borde salen los sueltos: mínima y máxima, en metros.
 @export var zona_de_sueltos := Vector2(1.0, 2.2)
+## Donde no se planta nada, en metros de la escena: x y z. Para que se vea que el camino sigue aunque no se pueda pasar.
+@export var despejado: Array[Rect2] = []
 @export var semilla := 5
 
 
@@ -52,6 +54,9 @@ func _poner(donde: Vector3, tamano: float, azar: RandomNumberGenerator) -> void:
 	arbusto.position = donde
 	arbusto.rotation.y = azar.randf() * TAU
 	arbusto.scale = Vector3.ONE * tamano
+	if despejado.any(func(r: Rect2) -> bool: return r.has_point(Vector2(donde.x, donde.z))):
+		arbusto.free()
+		return
 	add_child(arbusto)
 
 

@@ -1,12 +1,14 @@
 class_name Jugador
 extends CharacterBody3D
 ## Personaje que camina con WASD, corre si lleva un rato caminando, y mira hacia donde va.
-## Da patadas sin dejar de andar, con la pierna que va más atrás, y si le dan cae de culo. La acción principal usa lo que tenga a mano; si no hay nada, esprinta mientras se mantenga pulsada y quede aguante.
+## Da patadas sin dejar de andar, con la pierna que va más atrás, y si le dan cae de culo. La acción principal usa lo que tenga a mano. Esprinta mientras se mantenga su tecla y quede aguante.
 
 ## Echa a esprintar.
 signal esprinta
 ## Guarda algo que aún no llevaba.
 signal encontrado(objeto: Objeto)
+## Lo han tirado de culo. No avisa si ya estaba en el suelo.
+signal derribado
 ## Ha terminado la animación que le habían puesto. Las que se repiten no terminan.
 signal actuacion_acabada
 
@@ -22,6 +24,7 @@ const PIES_JUNTOS := 0.03
 const CAYENDO := 0.125
 
 @export var ajustes: AjustesJugador
+@export var ajustes_de_maldad: AjustesMaldad
 
 var mochila := Mochila.new()
 var memoria := Memoria.new()
@@ -47,6 +50,7 @@ var _freno := Vector2.ZERO
 var _tope := 0.0
 
 @onready var aguante := Aguante.new(ajustes)
+@onready var maldad := Maldad.new(ajustes_de_maldad)
 @onready var _derribo := Derribo.new(ajustes)
 
 @onready var _alcance: Alcance = $Alcance
@@ -65,7 +69,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_derribo.avanzar(delta)
 	var entrada := Vector2.ZERO if _no_puede_nada() else Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_arriba", &"mover_abajo")
-	_pulsa_para_esprintar = _pulsa_para_esprintar and Input.is_action_pressed(&"accion_principal") and not _lo_frenan(entrada)
+	_pulsa_para_esprintar = _pulsa_para_esprintar and Input.is_action_pressed(&"correr") and not _lo_frenan(entrada)
 	var ya_esprintaba := aguante.esprintando()
 	aguante.avanzar(delta, _pulsa_para_esprintar and not entrada.is_zero_approx())
 	if aguante.esprintando() and not ya_esprintaba:
@@ -86,22 +90,25 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if _no_puede_nada():
 		return
-	if evento.is_action_pressed(&"accion_principal"):
+	# Con la misma tecla en varias acciones se hacen todas, pero si hay algo que usar, solo eso.
+	if evento.is_action_pressed(&"accion_principal") and _usar():
 		get_viewport().set_input_as_handled()
-		_usar_o_esprintar()
-	elif evento.is_action_pressed(&"patada"):
-		get_viewport().set_input_as_handled()
+		return
+	if evento.is_action_pressed(&"correr"):
+		_pulsa_para_esprintar = true
+	if evento.is_action_pressed(&"patada"):
 		_dar_patada()
 
 
-func _usar_o_esprintar() -> void:
+## Lo que tenga a mano. Devuelve si había algo.
+func _usar() -> bool:
 	var objeto := interactuable_a_mano()
-	if objeto:
-		var hacia := objeto.global_position - global_position
-		_giro = atan2(hacia.x, hacia.z)
-		objeto.usar()
-	else:
-		_pulsa_para_esprintar = true
+	if objeto == null:
+		return false
+	var hacia := objeto.global_position - global_position
+	_giro = atan2(hacia.x, hacia.z)
+	objeto.usar()
+	return true
 
 
 func _dar_patada() -> void:
@@ -141,7 +148,7 @@ func atravesar() -> void:
 
 
 func guardar(objeto: Objeto) -> void:
-	var nuevo := not mochila.tiene(objeto)
+	var nuevo := not mochila.conoce(objeto)
 	mochila.guardar(objeto)
 	if nuevo:
 		encontrado.emit(objeto)
@@ -192,9 +199,10 @@ func ocupado() -> bool:
 func derribar(empujon: Vector3) -> void:
 	if _ocupado:
 		return
+	var ya_estaba := _derribo.en_el_suelo()
 	# Si ya estaba en el suelo, no se pone de pie para volver a caer.
-	_derribo_desde = CAYENDO if _derribo.en_el_suelo() else 0.0
-	if _derribo.en_el_suelo():
+	_derribo_desde = CAYENDO if ya_estaba else 0.0
+	if ya_estaba:
 		_animacion.seek(_animacion.get_animation(&"derribo").length * _derribo_desde)
 	_derribo.caer()
 	_patada.cancelar()
@@ -202,6 +210,8 @@ func derribar(empujon: Vector3) -> void:
 	velocity = empujon
 	_giro = atan2(-empujon.x, -empujon.z)
 	_culetazo.play()
+	if not ya_estaba:
+		derribado.emit()
 
 
 func _al_acabar_una_animacion(cual: StringName) -> void:

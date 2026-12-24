@@ -33,9 +33,9 @@ func _input(evento: InputEvent) -> void:
 		_abrir()
 
 
-## Ni leyendo, ni dormido, ni a medio cambiar de zona.
+## Ni leyendo, ni dormido, ni a medio cambiar de zona, ni con el menú abierto.
 func _se_puede_abrir() -> bool:
-	return not jugador.ocupado() and not Viaje.visible
+	return not jugador.ocupado() and not Viaje.visible and not get_tree().paused
 
 
 func _abrir() -> void:

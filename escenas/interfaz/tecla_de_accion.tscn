@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tecla_de_accion.gd" id="1_tecla"]
+[ext_resource type="StyleBox" path="res://configuracion/tecla.tres" id="2_estilo"]
+[ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="3_tema"]
+[ext_resource type="Script" path="res://scripts/raton.gd" id="4_raton"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra"]
+draw_center = false
+border_width_left = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_letra"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+
+[node name="TeclaDeAccion" type="PanelContainer"]
+custom_minimum_size = Vector2(28, 28)
+offset_right = 28.0
+offset_bottom = 28.0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+theme = ExtResource("3_tema")
+theme_override_styles/panel = ExtResource("2_estilo")
+script = ExtResource("1_tecla")
+
+[node name="Letra" type="Label" parent="."]
+unique_name_in_owner = true
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxEmpty_letra")
+text = "J"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Barra" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+
+[node name="Dibujo" type="Panel" parent="Barra"]
+custom_minimum_size = Vector2(22, 7)
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_barra")
+
+[node name="DelRaton" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_override_constants/margin_top = 4
+
+[node name="Raton" type="Control" parent="DelRaton"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 16)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("4_raton")

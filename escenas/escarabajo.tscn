@@ -82,18 +82,21 @@ shape = SubResource("SphereShape3D_golpeable")
 stream = ExtResource("8_golpe")
 unit_size = 14.0
 max_polyphony = 3
+bus = &"Golpes"
 
 [node name="Sonajero" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 stream = ExtResource("14_sonajero")
 volume_db = -6.0
 unit_size = 14.0
+bus = &"Enemigos"
 
 [node name="SonajeroGolpe" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 stream = ExtResource("15_golpe")
 volume_db = -7.0
 unit_size = 14.0
+bus = &"Enemigos"
 
 [node name="Pasos" type="AudioStreamPlayer3D" parent="." node_paths=PackedStringArray("animacion")]
 stream = ExtResource("13_hierba")
@@ -102,6 +105,7 @@ pitch_scale = 1.35
 unit_size = 14.0
 max_distance = 32.0
 max_polyphony = 4
+bus = &"Enemigos"
 script = ExtResource("12_pasos")
 animacion = NodePath("../Modelo/AnimationPlayer")
 con_pasos = Array[StringName]([&"andar", &"embestida"])
@@ -169,6 +173,7 @@ scale_amount_curve = SubResource("Curve_se_encogen")
 stream = ExtResource("11_hojas")
 volume_db = 5.0
 unit_size = 14.0
+bus = &"Enemigos"
 
 [connection signal="golpeado" from="Golpeable" to="." method="recibir"]
 

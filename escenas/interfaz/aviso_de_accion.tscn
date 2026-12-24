@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/aviso_de_accion.gd" id="1_aviso"]
 [ext_resource type="Shader" path="res://shaders/estrella.gdshader" id="2_estrella"]
-[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_espacio.tscn" id="3_tecla"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_de_accion.tscn" id="3_tecla"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_estrella"]
 shader = ExtResource("2_estrella")
@@ -25,6 +25,7 @@ mouse_filter = 2
 [node name="Tecla" parent="." instance=ExtResource("3_tecla")]
 unique_name_in_owner = true
 offset_left = 24.0
-offset_top = -13.0
-offset_right = 70.0
-offset_bottom = 13.0
+offset_right = 24.0
+offset_bottom = 0.0
+grow_vertical = 2
+accion = &"accion_principal"

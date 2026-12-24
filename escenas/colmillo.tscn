@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/escarabajo/colmillo.glb" id="modelo"]
+[ext_resource type="Material" path="res://materiales/escarabajo/colmillo.tres" id="colmillo"]
+
+[node name="Colmillo" instance=ExtResource("modelo")]
+
+[node name="colmillo" parent="." index="0"]
+layers = 3
+material_override = ExtResource("colmillo")

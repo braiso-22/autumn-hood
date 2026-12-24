@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cckh6ejbq2wkb"
-path="res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex"
+uid="uid://dinp3tl3woa2f"
+path="res://.godot/imported/castana_elegida.svg-1b54c23219df6e2ce4353ee74f6c8cf6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://icon.svg"
-dest_files=["res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex"]
+source_file="res://assets/interfaz/castana_elegida.svg"
+dest_files=["res://.godot/imported/castana_elegida.svg-1b54c23219df6e2ce4353ee74f6c8cf6.ctex"]
 
 [params]
 

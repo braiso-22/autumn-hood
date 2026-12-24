@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro.tscn" id="1_susurro"]
-[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_espacio.tscn" id="2_espacio"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_de_accion.tscn" id="2_tecla"]
 
 [node name="SusurroDeCorrer" instance=ExtResource("1_susurro")]
 con_las_manos_libres = true
@@ -15,7 +15,8 @@ alignment = 1
 size_flags_vertical = 4
 text = "Mantén"
 
-[node name="Espacio" parent="Texto/Fila" instance=ExtResource("2_espacio")]
+[node name="Correr" parent="Texto/Fila" instance=ExtResource("2_tecla")]
+accion = &"correr"
 
 [node name="Despues" type="Label" parent="Texto/Fila"]
 size_flags_vertical = 4

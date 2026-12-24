@@ -68,3 +68,4 @@ stretch_mode = 5
 unique_name_in_owner = true
 stream = ExtResource("3_musica")
 volume_db = -9.0
+bus = &"Efectos"

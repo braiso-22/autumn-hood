@@ -489,7 +489,7 @@ sequenceDiagram
     opt pasan 6 s
         A->>A: sale la cruceta
     end
-    P->>S: W, A, S, D, Espacio o J
+    P->>S: W, A, S, D, Espacio, Mayús o J
     S->>A: despierta
     A->>A: se va
     S->>J: actuar(despertar)
@@ -515,7 +515,8 @@ y la base de los que vengan, también contra los bichos.
 ### Decisiones
 
 **D23. Las acciones nuevas van en J, K, L y Ñ. La patada es la J.** Se guardan por su sitio en el teclado, como WASD.
-- Porqué: lo decidió el usuario. La mano izquierda mueve y la derecha actúa, y Espacio sigue para usar cosas y esprintar.
+- Porqué: lo decidió el usuario. La mano izquierda mueve y la derecha actúa, y Espacio sigue para usar cosas y esprintar. Desde la D167 se corre con
+  otra tecla, y todas se pueden cambiar (D164). Las de serie de ahora están en la D175.
 - Descartado: E; clic izquierdo; Espacio según lo que haya delante, que impediría esprintar cerca de un bicho.
 
 **D24. La fuerza depende de lo rápido que se vaya.** Parado es un toque; esprintando, un castañazo enorme.
@@ -599,7 +600,7 @@ pantalla y se va si te alejas. Cuentan las patadas que dan a la pelota, no las d
 
 **D71. Lo pone una pieza aparte, `AvisoDePatada`, que solo está en el claro.** Escucha los golpes de la pelota y, cuando ya no hace falta, se borra.
 - Porqué: ni la pelota ni la patada saben que existe, y puede señalar cualquier `Golpeable`.
-- La tecla es una escena, `tecla_letra.tscn`, que con otra letra servirá para K, L y Ñ. Comparte el dibujo con la de Espacio.
+- La tecla es una escena, `tecla_de_accion.tscn`, que dibuja la que tenga puesta la acción que se le diga (D169).
 - Descartado: ampliar `AvisoDeAccion`, que enseña lo que se tiene a mano en cada momento y no se acaba nunca.
 
 **D72. Dos mensajes misteriosos cuentan que se puede correr y combinarlo.** Intención:
@@ -608,7 +609,7 @@ esconden, y ese rato no cuenta. Si nada los quita antes, se van a los 12 s.
 
 | Mensaje | Sale | Se va |
 |---|---|---|
-| «Mantén [Espacio] y el viento correrá contigo.» | tras leer la carta, 1 s después de apartarse de la puerta, si no se ha corrido todavía | al esprintar |
+| «Mantén [Mayús] y el viento correrá contigo.» | tras leer la carta, 1 s después de apartarse de la puerta, si no se ha corrido todavía | al esprintar |
 | «Prueba a patear mientras corres.» | 30 s después de que se haya ido la tecla J (D70) y se haya corrido alguna vez, en cualquier orden, si no se ha dado un castañazo a la pelota | al dar el castañazo |
 
 - Porqué: lo pidió el usuario, y la segunda frase es suya. El castañazo, que solo suena corriendo, se descubre probando; si
@@ -616,7 +617,8 @@ esconden, y ese rato no cuenta. Si nada los quita antes, se van a los 12 s.
 - El segundo espera a que ya se haya corrido: si no, a quien juega con la pelota antes de leer la carta le hablaba de correr sin saber que se puede.
   Lo pidió el usuario tras probarlo.
 - El primero no sale si ya se ha corrido antes: contaría algo que ya se sabe. Lo pidió el usuario tras probarlo.
-- El primero solo sale cuando no hay nada a mano que usar. Delante de la puerta, Espacio llama con los nudillos en vez de correr, y confundía.
+- El primero solo sale cuando no hay nada a mano que usar. Delante de la puerta, Espacio llamaba con los nudillos en vez de correr, y confundía.
+  Con la D167 ya no pasa, salvo que se ponga la misma tecla para las dos cosas.
 - Descartado, tras probarlo: las dos frases en un solo mensaje, al irse la tecla J o después de la carta.
 - Descartado, tras probarlo: «Igual puedes probar a combinarlo a ver qué pasa» a los 20 s. Pasado tanto rato, ya no se sabía a qué se refería.
 - Descartado: «Dicen que, con él a la espalda, un golpe de [J] despierta al bosque», que daba la tecla.
@@ -1209,7 +1211,6 @@ classDiagram
 
 - Cómo se rellena la luz, y qué pasa si se apaga dentro de lo oscuro. La D98 cuenta con quitar el `Reparo` cuando exista la luz. Si la luz se
   puede gastar, tendrá que volver.
-- Cuando la resina se gaste, la mochila tendrá que acordarse de que ya se conocía. Si no, la escena de hallazgo volvería a salir.
 
 ### Lo que hizo falta al implementarlo
 
@@ -1218,7 +1219,6 @@ classDiagram
 - El modelo, el de la imagen y el del suelo, sale de `fuentes/resina/ambar.py`; el dibujo a tinta, de `fuentes/resina/acabado.py`; y los sonidos de
   caer y de coger, de `fuentes/sonidos/resina.py`.
 - La máscara sale del modelo del castañito, con su cuerno y sus ojos. Solo está en la imagen: en el suelo, de tan pequeña, no se vería.
-- Como se coge con Espacio, junto a una gota Espacio la coge en vez de esprintar.
 
 ## Pasar de una zona a otra
 
@@ -1393,7 +1393,7 @@ susurro. Se pueden encadenar.
 |---|---|
 | Sin farolillo | «Necesito algo de luz para avanzar. En casa había un farolillo guardado.» |
 | Farolillo, sin resina | «El farolillo está vacío. Necesito algo que arda.» |
-| Farolillo y resina | «La resina ardería bien, pero no tengo con qué prenderla.» Debajo, más pequeño: «Podrás encender el farolillo en la versión 0.3.0.» |
+| Farolillo y resina | «La resina ardería bien, pero no tengo con qué prenderla.» |
 
 - Porqué: muchos llegarán ya con resina, y decirles que falta algo que arda parecería un fallo del juego. El tercero deja puesto el objetivo siguiente.
 - El aviso de la versión lo pidió el usuario: así no se busca algo que todavía no está. Se quita cuando se pueda encender.
@@ -1522,6 +1522,674 @@ classDiagram
     Inventario *-- Casilla : una por objeto distinto
 ```
 
+## Maldad oculta
+
+Intención: [0035](intenciones/0035-maldad-oculta-y-finales.md). Estado: la cuenta y el gruñido, implementados para la versión 0.3.0 y aprobados por el
+usuario.
+
+El juego recuerda a cuántos castañitos se ha matado, sin decirlo. De eso depende la pelea con el castañito gigante (D139).
+
+### Decisiones
+
+**D128. Cada castañito muerto suma un punto de maldad.** Los parrys y esperar a que se estampen no suman, y siguen dando resina (D100).
+- Porqué: lo pidió el usuario. Se puede conseguir todo sin matar a ninguno.
+- El contador nunca se ve.
+
+**D129. Hay tres caminos, y no matar da ventaja en la pelea.**
+
+| Muertes | Camino | Pelea con el gigante |
+|---|---|---|
+| Ninguna | Pacífico | Más fácil que la normal. No se le mata |
+| 1 o 2 | Neutro | La normal. No se le mata |
+| 3 o más | Malvado | Enfadado: más difícil, y hay que matarlo |
+
+- Porqué: el usuario quiere ayudar a los pacíficos. Quien no mata, o no quiere pelear o le cuesta, y no debe encontrarse un muro al final.
+- El camino neutro perdona una muerte sin querer. Desde cuántas se es malvado va en datos, para ajustarlo al probar. Pacífico es siempre ninguna.
+- Descartado: solo dos caminos, que no distinguen a quien no ha matado a ninguno; que el gigante se enfade con la primera muerte.
+
+**D130. Con cada muerte se oye un gruñido lejano que sale de lo oscuro, cada vez más cerca.**
+- Porqué: avisa de que matar tiene consecuencias y anuncia al gigante, sin explicar nada ni cambiar cómo pelean los castañitos.
+- Descartado: castañitos que salen asustados y huyen, porque sin embestida no hay parry ni choque y costaría sacar resina sin matar; no dar pistas.
+
+**D131. En la 0.3.0 entran la maldad, la pelea y encender el farolillo con el colmillo.** La línea del tiempo, los finales y lo que hay al otro lado de lo
+oscuro quedan para más adelante.
+
+### Cómo se construye
+
+**D132. La cuenta la lleva `Maldad`, una regla aparte, junto a la `Mochila` y la `Memoria`.** Cuenta las muertes y dice en qué camino se está. Es del
+personaje, y `Viaje` la pasa de una zona a otra.
+- Porqué: la pelea tiene que acordarse de lo que se hizo antes, aunque se haya salido del bosque a por el farolillo.
+- Descartado: meterla en `Memoria`, que guarda lo que se sabe o no se sabe, y esto es una cuenta con un límite.
+
+**D133. La pelea pregunta el camino, nunca el número de muertes.** Lo hace `Combate`, una vez, al empezar (D147).
+- Porqué: el límite está en un solo sitio, y cambiarlo no toca la pelea.
+
+**D134. La guarida avisa de que su bicho ha muerto, y `Testigo` lo apunta y gruñe.** Es un nodo del bosque, colocado en lo oscuro y unido a las cuatro
+guaridas con señales en la escena.
+- Porqué: ni el castañito ni la guarida saben nada de la maldad, y otra zona puede tener bichos que no cuenten.
+
+```mermaid
+classDiagram
+    class Maldad {
+        <<RefCounted>>
+        +sumar_muerte()
+        +muertes() int
+        +camino() Camino
+    }
+    class Camino {
+        <<enumeration>>
+        PACIFICO
+        NEUTRO
+        MALVADO
+    }
+    class AjustesMaldad {
+        <<Resource>>
+        desde cuántas muertes se es malvado
+    }
+    class Guarida {
+        <<Node3D>>
+        bicho_muerto()
+    }
+    class Testigo {
+        <<AudioStreamPlayer3D>>
+        +Jugador jugador
+        +apuntar()
+    }
+    Jugador *-- Mochila
+    Jugador *-- Memoria
+    Jugador *-- Maldad
+    Maldad --> AjustesMaldad
+    Maldad --> Camino
+    Guarida --> Testigo : bicho_muerto
+    Testigo --> Maldad : sumar_muerte
+    Combate --> Maldad : camino
+```
+
+### De una muerte a la pelea
+
+```mermaid
+sequenceDiagram
+    actor P as Quien juega
+    participant B as Castañito
+    participant G as Guarida
+    participant T as Testigo
+    participant M as Maldad
+    participant X as Combate
+    P->>B: castañazo final
+    B->>G: muerto
+    G->>T: bicho_muerto
+    T->>M: sumar_muerte()
+    T->>P: gruñido, más cerca cuantas más muertes
+    Note over P,M: más tarde, al volver con el farolillo
+    X->>M: camino()
+    M-->>X: pacífico, neutro o malvado
+```
+
+### Por decidir
+
+- Cómo se empieza de cero en la siguiente escena sin perder el total. Hoy solo hay una, así que basta con una cuenta.
+
+### Lo que hizo falta al implementarlo
+
+- **Son tres gruñidos, uno por distancia**, y no uno que se acerca: el lejano es flojo, apagado y con mucho eco, y el cercano, seco y ronco. A partir de la
+  tercera muerte suena siempre el cercano. Salen de `fuentes/sonidos/grunido.py`.
+- Gruñe 1,2 s después de la muerte, para que no lo tape el castañazo.
+
+## El castañito gigante
+
+Intención: [0033](intenciones/0033-castanito-gigante.md). Estado: la pelea, implementada para la versión 0.3.0 con dibujos y sonidos provisionales, y
+probada por el usuario. El colmillo ya cae y se coge. Falta el aspecto definitivo.
+
+Al volver al bosque con el farolillo, un castañito gigante cae del cielo. Se le gana pateando contra él las bellotas que hace caer, y de la pelea sale el
+colmillo chasqueante, que prende la resina.
+
+### Decisiones
+
+**D135. Con el farolillo ya no hay castañitos en el bosque y, al ir a llegar al final, el gigante cae del cielo.** Cae al fondo, a 10 m de quien llega andando y a 6 m de
+quien llega a la carrera.
+- Porqué: lo pidió el usuario. El silencio avisa de que algo va a pasar.
+- Descartado, tras probarlo: que cayera cuando ya se estaba llegando al final, porque caía casi encima.
+
+**D136. Al caer tiembla todo, y un árbol viejo se desploma sobre el camino, a la espalda del personaje.** Mientras dura la pelea no se puede volver a casa.
+Al acabar lo parte otro temblor: el salto con el que huye el gigante o la explosión que lo mata.
+- Porqué: el tronco lo pidió el usuario. Así lo tira y lo rompe siempre lo mismo, los temblores, aunque el gigante huya hacia el otro lado.
+- Por el fondo no hace falta tapar nada: sin luz no se atreve a seguir (D96).
+- Descartado: que quede agrietado y lo rompa quien juega.
+
+**D137. El gigante golpea el suelo y caen bellotas, que se patean contra él.** A los tres bellotazos, si quedan rondas, salta a otro sitio y empieza otra.
+- Porqué: lo pidió el usuario. Usa la patada y la carrera que ya se conocen.
+
+**D138. Solo le hacen daño los castañazos.** Una bellota pateada floja le rebota.
+- Porqué: lo decidió el usuario. Es la misma regla que para rematar a un castañito (D40).
+- Descartado: que valga cualquier patada; que los fuertes solo hagan falta en el camino malvado.
+
+**D139. El camino (D129) cambia las rondas, el ritmo y las bellotas.** Números para empezar, que se afinan probando:
+
+| | Pacífico | Neutro | Malvado |
+|---|---|---|---|
+| Rondas, de tres bellotazos | 1 | 2 | 3 |
+| Golpea el suelo cada | 5 s | 4 s | 2,5 s |
+| Bellotas por golpe | 5 | 4 | 3 |
+| Embiste | No | No | Sí |
+| Cómo acaba | Huye | Huye | Hay que matarlo |
+
+- Porqué: la ayuda a los pacíficos se tiene que notar, tanto en lo que dura como en lo que aprieta.
+- El 2026-12-24 el usuario pidió quitar tres bellotazos a cada pelea, una ronda: eran 2, 3 y 4. En el pacífico ya no salta a otro sitio.
+- Descartado: cambiar solo el ritmo o solo las rondas.
+
+**D140. Tira de culo a quien esté pegado a él cuando golpea el suelo, y también la bellota que cae encima.** Una sombra avisa de dónde va a caer cada una.
+Enfadado, además embiste entre golpe y golpe, con el aviso de la maraca (D65), y vuelve de un salto a uno de sus sitios.
+- Porqué: es lo mismo que hacen los castañitos (D43), y todo avisa antes. Lo que cuesta cada caída está en la D155.
+- Descartado: que no embista nunca; que embista en los tres caminos. Tras probarlo, que se quedara donde acaba la embestida: contra un rincón tiraba al
+  personaje una y otra vez.
+
+**D141. Con cada bellotazo suelta una gota de resina**, en los tres caminos.
+- Porqué: quien llegue sin resina no se queda atascado.
+- Descartado: que vuelvan los castañitos solo para sacarla; que el gigante no aparezca hasta llevarla.
+
+**D142. Si no se ha sido malo, no muere.** Con el último bellotazo se le rompe el colmillo, que se queda en el suelo, y huye de un salto a lo oscuro.
+
+**D143. Si se ha sido malo, hay que matarlo con una bomba.** Tras la última ronda se queda panza arriba y no se puede mover. Entonces, en vez de una bellota,
+cae una bomba. No hace nada hasta que se patea contra él; si se falla, cae otra. Al explotar, el gigante se deshace en hojas y queda el colmillo.
+- Porqué: la bomba es idea del usuario, y hace gracia. Como no explota sola, matarlo es algo que se hace a propósito.
+- Nadie explica de dónde ha salido.
+- Descartado: rematarlo de un castañazo; que muera con la última bellota; una bomba con la mecha encendida; que le caiga encima sola.
+
+**D144. Si huye, los castañitos vuelven a salir de sus guaridas. Si se le ha matado, el bosque se queda vacío y en silencio.**
+- Porqué: es una consecuencia que se nota sin explicarla.
+- Descartado: que vuelvan siempre; que no vuelvan nunca.
+
+**D155. Contra un jefe se puede perder.** A las cinco caídas en el camino neutro, o a las tres en el malvado, el personaje se desmaya. La pantalla se funde a
+negro, despierta un poco antes del claro y la pelea empieza de nuevo. En el pacífico no se pierde nunca.
+- Porqué: lo pidió el usuario tras probarlo. Que lo tiraran no costaba nada. Fuera de los jefes sigue sin poderse perder.
+- Si otra cosa lo tira cuando ya está en el suelo, no cuenta otra vez.
+- Descartado: que el gigante recupere vidas; que se pierda en todo el juego.
+
+**D156. Cada embestida que acierta le quita al personaje tres gotas de resina**, que caen a su alrededor y se pueden volver a coger.
+- Porqué: lo pidió el usuario. Solo pasa en el camino malvado, el único en el que embiste.
+- `Mochila` se acuerda de lo que se ha llevado alguna vez. Así, quedarse a cero no hace que la escena de hallazgo salga otra vez.
+
+**D157. Al tirar al personaje, el gigante se ríe un momento, y sus vidas se ven arriba, como castañas agrupadas por rondas.** Mientras se ríe no ataca, y se
+le puede dar.
+- Porqué: lo pidió el usuario. Se entiende que la caída ha costado algo, y cuánto falta para ganar.
+- Las caídas que le quedan al personaje no se enseñan.
+- Descartado, tras verlo: bellotas. El usuario las quería castañas, como el nombre del bicho.
+
+**D158. En la última ronda se le ponen los ojos rojos**, en los caminos neutro y malvado. Cambian con un destello durante el salto.
+- Porqué: lo pidió el usuario. Se nota que se acaba la pelea y que está más furioso.
+
+**D159. En la última ronda, con los ojos rojos, va un 50 % más rápido**, en los caminos neutro y malvado: ataca más seguido, avisa menos rato, y salta y
+se gira más deprisa. El malvado también embiste más deprisa.
+- Porqué: lo pidió el usuario, primero para el malvado y luego también para el neutro. Los ojos rojos (D158) avisan del cambio.
+- La risa y lo que tardan en caer las bellotas y las bombas no cambian. Panza arriba tampoco va deprisa.
+- Es un número de `AjustesGigante`, así que otro camino podría tenerlo.
+
+**D160. Al gigante le salen dos colmillos de elefante, además del cuerno.** Son una pieza aparte, `escenas/colmillo.tscn`, enganchada dos veces al hueso de la
+cabeza.
+- Porqué: lo pidió el usuario. Así se distingue del castañito normal, que no cambia, y la misma pieza puede servir para el colmillo que suelta.
+- Descartado: otro modelo entero del castañito, que habría que mantener igual que el primero.
+
+**D161. Al ganar, se le rompe uno de los dos colmillos, que salta al suelo hacia el personaje y se coge con Espacio.** Huye con el otro.
+- Porqué: lo pidió el usuario. Es el mismo del modelo, a su mismo tamaño, roto por la base; así se ve de dónde sale.
+- Cae siempre dentro del claro. Al cogerlo sale la escena de hallazgo, con su imagen a tinta (D11): «Has encontrado un colmillo chasqueante. Al rozarlo, saltan chispas.»
+
+### Cómo va la pelea
+
+```mermaid
+stateDiagram-v2
+    [*] --> Cayendo : se llega al final con el farolillo
+    Cayendo --> Golpeando : tiembla y cae el tronco
+    Golpeando --> Golpeando : bellotazo, suelta resina
+    Golpeando --> Embistiendo : solo enfadado
+    Embistiendo --> Saltando : choca o frena
+    Golpeando --> Riendo : tira al personaje
+    Embistiendo --> Riendo : tira al personaje
+    Riendo --> Golpeando : si golpeaba
+    Riendo --> Saltando : si embestía
+    Golpeando --> Saltando : tercer bellotazo
+    Saltando --> Golpeando : cae en otro sitio
+    Golpeando --> Huyendo : último bellotazo, pacífico o neutro
+    Golpeando --> PanzaArriba : último bellotazo, malvado
+    PanzaArriba --> PanzaArriba : cae una bomba
+    PanzaArriba --> Muerto : bombazo
+    Huyendo --> [*] : colmillo, se rompe el tronco
+    Muerto --> [*] : colmillo, se rompe el tronco
+```
+
+### Cómo se construye
+
+**D145. `Combate` lleva el principio y el final, y no sabe pelear.** Es un nodo del bosque. Al llegar con el farolillo apaga las guaridas, pregunta el
+camino, saca al gigante con los ajustes que tocan y tira el tronco. Cuando acaba, rompe el tronco y, si el gigante ha huido, enciende las guaridas.
+- Porqué: lo que cambia en el bosque está en un sitio, y el gigante se puede probar suelto.
+
+**D146. La regla va aparte, en `Furia`**, como `Instinto` con el castañito. Sabe en qué estado está, cuántos bellotazos y rondas lleva y cuándo acaba, sin
+saber de nodos, física ni animaciones. `Gigante` le cuenta lo que pasa y hace lo que toque.
+
+**D147. Hay un `AjustesGigante` por camino.** Son tres archivos con los números de la D139, si embiste y si hay que matarlo.
+- Porqué: el camino se mira una sola vez, al empezar. Ni `Gigante` ni `Furia` saben que existe la maldad.
+- Descartado: preguntar si se ha sido malvado en cada parte de la pelea.
+
+**D148. La bellota y la bomba son dos escenas de la misma clase, `Proyectil`.** Avisa con una sombra, cae, tira a quien pille debajo y se puede patear, con un
+`Golpeable` como el de la pelota. Solo cambia el dibujo y si explota al dar.
+- Descartado: una clase para cada una.
+
+**D149. El gigante no es un `Bicho`.** No pasea, no tiene zona ni guarida, y funciona por rondas.
+- Descartado: ampliar `Bicho` e `Instinto`, que se llenarían de casos que solo valen para uno de los dos.
+
+```mermaid
+classDiagram
+    class Combate {
+        <<Node3D>>
+        +Jugador jugador
+        ajustes de cada camino
+        empezado()
+        acabado()
+        perdido()
+        temblado(fuerza)
+        vidas_cambiadas(quedan, total, por_ronda)
+    }
+    class Gigante {
+        <<CharacterBody3D>>
+        +AjustesGigante ajustes
+        +caer_en(sitio)
+        +recibir(proyectil)
+        temblor(fuerza)
+        huido()
+        muerto()
+    }
+    class Furia {
+        <<RefCounted>>
+        +estado() Estado
+        +avanzar(delta)
+        +recibir_bellotazo()
+        +recibir_bombazo()
+        +tirar_al_personaje()
+        +vidas() int
+        cambiado(estado)
+        vence()
+    }
+    class AjustesGigante {
+        <<Resource>>
+        rondas y bellotazos por ronda
+        cada cuánto golpea
+        bellotas por golpe
+        si embiste y cuánta resina quita
+        si hay que matarlo
+        caídas que aguanta el personaje
+    }
+    class Proyectil {
+        <<RigidBody3D>>
+        +bool explota
+        +caer_en(sitio)
+    }
+    class Guarida {
+        <<Node3D>>
+        +apagar()
+        +encender()
+    }
+    Combate --> Maldad : camino
+    Combate --> AjustesGigante : elige uno
+    Combate --> Gigante : lo saca
+    Combate --> Guarida : apagar, encender
+    Combate --> Tronco : empezado, acabado, perdido
+    Combate --> VidasDelGigante : vidas_cambiadas
+    Jugador --> Furia : derribado
+    Gigante *-- Furia
+    Gigante --> AjustesGigante
+    Furia --> AjustesGigante
+    Gigante --> Proyectil : hace caer
+    Proyectil *-- Golpeable : hijo
+    Proyectil --> Gigante : recibir, si iba con un castañazo
+    Proyectil --> Jugador : derribar, al caerle encima
+    Gigante --> Jugador : derribar
+```
+
+### Una ronda
+
+```mermaid
+sequenceDiagram
+    actor P as Quien juega
+    participant C as Combate
+    participant G as Gigante
+    participant F as Furia
+    participant B as Proyectil
+    P->>C: llega al final con el farolillo
+    C->>C: apaga las guaridas y pregunta el camino
+    C->>G: lo saca con sus ajustes
+    G->>C: temblor, cae el tronco
+    loop hasta tres bellotazos
+        F->>G: toca golpear el suelo
+        G->>B: caen bellotas, con su sombra
+        P->>B: castañazo
+        B->>G: recibir(bellota)
+        G->>F: recibir_bellotazo()
+        G->>P: suelta una gota de resina
+    end
+    alt quedan rondas
+        F->>G: salta a otro sitio
+    else última, y no hay que matarlo
+        F->>G: se le rompe el colmillo y huye
+        G->>C: huido, se rompe el tronco y vuelven los castañitos
+    else última, y hay que matarlo
+        F->>G: se queda panza arriba
+        G->>B: cae la bomba
+        P->>B: castañazo
+        B->>G: recibir(bomba)
+        G->>C: muerto, se rompe el tronco
+    end
+```
+
+### Por decidir
+
+- Si estamparse al embestir debe costarle algo. Ahora solo tiembla el suelo y vuelve de un salto.
+- De dónde sacará más resina quien lo haya matado, si la luz se gasta (D102) y ya no hay castañitos.
+
+### Lo que hizo falta al implementarlo
+
+- **`Combate` pasa el camino a ajustes y avisa con señales** (`empezado`, `acabado` y `temblado`), unidas en la escena al `Tronco` y a la cámara. No lleva
+  `empezar()`: mira él mismo si se lleva el farolillo y si se ha pasado de su sitio, porque la mochila llega después que la zona.
+- **`Tronco`** es un nodo aparte, que cae, corta el paso y se rompe.
+- **Las caídas las cuenta `Furia`**, avisada por `derribado`, de `Jugador`. `Combate` hace el desmayo con `Viaje.a_oscuras`, el mismo fundido que entre zonas, y
+  borra lo que quede de la pelea menos la resina del suelo.
+- **`VidasDelGigante`** es la fila de castañas. Solo escucha a `Combate`.
+- **La sombra lleva un aro ámbar.** De noche, una sombra sola casi no se veía. La mancha de dentro crece según se acerca la bellota.
+- **Los tres sitios a los que salta están al fondo del claro.** La cámara apenas enseña lo que hay detrás del personaje, y en uno más cercano el gigante no
+  se veía. Para hacerle hueco se han apartado dos árboles, `Abeto3` y `Alto5`.
+- **La primera bellota de cada golpe cae donde está el personaje**, y las demás, hacia su lado del
+  gigante. Así siempre hay que moverse y siempre hay una a mano.
+- Una bellota aguanta 11 s en el suelo, y la bomba, hasta que se patea. Cada patada les deja 4 s.
+- **El colmillo caído** es `escenas/colmillo_caido.tscn`, hecho como la gota: un `Recogible` con un `Escondido`. Qué suelta el gigante es un dato suyo, `trofeo`.
+- **Con la pelea perdida ya no se le puede hacer daño.** Lo dice `Furia`. Si no, una bellota durante el desmayo haría salir el colmillo y la pelea empezaría otra vez.
+- Soltar una gota se ha pasado de `Bicho` a `Escondido.soltar`, porque ahora también lo hace el gigante.
+- Es provisional: el gigante es el castañito a cinco veces su tamaño; la bellota y la bomba, formas sencillas; el tronco, el roble viejo tumbado; y los
+  sonidos, otros del juego más graves.
+
+## Encender el farolillo y el final de la 0.3.0
+
+Intenciones: [0018](intenciones/0018-recolectar-y-fabricar.md) y [0033](intenciones/0033-castanito-gigante.md). Estado: implementado para la versión 0.3.0,
+y aprobado por el usuario el 2026-12-24.
+
+Con el farolillo, la resina y el colmillo ya se puede entrar en lo oscuro. La versión acaba unos pasos más adentro.
+
+### Decisiones
+
+**D150. El personaje enciende el farolillo él solo al pararse en lo oscuro**, si lleva las tres cosas. Suena el chasquido del colmillo, la luz se abre
+alrededor y ya se atreve a seguir.
+- Porqué: es donde siempre se paraba (D96), así que se entiende qué ha cambiado, y no hay ninguna tecla que aprender.
+
+**D151. En la 0.3.0 la luz no gasta resina.** Se enciende al entrar en lo oscuro y se guarda al salir.
+- Porqué: solo se anda un tramo corto. Lo de gastarla (D102) se diseñará cuando haya algo al otro lado.
+
+**D152. Con la luz avanza un poco más, hasta que vuelve a frenarse como antes, y sale otro susurro:** «El camino sigue, pero eso será otra noche.» Debajo, más
+pequeño: «La historia continúa en la versión 0.4.0.»
+- Porqué: lo pidió el usuario, y que diga que continúa en la 0.4.0, también. Así se sabe que no falta nada por encontrar.
+- Se puede volver atrás andando, y pasa lo mismo cada vez que se entra. Al hacer la 0.4.0 hay que quitarlo.
+- Descartado, tras probarlo: que la pantalla se fundiera a negro y se apareciera otra vez al borde de lo oscuro.
+
+**D153. Los susurros de la D122 siguen, con un `Requisito` más en la cadena, el del colmillo.** Quien no lo haya cogido ve el tercero, ya sin el aviso de la
+versión 0.3.0.
+
+**D154. Se hace con las piezas que ya hay.** `Reparo` gana `atreverse()`, que deja pasar hasta que el personaje se eche atrás; donde acaba la versión hay otro
+`Reparo`, y el mensaje es otro `Susurro`. Lo único nuevo es `Farolillo`, que lo pone en la mano, lo enciende y lo guarda.
+
+### Entrar en lo oscuro
+
+```mermaid
+sequenceDiagram
+    actor P as Quien juega
+    participant R as Reparo
+    participant Q as Requisitos
+    participant F as Farolillo
+    participant S as ReparoDelFinal
+    participant U as Susurro
+    P->>R: anda hacia lo oscuro
+    R->>Q: duda
+    alt falta algo
+        Q->>P: el susurro de lo que falta
+    else farolillo, resina y colmillo
+        Q->>F: encender(), chasquido
+        F->>R: encendido, atreverse()
+        P->>S: anda un poco más con la luz
+        S->>U: duda, «continúa en la versión 0.4.0»
+        P->>R: se da la vuelta
+        R->>F: desiste, guardar()
+    end
+```
+
+### Lo que hizo falta al implementarlo
+
+- **`Farolillo` va en el esqueleto del personaje**, como `Cabizbajo`: levanta el brazo por encima de la animación que haya, y el farolillo cuelga derecho de la
+  mano. Mientras lo enciende, el personaje se queda quieto un segundo y medio.
+- **Se guarda con `desiste`**, el mismo aviso con el que se quitan los susurros.
+- **La luz es casi blanca, y no naranja como la de los demás farolillos.** Las luces que oscurecen el fondo restan azul, y con una naranja se veía todo rojo.
+- **El manto se abre antes de que suba el brazo**, por encima del hombro, y se cierra después de bajarlo. Es una forma del modelo, `manto_abierto`, que añade
+  `fuentes/encapuchado/manto.py` y que hay que repetir si se regenera el personaje. Descartado, tras probarlo: girar entero el hueso de ese lado, porque el
+  borde de la tela quedaba por delante del brazo y la manga la atravesaba.
+- **Detrás del último freno el camino sigue.** `Seto` tiene ahora `despejado`, donde no planta nada, y seis árboles del fondo están 8 m más atrás. Antes la luz
+  enseñaba un seto que lo cerraba. El muro invisible no se ha movido.
+- El sonido sale de `fuentes/sonidos/chasquido.py`: dos chasquidos y la llama.
+
+## Menú de inicio y controles
+
+Intención: [0036](intenciones/0036-menu-de-inicio-y-controles.md). Estado: implementado y aprobado por el usuario.
+
+Antes de empezar se ve el claro girando, borroso, con tres botones encima. Las teclas se pueden cambiar, también con la partida empezada.
+
+### Decisiones
+
+**D162. El juego se abre con un menú: empezar partida, controles y salir**, en ese orden de arriba abajo. De fondo, una panorámica que gira, borrosa.
+- Porqué: lo pidió el usuario. Después se añadió el sonido, entre controles y salir (D171).
+- En la web no sale «Salir», porque una página no puede cerrarse sola.
+
+**D163. Al empezar, la pantalla se funde a negro** y se aclara con el personaje dormido junto a las rocas, como hasta ahora.
+- Porqué: es el mismo fundido con el que se cambia de zona (D92).
+- Descartado: que la cámara baje desde la panorámica hasta él, que tendría que esquivar árboles y rocas.
+
+**D164. En controles hay una fila por acción, y a cada una se le puede poner otra tecla o un botón del ratón.** Son diez: arriba, izquierda, abajo,
+derecha, usar, correr, castañazo, inventario, acercar y alejar.
+- Porqué: lo pidió el usuario. A Yle y a Adri les gustaría dar el castañazo con un clic en vez de con la J.
+- Se pulsa la fila, sale «Pulsa una tecla…» y vale lo siguiente que se pulse. Escape lo cancela, así que no se puede asignar.
+- Se guardan en el ordenador para la próxima vez, y un botón las deja como al principio. Otro pone las del creador (D176).
+
+**D165. Dos acciones pueden llevar la misma tecla, y entonces las dos salen con el borde rojo en la lista.** En el juego la tecla hace las dos cosas.
+- Porqué: lo pidió el usuario. Cada uno decide, y el rojo avisa de que quizá no era lo que quería.
+- Dentro del juego la tecla se dibuja siempre blanca.
+- Con usar y correr en la misma, si hay algo a mano solo se usa. Es como iba el Espacio antes de separarlos.
+- Abrir el inventario va antes que lo demás: si comparte tecla, lo otro no se hace.
+- Descartado: intercambiarlas, que fue lo primero que se hizo; no dejar elegir la repetida.
+
+**D166. Escape para la partida y abre el mismo menú, con «Seguir» en lugar de «Empezar partida».**
+- Porqué: la partida no se guarda, y cerrar el juego para cambiar una tecla la perdería.
+- Con el inventario abierto, Escape solo lo cierra (D125). A medio cambiar de zona no hace nada.
+- Descartado: que los controles solo se puedan cambiar al principio.
+
+**D167. Usar y correr son dos teclas distintas: Espacio y Mayús, y desde la D175, la E y el Espacio.** Cambia la D23, en la que Espacio hacía las dos cosas.
+- Porqué: lo pidió el usuario. La de Mayús es la habitual para correr y se pulsa con la mano que mueve.
+- Ahora se puede echar a correr aunque haya algo a mano.
+
+**D168. La rueda y el trackpad hacen zoom siempre, y las teclas de acercar y alejar van aparte**: de serie, la + y la −.
+- Porqué: la rueda no se puede mantener pulsada, así que no vale para andar ni para correr, y no se puede asignar.
+
+**D169. Las teclas dibujadas en el juego cambian con las elegidas.** Si el castañazo va con el clic, junto a la pelota sale un ratón y no una J.
+- Se guarda el sitio de la tecla y se dibuja la letra que tenga ahí ese teclado. El navegador no la dice, y allí vale la que se vio al pulsarla.
+
+**D170. La panorámica es el claro de verdad**, con el juego parado y otra cámara.
+- Porqué: empezar no tiene que cargar nada, y el personaje no se despierta ni cuentan los avisos hasta que se quita el menú.
+- Descartado: una imagen ya hecha, que habría que repetir cada vez que cambie el claro.
+
+**D175. De serie se usan las cosas con la E, se corre con el Espacio y se da el castañazo con el clic izquierdo.** Cambia la D23 y la D167.
+- Porqué: lo pidió el usuario.
+- Usar y correr siguen siendo dos teclas distintas, así que nada sale en rojo al principio.
+- Donde este documento diga Espacio para usar o coger algo, Mayús para correr o J para patear, son las de antes. El juego dibuja siempre la que esté puesta
+  (D169).
+
+**D176. En la lista de controles, «Ajustes del creador» pone las teclas con las que juega el usuario:** el Espacio para usar y correr, y la J para el castañazo.
+Las demás quedan como de serie.
+- Porqué: lo pidió el usuario. Son las que tuvo el juego hasta que se separaron usar y correr.
+- Usar y correr salen en rojo, como cualquier tecla repetida (D165).
+- Las teclas están puestas en la escena, en `del_creador` de `ListaDeControles`, y solo las que cambian respecto a las de serie.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Teclas {
+        <<RefCounted>>
+        qué tecla tiene cada acción
+        +de(accion) InputEvent
+        +poner(accion, tecla)
+        +repetida(accion) bool
+        +restaurar(salvo)
+    }
+    class Controles {
+        <<autoload>>
+        +tecla_de(accion) InputEvent
+        +cambiar(accion, tecla)
+        +repetida(accion) bool
+        +restaurar(salvo)
+        cambiados()
+    }
+    class Menu {
+        <<Control>>
+        +String primero
+        +abrir()
+        +cerrar()
+        +volver() bool
+        elegido()
+    }
+    class ListaDeControles {
+        <<Control>>
+    }
+    class FilaDeControl {
+        <<Control>>
+        +StringName accion
+        +String nombre
+    }
+    class TeclaDeAccion {
+        <<Control>>
+        +StringName accion
+        +StyleBox si_se_repite
+    }
+    class Pausa {
+        <<Node>>
+    }
+    class Panoramica {
+        <<Camera3D>>
+        +float vuelta
+        +float al_irse
+    }
+    Controles *-- Teclas : cuáles se repiten
+    Controles --> InputMap : las aplica
+    Controles --> Disco : user://controles.cfg
+    Menu *-- ListaDeControles
+    ListaDeControles *-- FilaDeControl : diez
+    FilaDeControl *-- TeclaDeAccion
+    FilaDeControl --> Controles : cambiar
+    TeclaDeAccion --> Controles : tecla_de, cambiados
+    Pausa --> Menu : Escape
+    Panoramica --> Menu : abrir, elegido
+    Panoramica --> Viaje : funde a negro
+    Avisos *-- TeclaDeAccion : pelota, cruceta, acción, diálogo, correr
+```
+
+- `Teclas` es la regla, sin nodos ni disco. `Controles`, siempre cargado, la aplica al juego y la guarda.
+- El menú de inicio y el de pausa son la misma escena, `Menu`, con otro texto en el primer botón. El de inicio lo abre la
+  `Panoramica`, que solo está en el claro, y el otro, `Pausa`, que está en todas las zonas.
+- `TeclaDeAccion` dibuja la tecla que toque: una letra, la barra del espacio o un ratón con el botón marcado. Sustituye a `tecla_letra` y
+  `tecla_espacio`. Solo la de la lista tiene `si_se_repite`, el borde rojo.
+- El resto del juego no cambia: ya pregunta por acciones (`patada`, `inventario`) y no por teclas. La acción `correr` es nueva, y la cámara escucha
+  `acercar` y `alejar`.
+
+### Cambiar una tecla
+
+```mermaid
+sequenceDiagram
+    actor J as Quien juega
+    participant Fila as FilaDeControl
+    participant Controles
+    participant Teclas
+    participant Tecla as TeclaDeAccion
+    J->>Fila: pulsa «Castañazo»
+    Fila->>Fila: «Pulsa una tecla…»
+    J->>Fila: clic izquierdo
+    Fila->>Controles: cambiar(patada, clic izquierdo)
+    Controles->>Teclas: poner(patada, clic izquierdo)
+    Controles->>Controles: lo aplica al InputMap y lo guarda
+    Controles-->>Tecla: cambiados
+    Note over Tecla: la lista y los avisos dibujan un ratón
+```
+
+### Lo que hizo falta al implementarlo
+
+- **`Viaje` funde también con el juego parado**, que es como está mientras se ve el menú.
+- **El jugador y la cámara ya no se quedan las teclas para ellos**, salvo al usar algo, para que las repetidas lleguen a todas sus acciones.
+- **El inventario no se abre con el juego parado.** Si no, al cerrarlo lo ponía en marcha detrás del menú.
+- El desenfoque es `shaders/desenfoque.gdshader`. En la web sale menos borroso, y allí parte de una imagen más reducida.
+- En `controles.cfg` se guardan números y no eventos de Godot, porque un archivo con objetos podría traer código dentro.
+
+## Menú de sonido
+
+Intención: [0037](intenciones/0037-menu-de-sonido.md). Estado: implementado y aprobado por el usuario.
+
+Un botón más del menú (D162), entre controles y salir, con cuatro volúmenes. Se puede abrir también con la partida empezada (D166).
+
+### Decisiones
+
+**D171. Los sonidos se reparten en tres categorías, y encima hay un volumen general.**
+
+| Volumen | Qué lleva |
+|---|---|
+| General | Todo a la vez |
+| Efectos de sonido | Búho, viento, grillos, puertas, recoger objetos, llave, farolillo, tronco y pelota. También los pasos, los jadeos y los ronquidos del personaje |
+| Enemigos | Pasos, maraca y hojas de los castañitos, quejido y risa del gigante, y los gruñidos del bosque |
+| Golpes y ataques | El castañazo y su silbido, los golpes a los castañitos, el pisotón del gigante, las bellotas, la bomba y la caída de culo |
+
+- Porqué: las categorías las pidió el usuario. El personaje va en efectos porque no es ni un enemigo ni un golpe.
+- Descartado: un volumen para la música. Solo hay una melodía, la de encontrar un objeto, que va en efectos.
+
+**D172. Al mover un volumen suena un ejemplo de su categoría.**
+- Porqué: el juego está parado detrás y no se oye nada más, así que sin él se ajustaría a ciegas.
+- La rueda y el trackpad no mueven las barras: con un solo gesto encima se quedaban a cero. Van con el ratón, arrastrando, o con las flechas.
+
+**D173. De serie va todo al 100 %, que es como sonaba, y lo elegido se guarda en el ordenador**, como las teclas (D164). Un botón lo deja como al principio.
+
+**D174. Cada categoría es un bus de audio de Godot que pasa por el general.** Están en `default_bus_layout.tres`, y cada sonido solo dice en su escena cuál es
+el suyo.
+- Porqué: ningún sonido necesita código, y cada uno conserva su volumen respecto a los demás.
+- Un sonido nuevo tiene que llevar su `bus`. Si no, solo le afecta el general.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Volumenes {
+        <<autoload>>
+        +de(categoria) float
+        +cambiar(categoria, volumen)
+        +restaurar()
+        cambiados()
+    }
+    class ListaDeVolumenes {
+        <<Control>>
+        +abrir()
+        cerrada()
+    }
+    class FilaDeVolumen {
+        <<Control>>
+        +StringName categoria
+        +String nombre
+        +AudioStream ejemplo
+    }
+    Menu *-- ListaDeVolumenes
+    ListaDeVolumenes *-- FilaDeVolumen : cuatro
+    FilaDeVolumen --> Volumenes : cambiar, cambiados
+    Volumenes --> AudioServer : un bus por categoría
+    Volumenes --> Disco : user://sonido.cfg
+```
+
+- `Volumenes` no sabe qué categorías hay: usa los buses del proyecto. Así, para añadir una bastan un bus y una fila.
+- No hay una regla aparte, como `Teclas`, porque los volúmenes no dependen unos de otros.
+
 ## Compilar para Windows, Mac y web
 
 Los tres ajustes de exportación están en `export_presets.cfg`, y lo compilado va a `compilaciones/`, que no se sube al repositorio.
@@ -1532,6 +2200,10 @@ Compatibility, que trata los colores y las luces de otra forma. Los shaders calc
 - Porqué: sin eso el personaje salía casi negro y la hierba, azulada. El 35 % sale de comparar las dos imágenes.
 - Un shader 3D nuevo que use los colores de vértice tiene que pasar por `a_salida`.
 - Descartado: quitar las sombras, que lo iguala mejor pero deja el juego plano; pasar todo el juego a Compatibility.
+
+**D177. El icono del juego es un castañito delante de la luna.** Intención: [0038](intenciones/0038-caratula-con-un-castanito.md).
+- Porqué: lo pidió el usuario, en lugar de la casa provisional del principio.
+- Es el modelo del juego y no un dibujo aparte. `fuentes/icono/icono.gd` lo coloca, lo ilumina y guarda `icon.png`.
 
 **D109. En la web, la sombra de la luna se dibuja en una sola pasada y con la mitad de tamaño.** En un M3 Pro va entre 30 y 70 fotogramas por segundo.
 - Porqué: las sombras eran más de dos tercios de lo que se dibuja, y con cuatro pasadas iba a 20.

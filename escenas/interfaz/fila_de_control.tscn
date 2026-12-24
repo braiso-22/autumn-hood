@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fila_de_control.gd" id="1_fila"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_de_accion.tscn" id="2_tecla"]
+[ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="3_tema"]
+[ext_resource type="StyleBox" path="res://configuracion/tecla_repetida.tres" id="4_repetida"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fila"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_encima"]
+bg_color = Color(0.353, 0.231, 0.165, 0.12)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="FilaDeControl" type="Button"]
+custom_minimum_size = Vector2(340, 36)
+theme = ExtResource("3_tema")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_fila")
+theme_override_styles/hover = SubResource("StyleBoxFlat_encima")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_encima")
+theme_override_styles/focus = SubResource("StyleBoxFlat_encima")
+script = ExtResource("1_fila")
+
+[node name="Fila" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Nombre" type="Label" parent="Fila"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="Espera" type="Label" parent="Fila"]
+unique_name_in_owner = true
+visible = false
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.7, 0.37, 0.13, 1)
+text = "Pulsa una tecla…"
+
+[node name="Tecla" parent="Fila" instance=ExtResource("2_tecla")]
+unique_name_in_owner = true
+accion = &"patada"
+si_se_repite = ExtResource("4_repetida")

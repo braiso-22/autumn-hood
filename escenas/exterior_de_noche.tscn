@@ -30,16 +30,19 @@ process_mode = 3
 stream = ExtResource("32_viento")
 volume_db = -11.0
 autoplay = true
+bus = &"Efectos"
 
 [node name="Grillos" type="AudioStreamPlayer" parent="Ambiente"]
 process_mode = 3
 stream = ExtResource("33_grillos")
 volume_db = -24.0
 autoplay = true
+bus = &"Efectos"
 
 [node name="Buho" type="AudioStreamPlayer3D" parent="Ambiente"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.79, 5, -7.91)
 stream = ExtResource("34_buho")
 attenuation_model = 3
 volume_db = -8.0
+bus = &"Efectos"
 script = ExtResource("35_a_ratos")

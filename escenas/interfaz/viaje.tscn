@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/viaje.gd" id="1_viaje"]
 
 [node name="Viaje" type="CanvasLayer"]
+process_mode = 3
 layer = 100
 script = ExtResource("1_viaje")
 

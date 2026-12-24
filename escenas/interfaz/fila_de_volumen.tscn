@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fila_de_volumen.gd" id="1_fila"]
+[ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="2_tema"]
+
+[node name="FilaDeVolumen" type="MarginContainer"]
+custom_minimum_size = Vector2(480, 44)
+theme = ExtResource("2_tema")
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+script = ExtResource("1_fila")
+
+[node name="Fila" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 14
+
+[node name="Nombre" type="Label" parent="Fila"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 0)
+size_flags_vertical = 4
+
+[node name="Barra" type="HSlider" parent="Fila"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+scrollable = false
+
+[node name="Cuanto" type="Label" parent="Fila"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+size_flags_vertical = 4
+horizontal_alignment = 2
+
+[node name="Sonido" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -6.0

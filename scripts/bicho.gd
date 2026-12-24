@@ -154,18 +154,7 @@ func _soltar(gotas: int) -> void:
 	for i in gotas:
 		var giro := (i - (gotas - 1) / 2.0) * GOTAS_SEPARACION + randf_range(-GOTAS_DESVIO, GOTAS_DESVIO)
 		# Se avisa desde un choque, así que lo físico se añade al acabar este paso.
-		_soltar_una.call_deferred(rumbo.rotated(Vector3.UP, giro))
-
-
-## Se queda en el mundo aunque el bicho muera.
-func _soltar_una(rumbo: Vector3) -> void:
-	var nueva: Interactuable = gota.instantiate()
-	var escondido: Escondido = nueva.get_node(^"Escondido")
-	var recogible: Recogible = nueva.get_node(^"Recogible")
-	escondido.dentro_de = hojas
-	recogible.recogido.connect(_jugador.guardar)
-	add_sibling(nueva)
-	escondido.salir(rumbo)
+		Escondido.soltar.call_deferred(gota, hojas, get_parent(), _jugador, rumbo.rotated(Vector3.UP, giro))
 
 
 ## Solo le importa quien entra en su zona. Una vez que avisa, hay que alejarse algo más para que lo deje.

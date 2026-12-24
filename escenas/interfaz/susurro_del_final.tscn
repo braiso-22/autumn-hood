@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro.tscn" id="1_susurro"]
+
+[node name="SusurroDelFinal" instance=ExtResource("1_susurro")]
+repetible = true
+espera = 0.0
+
+[node name="Frase" type="Label" parent="Texto" index="0"]
+text = "El camino sigue, pero eso será otra noche."
+horizontal_alignment = 1
+
+[node name="Aviso" type="Label" parent="Texto" index="1"]
+modulate = Color(1, 1, 1, 0.65)
+theme_override_font_sizes/font_size = 18
+text = "La historia continúa en la versión 0.4.0."
+horizontal_alignment = 1

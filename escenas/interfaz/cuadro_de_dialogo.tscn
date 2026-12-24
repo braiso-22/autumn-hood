@@ -2,7 +2,7 @@
 
 [ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="1_tema"]
 [ext_resource type="Script" path="res://scripts/cuadro_de_dialogo.gd" id="2_cuadro"]
-[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_espacio.tscn" id="3_tecla"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_de_accion.tscn" id="3_tecla"]
 
 [node name="CuadroDeDialogo" type="PanelContainer"]
 visible = false
@@ -38,3 +38,4 @@ visible_characters_behavior = 1
 [node name="Seguir" parent="Fila" instance=ExtResource("3_tecla")]
 unique_name_in_owner = true
 size_flags_vertical = 8
+accion = &"accion_principal"

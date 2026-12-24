@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lista_de_controles.gd" id="1_lista"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/fila_de_control.tscn" id="2_fila"]
+[ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="3_tema"]
+
+[sub_resource type="InputEventKey" id="InputEventKey_espacio"]
+device = -1
+physical_keycode = 32
+
+[sub_resource type="InputEventKey" id="InputEventKey_j"]
+device = -1
+physical_keycode = 74
+
+[node name="ListaDeControles" type="VBoxContainer"]
+theme = ExtResource("3_tema")
+theme_override_constants/separation = 14
+script = ExtResource("1_lista")
+del_creador = Dictionary[StringName, InputEvent]({
+&"accion_principal": SubResource("InputEventKey_espacio"),
+&"correr": SubResource("InputEventKey_espacio"),
+&"patada": SubResource("InputEventKey_j")
+})
+
+[node name="Papel" type="PanelContainer" parent="."]
+
+[node name="Filas" type="VBoxContainer" parent="Papel"]
+unique_name_in_owner = true
+theme_override_constants/separation = 2
+
+[node name="Arriba" parent="Papel/Filas" instance=ExtResource("2_fila")]
+accion = &"mover_arriba"
+nombre = "Arriba"
+
+[node name="Izquierda" parent="Papel/Filas" instance=ExtResource("2_fila")]
+accion = &"mover_izquierda"
+nombre = "Izquierda"
+
+[node name="Abajo" parent="Papel/Filas" instance=ExtResource("2_fila")]
+accion = &"mover_abajo"
+nombre = "Abajo"
+
+[node name="Derecha" parent="Papel/Filas" instance=ExtResource("2_fila")]
+accion = &"mover_derecha"
+nombre = "Derecha"
+
+[node name="Usar" parent="Papel/Filas" instance=ExtResource("2_fila")]
+accion = &"accion_principal"
+nombre = "Usar"
+
+[node name="Correr" parent="Papel/Filas" instance=ExtResource("2_fila")]
+accion = &"correr"
+nombre = "Correr"
+
+[node name="Castanazo" parent="Papel/Filas" instance=ExtResource("2_fila")]
+accion = &"patada"
+nombre = "Castañazo"
+
+[node name="Inventario" parent="Papel/Filas" instance=ExtResource("2_fila")]
+accion = &"inventario"
+nombre = "Inventario"
+
+[node name="Acercar" parent="Papel/Filas" instance=ExtResource("2_fila")]
+accion = &"acercar"
+nombre = "Acercar"
+
+[node name="Alejar" parent="Papel/Filas" instance=ExtResource("2_fila")]
+accion = &"alejar"
+nombre = "Alejar"
+
+[node name="Botones" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 14
+
+[node name="Creador" type="Button" parent="Botones"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "Ajustes del creador"
+
+[node name="DeSerie" type="Button" parent="Botones"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "Como al principio"
+
+[node name="Volver" type="Button" parent="."]
+unique_name_in_owner = true
+text = "Volver"

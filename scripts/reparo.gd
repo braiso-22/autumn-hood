@@ -2,6 +2,7 @@ class_name Reparo
 extends Node3D
 ## Un sitio en el que el personaje no se atreve a adentrarse: cuanto más avanza, más despacio, hasta que se para.
 ## Empieza donde está el nodo y sigue hacia su -Z. De lado y hacia atrás se mueve como siempre.
+## Si algo le da valor, pasa sin frenarse hasta que se eche atrás.
 
 ## Ya no puede más: está a punto de pararse.
 signal duda
@@ -20,6 +21,7 @@ const MARGEN := 2.0
 @export_range(0.1, 20.0, 0.1, "suffix:m") var le_queda_al_dudar := 2.0
 
 var _dudando := false
+var _se_atreve := false
 
 
 func _ready() -> void:
@@ -29,11 +31,16 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var queda := largo + to_local(jugador.global_position).z
-	if queda < largo:
+	if queda < largo and not _se_atreve:
 		jugador.frenar_hacia(-global_basis.z, maxf(rapidez_al_entrar * queda / largo, 0.0))
 	if not _dudando and queda < le_queda_al_dudar:
 		_dudando = true
 		duda.emit()
 	elif _dudando and queda > le_queda_al_dudar * MARGEN:
 		_dudando = false
+		_se_atreve = false
 		desiste.emit()
+
+
+func atreverse() -> void:
+	_se_atreve = true

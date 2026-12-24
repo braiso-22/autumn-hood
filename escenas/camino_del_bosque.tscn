@@ -20,6 +20,19 @@
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_prender.tscn" id="susurro_prender"]
 [ext_resource type="Script" path="res://scripts/requisito.gd" id="s_requisito"]
 [ext_resource type="Script" path="res://scripts/recuerdo.gd" id="s_recuerdo"]
+[ext_resource type="Script" path="res://scripts/testigo.gd" id="s_testigo"]
+[ext_resource type="Script" path="res://scripts/combate.gd" id="s_combate"]
+[ext_resource type="PackedScene" path="res://escenas/gigante.tscn" id="gigante"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/vidas_del_gigante.tscn" id="vidas"]
+[ext_resource type="Resource" path="res://objetos/colmillo.tres" id="o_colmillo"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_del_final.tscn" id="susurro_final"]
+[ext_resource type="PackedScene" path="res://escenas/tronco.tscn" id="tronco"]
+[ext_resource type="Resource" path="res://configuracion/ajustes_gigante_pacifico.tres" id="gigante_pacifico"]
+[ext_resource type="Resource" path="res://configuracion/ajustes_gigante_neutro.tres" id="gigante_neutro"]
+[ext_resource type="Resource" path="res://configuracion/ajustes_gigante_malvado.tres" id="gigante_malvado"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/grunido_1.wav" id="grunido_1"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/grunido_2.wav" id="grunido_2"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/grunido_3.wav" id="grunido_3"]
 [ext_resource type="Resource" path="res://objetos/farolillo.tres" id="o_farolillo"]
 [ext_resource type="Resource" path="res://objetos/resina.tres" id="o_resina"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/pasos_arena.tres" id="pasos_arena"]
@@ -117,6 +130,7 @@ alto = 16.0
 script = ExtResource("s_seto")
 borde = NodePath("../Borde")
 arbustos = Array[PackedScene]([ExtResource("arbusto"), ExtResource("arbusto_ancho"), ExtResource("arbusto"), ExtResource("arbusto_ancho"), ExtResource("arbusto_rosa"), ExtResource("arbusto"), ExtResource("arbusto_ancho"), ExtResource("arbusto_lila")])
+despejado = Array[Rect2]([Rect2(-1.6, -66, 3.2, 4)])
 
 [node name="Rocas" type="Node3D" parent="."]
 
@@ -189,10 +203,10 @@ transform = Transform3D(-0.071, 0, -0.997, 0, 1, 0, 0.997, 0, -0.071, -5.6, 0, -
 transform = Transform3D(0.566, 0, -0.566, 0, 0.8, 0, 0.566, 0, 0.566, 6.2, 0, -35.2)
 
 [node name="Abeto3" parent="Arboles" instance=ExtResource("abeto")]
-transform = Transform3D(-0.709, 0, -0.632, 0, 0.95, 0, 0.632, 0, -0.709, -3.2, 0, -40.6)
+transform = Transform3D(-0.709, 0, -0.632, 0, 0.95, 0, 0.632, 0, -0.709, -6.9, 0, -44)
 
 [node name="Alto5" parent="Arboles" instance=ExtResource("alto")]
-transform = Transform3D(0.977, 0, 0.212, 0, 1, 0, -0.212, 0, 0.977, 4.2, 0, -41.8)
+transform = Transform3D(0.977, 0, 0.212, 0, 1, 0, -0.212, 0, 0.977, 7, 0, -42.6)
 
 [node name="Alto6" parent="Arboles" instance=ExtResource("alto")]
 transform = Transform3D(0.375, 0, -0.831, 0, 0.912, 0, 0.831, 0, 0.375, 20.79, 0, -4.612)
@@ -1251,13 +1265,13 @@ transform = Transform3D(-0.839, 0, -0.776, 0, 1.143, 0, 0.776, 0, -0.839, 2.784,
 transform = Transform3D(-1.075, 0, 0.036, 0, 1.076, 0, -0.036, 0, -1.075, 2.926, 0, -66.087)
 
 [node name="Fondo1" parent="BosqueCerrado" instance=ExtResource("abeto")]
-transform = Transform3D(0.709, 0, 0.987, 0, 1.215, 0, -0.987, 0, 0.709, -1.300, 0, -64.000)
+transform = Transform3D(0.709, 0, 0.987, 0, 1.215, 0, -0.987, 0, 0.709, -1.300, 0, -72.000)
 
 [node name="Fondo2" parent="BosqueCerrado" instance=ExtResource("alto")]
-transform = Transform3D(1.150, 0, 0.563, 0, 1.280, 0, -0.563, 0, 1.150, 1.400, 0, -65.000)
+transform = Transform3D(1.150, 0, 0.563, 0, 1.280, 0, -0.563, 0, 1.150, 1.400, 0, -73.000)
 
 [node name="Fondo3" parent="BosqueCerrado" instance=ExtResource("redondo")]
-transform = Transform3D(-0.835, 0, 0.939, 0, 1.257, 0, -0.939, 0, -0.835, 0.000, 0, -67.200)
+transform = Transform3D(-0.835, 0, 0.939, 0, 1.257, 0, -0.939, 0, -0.835, 0.000, 0, -75.200)
 
 [node name="Fondo4" parent="BosqueCerrado" instance=ExtResource("abeto")]
 transform = Transform3D(-1.160, 0, -0.054, 0, 1.162, 0, 0.054, 0, -1.160, -2.400, 0, -67.500)
@@ -1266,16 +1280,16 @@ transform = Transform3D(-1.160, 0, -0.054, 0, 1.162, 0, 0.054, 0, -1.160, -2.400
 transform = Transform3D(-1.058, 0, 0.469, 0, 1.157, 0, -0.469, 0, -1.058, 2.300, 0, -68.400)
 
 [node name="Fondo6" parent="BosqueCerrado" instance=ExtResource("redondo")]
-transform = Transform3D(0.980, 0, 0.628, 0, 1.164, 0, -0.628, 0, 0.980, -1.000, 0, -70.000)
+transform = Transform3D(0.980, 0, 0.628, 0, 1.164, 0, -0.628, 0, 0.980, -1.000, 0, -78.000)
 
 [node name="Fondo7" parent="BosqueCerrado" instance=ExtResource("abeto")]
-transform = Transform3D(0.573, 0, -1.094, 0, 1.235, 0, 1.094, 0, 0.573, 1.200, 0, -71.200)
+transform = Transform3D(0.573, 0, -1.094, 0, 1.235, 0, 1.094, 0, 0.573, 1.200, 0, -79.200)
 
 [node name="Fondo8" parent="BosqueCerrado" instance=ExtResource("alto")]
 transform = Transform3D(0.197, 0, 1.158, 0, 1.175, 0, -1.158, 0, 0.197, -2.600, 0, -72.500)
 
 [node name="Fondo9" parent="BosqueCerrado" instance=ExtResource("redondo")]
-transform = Transform3D(1.207, 0, -0.412, 0, 1.275, 0, 0.412, 0, 1.207, 0.000, 0, -74.000)
+transform = Transform3D(1.207, 0, -0.412, 0, 1.275, 0, 0.412, 0, 1.207, 0.000, 0, -82.000)
 
 [node name="Fondo10" parent="BosqueCerrado" instance=ExtResource("abeto")]
 transform = Transform3D(-1.008, 0, 0.765, 0, 1.265, 0, -0.765, 0, -1.008, 2.600, 0, -74.200)
@@ -1313,9 +1327,60 @@ script = ExtResource("s_requisito")
 objeto = ExtResource("o_resina")
 jugador = NodePath("../../../Exterior/Jugador")
 
+[node name="LlevarColmillo" type="Node" parent="BosqueCerrado/Reparo" node_paths=PackedStringArray("jugador")]
+script = ExtResource("s_requisito")
+objeto = ExtResource("o_colmillo")
+jugador = NodePath("../../../Exterior/Jugador")
+
 [node name="VerLoOscuro" type="Node" parent="BosqueCerrado/Reparo" node_paths=PackedStringArray("jugador")]
 script = ExtResource("s_recuerdo")
 jugador = NodePath("../../../Exterior/Jugador")
+
+[node name="ReparoDelFinal" type="Node3D" parent="BosqueCerrado" node_paths=PackedStringArray("jugador")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -55)
+script = ExtResource("s_reparo")
+jugador = NodePath("../../Exterior/Jugador")
+
+[node name="Testigo" type="AudioStreamPlayer3D" parent="BosqueCerrado" node_paths=PackedStringArray("jugador")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -66)
+attenuation_model = 3
+bus = &"Enemigos"
+script = ExtResource("s_testigo")
+jugador = NodePath("../../Exterior/Jugador")
+grunidos = Array[AudioStream]([ExtResource("grunido_1"), ExtResource("grunido_2"), ExtResource("grunido_3")])
+
+[node name="Combate" type="Node3D" parent="." node_paths=PackedStringArray("jugador", "guaridas", "sitios", "escape", "despertar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -31.5)
+script = ExtResource("s_combate")
+jugador = NodePath("../Exterior/Jugador")
+hace_falta = ExtResource("o_farolillo")
+gigante = ExtResource("gigante")
+guaridas = [NodePath("../Guaridas/Guarida1"), NodePath("../Guaridas/Guarida2"), NodePath("../Guaridas/Guarida3"), NodePath("../Guaridas/Guarida4")]
+sitios = [NodePath("Sitio1"), NodePath("Sitio2"), NodePath("Sitio3")]
+escape = NodePath("Escape")
+despertar = NodePath("Despertar")
+zona = Rect2(-6.5, -46, 13, 16)
+pacifico = ExtResource("gigante_pacifico")
+neutro = ExtResource("gigante_neutro")
+malvado = ExtResource("gigante_malvado")
+
+[node name="Sitio1" type="Marker3D" parent="Combate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, -12.8)
+
+[node name="Sitio2" type="Marker3D" parent="Combate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0, -11.1)
+
+[node name="Sitio3" type="Marker3D" parent="Combate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 0, -11.5)
+
+[node name="Escape" type="Marker3D" parent="Combate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -32.5)
+
+[node name="Despertar" type="Marker3D" parent="Combate"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 9)
+
+[node name="Tronco" parent="Combate" instance=ExtResource("tronco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 5.0)
 
 [node name="PasoACasa" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 8.5)
@@ -1344,6 +1409,8 @@ arboles = NodePath("../Arboles")
 rocas = [NodePath("../Rocas")]
 despejado = Array[Rect2]([Rect2(-2.2, -80, 4.4, 90)])
 
+[node name="VidasDelGigante" parent="Exterior/Interfaz" instance=ExtResource("vidas")]
+
 [node name="SusurroDeLaLuz" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("susurro_luz")]
 jugador = NodePath("../../Jugador")
 
@@ -1353,15 +1420,36 @@ jugador = NodePath("../../Jugador")
 [node name="SusurroDePrender" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("susurro_prender")]
 jugador = NodePath("../../Jugador")
 
+[node name="SusurroDelFinal" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("susurro_final")]
+jugador = NodePath("../../Jugador")
+
 [connection signal="duda" from="BosqueCerrado/Reparo" to="BosqueCerrado/Reparo/LlevarElFarolillo" method="comprobar"]
 [connection signal="duda" from="BosqueCerrado/Reparo" to="BosqueCerrado/Reparo/VerLoOscuro" method="apuntar"]
 [connection signal="no_se_cumple" from="BosqueCerrado/Reparo/LlevarElFarolillo" to="Exterior/Interfaz/SusurroDeLaLuz" method="mostrar"]
 [connection signal="se_cumple" from="BosqueCerrado/Reparo/LlevarElFarolillo" to="BosqueCerrado/Reparo/LlevarResina" method="comprobar"]
 [connection signal="no_se_cumple" from="BosqueCerrado/Reparo/LlevarResina" to="Exterior/Interfaz/SusurroDelFarolilloVacio" method="mostrar"]
-[connection signal="se_cumple" from="BosqueCerrado/Reparo/LlevarResina" to="Exterior/Interfaz/SusurroDePrender" method="mostrar"]
+[connection signal="se_cumple" from="BosqueCerrado/Reparo/LlevarResina" to="BosqueCerrado/Reparo/LlevarColmillo" method="comprobar"]
+[connection signal="no_se_cumple" from="BosqueCerrado/Reparo/LlevarColmillo" to="Exterior/Interfaz/SusurroDePrender" method="mostrar"]
+[connection signal="se_cumple" from="BosqueCerrado/Reparo/LlevarColmillo" to="Exterior/Jugador/Modelo/Encapuchado/Skeleton3D/Farolillo" method="encender"]
+[connection signal="encendido" from="Exterior/Jugador/Modelo/Encapuchado/Skeleton3D/Farolillo" to="BosqueCerrado/Reparo" method="atreverse"]
+[connection signal="desiste" from="BosqueCerrado/Reparo" to="Exterior/Jugador/Modelo/Encapuchado/Skeleton3D/Farolillo" method="guardar"]
+[connection signal="duda" from="BosqueCerrado/ReparoDelFinal" to="Exterior/Interfaz/SusurroDelFinal" method="mostrar"]
+[connection signal="desiste" from="BosqueCerrado/ReparoDelFinal" to="Exterior/Interfaz/SusurroDelFinal" method="acabar"]
 [connection signal="desiste" from="BosqueCerrado/Reparo" to="Exterior/Interfaz/SusurroDeLaLuz" method="acabar"]
 [connection signal="desiste" from="BosqueCerrado/Reparo" to="Exterior/Interfaz/SusurroDelFarolilloVacio" method="acabar"]
 [connection signal="desiste" from="BosqueCerrado/Reparo" to="Exterior/Interfaz/SusurroDePrender" method="acabar"]
+[connection signal="bicho_muerto" from="Guaridas/Guarida1" to="BosqueCerrado/Testigo" method="apuntar"]
+[connection signal="bicho_muerto" from="Guaridas/Guarida2" to="BosqueCerrado/Testigo" method="apuntar"]
+[connection signal="bicho_muerto" from="Guaridas/Guarida3" to="BosqueCerrado/Testigo" method="apuntar"]
+[connection signal="bicho_muerto" from="Guaridas/Guarida4" to="BosqueCerrado/Testigo" method="apuntar"]
+[connection signal="temblado" from="Combate" to="Exterior/Camara" method="temblar"]
+[connection signal="empezado" from="Combate" to="Combate/Tronco" method="caer"]
+[connection signal="perdido" from="Combate" to="Combate/Tronco" method="quitar"]
+[connection signal="perdido" from="Combate" to="Exterior/Interfaz/VidasDelGigante" method="esconder"]
+[connection signal="vidas_cambiadas" from="Combate" to="Exterior/Interfaz/VidasDelGigante" method="poner"]
+[connection signal="acabado" from="Combate" to="Exterior/Interfaz/VidasDelGigante" method="esconder"]
+[connection signal="acabado" from="Combate" to="Combate/Tronco" method="romper"]
 [connection signal="body_entered" from="PasoACasa" to="PasoACasa/Salida" method="al_entrar"]
 
 [editable path="Exterior"]
+[editable path="Exterior/Jugador"]

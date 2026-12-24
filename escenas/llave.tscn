@@ -19,5 +19,6 @@ script = ExtResource("3_escondido")
 stream = ExtResource("4_clin")
 volume_db = -4.0
 unit_size = 14.0
+bus = &"Efectos"
 
 [connection signal="toca_el_suelo" from="Escondido" to="Clin" method="play"]

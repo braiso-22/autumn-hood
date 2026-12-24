@@ -1,5 +1,8 @@
 [gd_resource type="Theme" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/interfaz/castana.svg" id="1_castana"]
+[ext_resource type="Texture2D" path="res://assets/interfaz/castana_elegida.svg" id="2_elegida"]
+
 [sub_resource type="FontVariation" id="FontVariation_letra"]
 variation_embolden = 0.45
 
@@ -22,8 +25,112 @@ shadow_color = Color(0.02, 0.03, 0.1, 0.35)
 shadow_size = 5
 shadow_offset = Vector2(0, 3)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boton"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.965, 0.914, 0.812, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.353, 0.231, 0.165, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.02, 0.03, 0.1, 0.35)
+shadow_size = 5
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boton_encima"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 0.965, 0.875, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.788, 0.443, 0.18, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.02, 0.03, 0.1, 0.35)
+shadow_size = 5
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boton_pulsado"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.902, 0.827, 0.698, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.788, 0.443, 0.18, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boton_elegido"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+draw_center = false
+border_color = Color(0.788, 0.443, 0.18, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.353, 0.231, 0.165, 0.25)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra_llena"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.788, 0.443, 0.18, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [resource]
 default_font = SubResource("FontVariation_letra")
 default_font_size = 17
+Button/colors/font_color = Color(0.29, 0.184, 0.133, 1)
+Button/colors/font_focus_color = Color(0.29, 0.184, 0.133, 1)
+Button/colors/font_hover_color = Color(0.29, 0.184, 0.133, 1)
+Button/colors/font_hover_pressed_color = Color(0.29, 0.184, 0.133, 1)
+Button/colors/font_pressed_color = Color(0.29, 0.184, 0.133, 1)
+Button/styles/focus = SubResource("StyleBoxFlat_boton_elegido")
+Button/styles/hover = SubResource("StyleBoxFlat_boton_encima")
+Button/styles/normal = SubResource("StyleBoxFlat_boton")
+Button/styles/pressed = SubResource("StyleBoxFlat_boton_pulsado")
+HSlider/icons/grabber = ExtResource("1_castana")
+HSlider/icons/grabber_disabled = ExtResource("1_castana")
+HSlider/icons/grabber_highlight = ExtResource("2_elegida")
+HSlider/styles/grabber_area = SubResource("StyleBoxFlat_barra_llena")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_barra_llena")
+HSlider/styles/slider = SubResource("StyleBoxFlat_barra")
 Label/colors/font_color = Color(0.29, 0.184, 0.133, 1)
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_papel")

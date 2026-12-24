@@ -14,6 +14,7 @@ def monta(brazo_pt):
 def peso(pieza,g,p):
     x,y,z=p; l='DI'[x>0]
     if g=='cabeza': return {'cabeza':1}
+    if g=='capucha': b=ss(.45,-.35,math.cos(math.atan2(x,-y))); k=max(ss(.655,.70+.08*b,z),ss(.105,.145+.08*b,math.hypot(x,(y-.004)/.94))); return {'cabeza':k,'torso':1-k} # el borde del cuello se queda con la bufanda y la nuca se reparte el estiron
     if g=='cuello': k=ss(.57,.625,z); return {'cabeza':k,'torso':1-k}
     if g=='bufanda': return {'torso':1}
     if g=='cabo': k=ss(.57,.50,z); return {'cabo':k,'torso':1-k}

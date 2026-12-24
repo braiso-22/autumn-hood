@@ -6,7 +6,7 @@ PIEL='E4AE8A'; BASE='9A917F'
 ALTO=.355 # cabeza achatada: baja la coronilla, la barbilla no se mueve
 HC=Vector((0,0,Z_MENTON+ALTO/2)); CORTE=.172
 # media anchura, media profundidad, cilindro (2 = esfera; mas alto = paredes mas rectas)
-ANCHO,FONDO,CIL=.149,.174,2.35
+ANCHO,FONDO,CIL=.160,.174,2.35
 def sup(d): # perfil entre esfera y cilindro, con los laterales algo recortados
     c=math.hypot(d.x,d.y); k=(c**CIL+abs(d.z)**CIL)**(-1/CIL); x=d.x*k*ANCHO*1.05; x=x/(1+(abs(x)/ANCHO)**9)**(1/9)
     return Vector((x,d.y*k*FONDO,d.z*k*ALTO/2))
@@ -22,7 +22,7 @@ def cara(W=2048,H=1024):
     return np.clip(img*(1-m)+srgb('5C2E22')*m,0,1)
 grupo('cabeza')
 v,f,uv=esfera(HC,(1,1,1),nu=72,nv=44,shape=lambda q,d: sup(d)); add('cabeza',v,f,np.ones(3),uv)
-SK=lin(PIEL); d=dirh(0,-.52); v,f,uv=esfera(HC+sup(d)*1.0+Vector((0,-.004,0)),(.0191,.0178,.0171),None,28,18); add('piel',v,f,lin('CF8566'),grad=.12)
+SK=lin(PIEL); d=dirh(0,-.52); v,f,uv=esfera(HC+sup(d)*1.0+Vector((0,-.004,0)),(.0200,.0178,.0136),None,28,18); add('piel',v,f,lin('CF8566'),grad=.12) # nariz achatada por arriba y por abajo
 # cuello, torso y piernas
 grupo('cuello')
 v,f,uv=loft([(0,.006,z) for z in np.linspace(Z_HOMBRO-.05,Z_MENTON+.04,6)],[.0372,.0312,.0288,.0282,.0294,.0336],[.0336,.0288,.0270,.0264,.0276,.0312],seg=26); add('piel',v,f,SK*.93,uv)

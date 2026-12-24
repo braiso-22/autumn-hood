@@ -28,6 +28,18 @@ var _fuera := false
 @onready var _posado := _interactuable.sitio_del_aviso
 
 
+## Hace salir algo que se coge, con un Escondido y un Recogible. Va a parar a la mochila de ese jugador y se queda en el mundo,
+## colgado de «padre», aunque desaparezca aquello de lo que sale.
+static func soltar(escena: PackedScene, de: Node3D, padre: Node, jugador: Jugador, impulso: Vector3) -> void:
+	var nuevo: Interactuable = escena.instantiate()
+	var escondido: Escondido = nuevo.get_node(^"Escondido")
+	var recogible: Recogible = nuevo.get_node(^"Recogible")
+	escondido.dentro_de = de
+	recogible.recogido.connect(jugador.guardar)
+	padre.add_child(nuevo)
+	escondido.salir(impulso)
+
+
 func _ready() -> void:
 	_interactuable.encendido = false
 	# Hasta que no se pose no se tiene a mano, aunque ya destelle.

@@ -1,4 +1,5 @@
 # Genera encapuchado.glb: blender -b --python fuentes/encapuchado/ropa.py -- carpeta_de_salida
+# Despues hay que pasarle manto.py, que le anade la forma con la que lleva el farolillo
 # Ropa hecha jirones sobre el cuerpo base. Cada prenda es una superficie S(u,v) con grosor y borde rasgado
 import os, sys; sys.dont_write_bytecode=True; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cuerpo import *
@@ -26,12 +27,12 @@ class Tela:
     def _n(s,u,v): a,b=s._d(u,v); n=a.cross(b); return n.normalized() if n.length>1e-9 and not (s.polo and v>.985) else (s.polo or Vector((0,0,1)))*getattr(s,'sg',1)
     def n(s,u,v): return s._n(u,v)*s.sg
     def p(s,u,v,h=0): return s.S(u,v)+s.n(u,v)*h
-def lamina(name,T,nu,nv,col,lim=lambda u:(0,1),grosor=.005,cerrada=False,dentro=.5):
+def lamina(name,T,nu,nv,col,lim=lambda u:(0,1),grosor=.005,cerrada=False,dentro=.5,junta=1.): # junta>1: filas mas juntas en el primer borde
     v,f,c,uv=[],[],[],[]; W=nu+1
     for capa in (0,1):
         for j in range(nv+1):
             for i in range(W):
-                u=i/nu; a,b=lim(u); w=a+(b-a)*j/nv; v.append(T.p(u,w,-grosor*capa)); uv.append(T.uv(u,w)); q=col(u,w) if callable(col) else col
+                u=i/nu; a,b=lim(u); w=a+(b-a)*(j/nv)**junta; v.append(T.p(u,w,-grosor*capa)); uv.append(T.uv(u,w)); q=col(u,w) if callable(col) else col
                 borde=1+.10*ss(.85,1,j/nv); c.append(q*(dentro if capa else borde))
     o=W*(nv+1); g=lambda i,j,k: k*o+j*W+i; F=lambda *q: f.append(q if T.sg>0 else q[::-1])
     for j in range(nv):
@@ -78,23 +79,35 @@ def agujero(T,uc,vc,r):
     for q in (-.35,.2): puntada(T,(uc-r*.8/su,vc+q*r/sv),(uc+r*.8/su,vc+(q+.2)*r/sv),.0010,.0008,lin(HILO)*.7)
 radial=lambda p: Vector((p.x,p.y,0))
 
-# ---------- capucha: saco con la abertura delante y la punta caida atras
-grupo('cabeza')
+# ---------- capucha: saco con la abertura delante y la punta caida atras. Por abajo se estrecha, pasa por dentro de la bufanda y cierra en los hombros, junto al cuello
+grupo('capucha')
 CC=Vector((0,.014,.712)); EJ=dirh(0,-.42); UP=(Vector((0,0,1))-EJ*EJ.z).normalized()
 AB=[(-math.pi,1.02),(-2.6,.98),(-2.0,.95),(-1.25,.93),(-.70,.81),(-.25,.745),(.15,.72),(.55,.670),(.95,.72),(1.35,.88),(2.0,.95),(2.6,.98),(math.pi,1.02)]; jc=jirones(.060,1.0)
 ROTO=.56 # desgarron
+BUF=((.608,.133,.07,.026,.022,0.),(.596,.139,-.12,.029,.023,2.),(.578,.135,.12,.027,.021,4.)) # vueltas de la bufanda: altura, radio, inclinacion, grosores y fase
+def bufanda_z(a): return max(z+inc*R*math.sin(a) for z,R,inc,*_ in BUF[:2])-.038*max(math.cos(a),0)**1.3+.027 # lo alto de la bufanda en cada direccion
+RC=np.linspace(.05,.27,111); perfil=lambda z: np.convolve(np.pad(np.interp(RC,[.070,.078,.090,.102,.114,.130,.150,.175,.200,.225,.27],z),3,'edge'),np.ones(7)/7,'valid') # de los hombros hacia fuera
+ZD,ZT=perfil([-.046,-.036,-.024,-.010,.002,.010,.014,.019,.028,.040,.055]),perfil([-.046,-.036,-.024,-.010,.002,.007,.005,-.004,-.012,-.012,-.005]) # altura sobre la bufanda, por delante y por detras: ahi cuelga mas, para tapar la nuca
+def cuello_r(p): return math.hypot(p.x,(p.y-.004)/.94)
+def suelo(p): q=cuello_r(p); a=math.atan2(p.x,-p.y); k=ss(.085,.115,q); b=ss(.45,-.35,math.cos(a)); return k*bufanda_z(a)+(1-k)*.635+(1-b)*float(np.interp(q,RC,ZD))+b*float(np.interp(q,RC,ZT))
+def saco(d):
+    up=max(d.z,0); ab=max(-d.z,0); p=Vector((d.x*.226*(1-.10*up*up+.05*ab),d.y*.236*(1-.06*up*up),d.z*.322))
+    if d.z<0: p.z=(suelo(CC+p)-CC.z)*math.sqrt(1-min(math.hypot(d.x,d.y),1)**6) # media bolsa de abajo
+    return p
+def rayo(fi,th): return EJ*math.cos(th)+(UP*math.cos(fi)+Vector((1,0,0))*math.sin(fi))*math.sin(th)
+HUECO=[max([t for t in np.linspace(.8,2,241) if rayo(fi,t).z<0 and cuello_r(CC+saco(rayo(fi,t)))<.072],default=0) for fi in np.linspace(-math.pi,math.pi,361)] # por donde sale el cuello: la abertura llega hasta detras de el
 def abre(u):
-    fi=(u-.5)*2*math.pi; t=float(np.interp(fi,[a for a,_ in AB],[b for _,b in AB])); w=1-ss(1.0,2.0,abs(fi)); q=abs(fi-ROTO-.02)/.085
-    return t+jc(u)*(.035+.045*w)-.02*w+.19*max(1-q,0)**.8
+    fi=(u-.5)*2*math.pi; h=float(np.interp(fi,np.linspace(-math.pi,math.pi,361),HUECO)); t=float(np.interp(fi,[a for a,_ in AB],[b for _,b in AB])); w=1-ss(1.0,2.0,abs(fi)); q=abs(fi-ROTO-.02)/.085
+    return max(t+jc(u)*(.035+.045*w)*(1-.8*ss(2.2,2.6,abs(fi)))-.02*w+.19*max(1-q,0)**.8,h)
 PUNTA=Vector((.50,.56,.66)).normalized()
 def S_cap(u,v): # campana: estrecha arriba, ancha abajo
-    fi=(u-.5)*2*math.pi; th=.28+(math.pi-.28)*v; d=EJ*math.cos(th)+(UP*math.cos(fi)+Vector((1,0,0))*math.sin(fi))*math.sin(th); up=max(d.z,0); ab=max(-d.z,0)
+    fi=(u-.5)*2*math.pi; th=.28+(math.pi-.28)*v; d=rayo(fi,th); up=max(d.z,0)
     g=math.acos(max(min(d.dot(PUNTA),1),-1)); k=1+.034*noise.noise(d*2.3+Vector((3,1,5)))+.020*noise.noise(d*5+Vector((1,7,2)))+.012*math.cos(7*fi+2*math.sin(2*fi)+3*th)*ss(1.2,.6,th)
     k-=.028*math.exp(-((g-.38)/.13)**2)*(.6+.4*math.cos(3*fi)) # la tela se frunce alrededor de la punta
     k+=.016*math.sin(d.x*9+d.y*7+up*13)*ss(.1,.5,up)*ss(1.6,.5,g)
-    p=CC+Vector((d.x*.226*(1-.10*up*up+.05*ab),d.y*.236*(1-.06*up*up),d.z*(.322 if d.z>0 else .150)))*k
-    p+=(PUNTA*.036+Vector((.008,.010,-.012)))*math.exp(-(g/.20)**2); z0=.632
-    if p.z<z0: p.z=z0-.036*math.tanh((z0-p.z)/.036)
+    if d.z<0: k=1+(k-1)*ss(.12,.21,cuello_r(CC+saco(d))) # junto a la bufanda, sin arrugas
+    p=CC+saco(d)*k
+    p+=(PUNTA*.036+Vector((.008,.010,-.012)))*math.exp(-(g/.20)**2)
     if fi>ROTO: p+=(EJ*.012-UP*.004)*math.exp(-((fi-ROTO-.08)/.10)**2)*ss(abre(u)+.22,abre(u),th) # la solapa rota se levanta
     return p
 def uv_cap(u,v): th=.28+(math.pi-.28)*v; return ((u-.5)*2*math.pi*math.sin(th)*.235,th*.265)
@@ -103,7 +116,7 @@ CAP=Tela(S_cap,uv_cap,lambda p: p-CC); fu=lambda fi: fi/(2*math.pi)+.5
 SEAM=-.20
 def col_cap(u,v): fi=(u-.5)*2*math.pi; return lin(CAPUCHA)*(1.0 if fi>SEAM else .93)*(1+.10*noise.noise(S_cap(u,v)*9))
 CAP.polo=-EJ
-lamina('capucha',CAP,190,26,col_cap,lambda u:(vt(abre(u)),1),.006,cerrada=True,dentro=.30)
+lamina('capucha',CAP,190,30,col_cap,lambda u:(vt(abre(u)),1),.006,cerrada=True,dentro=.30,junta=1.5)
 flecos(CAP,lambda t:(t,vt(abre(t))),-1,120,.007,lin(CAPUCHA)*1.1)
 CAP.polo=None
 costura(CAP,(fu(SEAM-.10),vt(.72)),(fu(SEAM),vt(1.55)),8,.030); costura(CAP,(fu(SEAM),vt(1.55)),(fu(SEAM),vt(2.8)),6,.026)
@@ -158,9 +171,9 @@ for s in (-1,1):
 
 # ---------- bufanda: tres vueltas y un cabo que cuelga
 grupo('bufanda')
-for k,(z,R,inc,ra,rb,f0) in enumerate(((.618,.126,.10,.026,.022,0.),(.598,.134,-.15,.029,.023,2.),(.578,.135,.12,.027,.021,4.))):
+for k,(z,R,inc,ra,rb,f0) in enumerate(BUF):
     n=110; P=[]
-    for i in range(n): a=2*math.pi*i/n; P.append(Vector((R*math.sin(a),-R*.94*math.cos(a)+.004,z+inc*R*math.sin(a)-.042*max(math.cos(a),0)**1.3+.004*math.sin(3*a+f0))))
+    for i in range(n): a=2*math.pi*i/n; P.append(Vector((R*math.sin(a),-R*.94*math.cos(a)+.004,z+inc*R*math.sin(a)-.038*max(math.cos(a),0)**1.3+.004*math.sin(3*a+f0))))
     v,f,uv=loft(P,[ra]*n,[rb]*n,ref=lambda i:(math.sin(2*math.pi*i/n),-math.cos(2*math.pi*i/n),0),seg=22,cerrado=True,radio=lambda i,t,f0=f0:1+.10*math.cos(4*t+2.2*math.sin(2*math.pi*i/n*2+f0)+f0)+.06*math.cos(7*t+f0+4*math.sin(2*math.pi*i/n*3))+.17*noise.noise(Vector((math.cos(2*math.pi*i/n)*3+f0,math.sin(2*math.pi*i/n)*3,1.3*math.cos(t)+f0)))+.09*noise.noise(Vector((math.cos(2*math.pi*i/n)*9,math.sin(2*math.pi*i/n)*9+f0,2*math.sin(t)))))
     osc=[1+.55*((Vector(p)-P[i//23%n]).length/((ra+rb)/2)-1) for i,p in enumerate(v)]; add('bufanda',v,f,lin(BUFANDA)*(1-.05*k),uv,osc)
 grupo('cabo')

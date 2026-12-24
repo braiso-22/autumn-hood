@@ -1,0 +1,159 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gigante.gd" id="gigante"]
+[ext_resource type="PackedScene" path="res://assets/escarabajo/escarabajo.glb" id="modelo"]
+[ext_resource type="Material" path="res://materiales/escarabajo/caparazon.tres" id="caparazon"]
+[ext_resource type="Material" path="res://materiales/escarabajo/cuerpo.tres" id="cuerpo"]
+[ext_resource type="Material" path="res://materiales/escarabajo/ojos.tres" id="ojos"]
+[ext_resource type="Material" path="res://materiales/escarabajo/ojos_rojos.tres" id="ojos_rojos"]
+[ext_resource type="PackedScene" path="res://escenas/colmillo.tscn" id="colmillo"]
+[ext_resource type="PackedScene" path="res://escenas/bellota.tscn" id="bellota"]
+[ext_resource type="PackedScene" path="res://escenas/bomba.tscn" id="bomba"]
+[ext_resource type="PackedScene" path="res://escenas/resina.tscn" id="resina"]
+[ext_resource type="PackedScene" path="res://escenas/colmillo_caido.tscn" id="colmillo_caido"]
+[ext_resource type="Script" path="res://scripts/estallido_de_hojas.gd" id="estallido"]
+[ext_resource type="Material" path="res://materiales/suelo/hojarasca.tres" id="hojarasca"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/hojas.wav" id="hojas"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/punetazo.wav" id="pisoton"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/grunido_3.wav" id="quejido"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/sonajero.wav" id="sonajero"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/risa.wav" id="risa"]
+[ext_resource type="Resource" path="res://objetos/resina.tres" id="o_resina"]
+
+[sub_resource type="Curve" id="se_encogen"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.08, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Gradient" id="marrones"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.22, 0.42, 0.62, 0.8)
+colors = PackedColorArray(0.3, 0.145, 0.07, 1, 0.19, 0.09, 0.048, 1, 0.42, 0.235, 0.11, 1, 0.12, 0.06, 0.036, 1, 0.25, 0.13, 0.07, 1)
+
+[sub_resource type="CapsuleShape3D" id="choque"]
+radius = 1.15
+height = 2.6
+
+[node name="Gigante" type="CharacterBody3D" node_paths=PackedStringArray("cuerpo", "animacion", "choque", "colmillo", "ojos", "herida", "pisoton", "quejido", "risa", "sonajero", "hojas")]
+motion_mode = 1
+script = ExtResource("gigante")
+bellota = ExtResource("bellota")
+bomba = ExtResource("bomba")
+gota = ExtResource("resina")
+trofeo = ExtResource("colmillo_caido")
+resina = ExtResource("o_resina")
+cuerpo = NodePath("Cuerpo")
+animacion = NodePath("Cuerpo/Modelo/AnimationPlayer")
+choque = NodePath("Choque")
+colmillo = NodePath("Cuerpo/Modelo/Escarabajo/Skeleton3D/Cabeza/Colmillos/Izquierdo")
+ojos = NodePath("Cuerpo/Modelo/Escarabajo/Skeleton3D/ojos")
+ojos_rojos = ExtResource("ojos_rojos")
+herida = NodePath("Herida")
+pisoton = NodePath("Pisoton")
+quejido = NodePath("Quejido")
+risa = NodePath("Risa")
+sonajero = NodePath("Sonajero")
+hojas = NodePath("Hojas")
+
+[node name="Choque" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+shape = SubResource("choque")
+
+[node name="Cuerpo" type="Node3D" parent="."]
+
+[node name="Modelo" parent="Cuerpo" instance=ExtResource("modelo")]
+transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0, 0, 0)
+
+[node name="caparazon" parent="Cuerpo/Modelo/Escarabajo/Skeleton3D" index="0"]
+layers = 3
+material_override = ExtResource("caparazon")
+
+[node name="cuerpo" parent="Cuerpo/Modelo/Escarabajo/Skeleton3D" index="1"]
+layers = 3
+material_override = ExtResource("cuerpo")
+
+[node name="ojos" parent="Cuerpo/Modelo/Escarabajo/Skeleton3D" index="2"]
+layers = 3
+material_override = ExtResource("ojos")
+
+[node name="Cabeza" type="BoneAttachment3D" parent="Cuerpo/Modelo/Escarabajo/Skeleton3D" index="3"]
+bone_name = "cabeza"
+bone_idx = 2
+
+[node name="Colmillos" type="Node3D" parent="Cuerpo/Modelo/Escarabajo/Skeleton3D/Cabeza"]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0.0209, -0.214225)
+
+[node name="Derecho" parent="Cuerpo/Modelo/Escarabajo/Skeleton3D/Cabeza/Colmillos" instance=ExtResource("colmillo")]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, -0.068, 0.142, 0.16)
+
+[node name="Izquierdo" parent="Cuerpo/Modelo/Escarabajo/Skeleton3D/Cabeza/Colmillos" instance=ExtResource("colmillo")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.068, 0.142, 0.16)
+
+[node name="Herida" type="Node3D" parent="."]
+
+[node name="Pisoton" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("pisoton")
+volume_db = -2.0
+pitch_scale = 0.5
+unit_size = 20.0
+bus = &"Golpes"
+
+[node name="Quejido" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("quejido")
+pitch_scale = 1.5
+unit_size = 20.0
+bus = &"Enemigos"
+
+[node name="Risa" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("risa")
+unit_size = 20.0
+bus = &"Enemigos"
+
+[node name="Sonajero" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("sonajero")
+pitch_scale = 0.65
+unit_size = 20.0
+bus = &"Enemigos"
+
+[node name="Hojas" type="CPUParticles3D" parent="." node_paths=PackedStringArray("sonido", "trozos")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+layers = 3
+material_override = ExtResource("hojarasca")
+cast_shadow = 0
+emitting = false
+amount = 120
+lifetime = 1.6
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+emission_shape = 1
+emission_sphere_radius = 0.9
+spread = 80.0
+gravity = Vector3(0, -3, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 5.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+damping_min = 1.4
+damping_max = 2.4
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.2
+scale_amount_max = 0.42
+scale_amount_curve = SubResource("se_encogen")
+color_initial_ramp = SubResource("marrones")
+script = ExtResource("estallido")
+sonido = NodePath("Sonido")
+trozos = NodePath("Trozos")
+
+[node name="Trozos" type="CPUParticles3D" parent="Hojas"]
+emitting = false
+one_shot = true
+
+[node name="Sonido" type="AudioStreamPlayer3D" parent="Hojas"]
+stream = ExtResource("hojas")
+volume_db = 6.0
+pitch_scale = 0.75
+unit_size = 18.0
+bus = &"Enemigos"
+
+[editable path="Cuerpo/Modelo"]

@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
+[ext_resource type="Shader" path="res://shaders/desenfoque.gdshader" id="2_desenfoque"]
+[ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="3_tema"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/lista_de_controles.tscn" id="4_controles"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/lista_de_volumenes.tscn" id="5_sonido"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fondo"]
+shader = ExtResource("2_desenfoque")
+
+[node name="Menu" type="Control"]
+process_mode = 3
+z_index = 2
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_tema")
+script = ExtResource("1_menu")
+
+[node name="Fondo" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_fondo")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Botones" type="VBoxContainer" parent="Centro"]
+unique_name_in_owner = true
+theme_override_constants/separation = 18
+
+[node name="Primero" type="Button" parent="Centro/Botones"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+theme_override_font_sizes/font_size = 22
+text = "Seguir"
+
+[node name="AbrirControles" type="Button" parent="Centro/Botones"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+theme_override_font_sizes/font_size = 22
+text = "Controles"
+
+[node name="AbrirSonido" type="Button" parent="Centro/Botones"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+theme_override_font_sizes/font_size = 22
+text = "Sonido"
+
+[node name="Salir" type="Button" parent="Centro/Botones"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+theme_override_font_sizes/font_size = 22
+text = "Salir"
+
+[node name="Controles" parent="Centro" instance=ExtResource("4_controles")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Sonido" parent="Centro" instance=ExtResource("5_sonido")]
+unique_name_in_owner = true
+visible = false

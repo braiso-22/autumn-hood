@@ -18,8 +18,8 @@ tu hermana.
 **Calma con misterio.** Un lugar tranquilo y sin prisas, donde la intriga da ganas de seguir explorando.
 
 - La casita y el claro son siempre seguros. Los enemigos están fuera, en el bosque, y así volver a casa se siente mejor.
-- Los enemigos empujan y aturden un momento, pero no pueden vencer a quien juega: no hay vida ni derrota.
-- Descartado: enemigos que solo pelean si se les provoca; peligro en todas partes; perder cosas o despertar en casa tras una derrota.
+- Los enemigos empujan y aturden un momento, pero no pueden vencer a quien juega. Solo se puede perder contra los jefes, y entonces la pelea empieza de nuevo.
+- Descartado: enemigos que solo pelean si se les provoca; peligro en todas partes; despertar en casa tras una derrota.
 - Descartado: que el misterio sea el centro y lo acogedor solo el ambiente.
 
 ### Ficha
@@ -47,15 +47,15 @@ flowchart LR
 
 Fabricar sirve para avanzar: lo que se hace en casa abre zonas nuevas y acerca a Norma, la hermana.
 
-- Los enemigos son parte del camino y se pueden matar. No pueden vencer a quien juega: estorban empujando y aturdiendo.
+- Los enemigos son parte del camino y se pueden matar. Los normales no pueden vencer a quien juega: estorban empujando y aturdiendo.
 
 ### Objetivo y final
 
 > ¿Hay una meta? ¿Se puede perder? ¿El juego termina o sigue abierto?
 
 - **Meta:** descubrir qué le ha pasado a Norma, la hermana.
-- **Derrota:** no se puede perder.
-- **Final:** por decidir.
+- **Derrota:** solo contra los jefes. El protagonista se desmaya, despierta cerca y la pelea vuelve a empezar.
+- **Final:** por decidir. Hay una idea de finales diferentes según lo malo que se haya sido: «Maldad oculta», en la parte 2.
 
 ### Referencias
 
@@ -97,22 +97,53 @@ Fabricar sirve para avanzar: lo que se hace en casa abre zonas nuevas y acerca a
 - **Para qué está:** el bosque impone, y volver al claro da alivio. Ayuda al primer pilar.
 - **Cómo responde el juego:** si te dan, te empujan y te quedas aturdido un momento. Nada más: no se pierde vida ni objetos.
 - **Límites:** nunca entran en el claro ni salen de su zona. A los pocos segundos de morir sale otro.
-- **Qué dan:** resina para alimentar la luz, con cada parry, cada vez que se estampan y al morir. Se coge con Espacio. Todavía no hay con qué prenderla.
+- **Qué dan:** resina para alimentar la luz, con cada parry, cada vez que se estampan y al morir. Se coge con la E. Todavía no hay con qué prenderla.
 - **Prioridad:** imprescindible.
 - **Por decidir:** qué otros bichos hay.
 - **Diseño detallado:** «Bichos del bosque: el castañito» en [DESIGN.md](DESIGN.md).
 
 ### El castañito gigante
 
-Idea para la versión 0.3.0, sin diseñar todavía: [0033](intenciones/0033-castanito-gigante.md).
+Para la versión 0.3.0, hecho y a falta del aspecto definitivo. Intención [0033](intenciones/0033-castanito-gigante.md).
 
 - **Qué ocurre:** al volver al bosque con el farolillo ya no hay castañitos y, al ir a llegar al final, uno gigante cae del cielo. Un tronco corta la vuelta
   a casa mientras dura el combate. Por el fondo tampoco se puede seguir, porque aún no hay luz.
-- **Qué se puede hacer:** luchar con él pateando las bellotas que caen cuando se enfada y golpea el suelo. A los tres golpes salta a otro sitio, y se
-  repite. En la última ronda se le rompe un colmillo.
-- **Cómo acaba:** no muere. Huye al bosque oscuro, el tronco se rompe y ya se puede volver a casa.
+- **Qué se puede hacer:** luchar con él pateando a la carrera las bellotas que caen cuando golpea el suelo. Cada ronda son tres
+  bellotazos, y entre una y otra salta a otro sitio. Hay de una a tres rondas, según lo malo que se haya sido (ver «Maldad oculta»).
+- **Cómo responde el juego:** si te da él o una bellota, caes de culo y se ríe. A las cinco caídas te desmayas, a las tres si has sido malo, y si
+  no has matado a nadie, nunca. Sus embestidas también te quitan resina. Las vidas que le quedan se ven arriba, como
+  castañas, y en la última ronda, salvo que no hayas matado a nadie, se le ponen los ojos rojos y va más rápido. Con cada bellotazo suelta resina, así que nadie se queda sin ella.
+- **Cómo acaba:** pierde un colmillo y huye al bosque oscuro. Si se ha sido malo, se queda panza arriba, cae una bomba del cielo y hay que patearla contra
+  él. En los dos casos el tronco se rompe y ya se puede volver a casa.
+- **Después:** si ha huido, vuelven los castañitos. Si ha muerto, el bosque se queda vacío.
 - **Qué da:** el colmillo chasqueante, que sirve para encender el farolillo con la resina.
-- **Por decidir:** cuántas rondas hay, cómo ataca, qué rompe el tronco y qué pasa si se llega sin resina.
+- **Final de la 0.3.0:** el personaje enciende el farolillo, entra en lo oscuro y, unos pasos más adentro, un susurro dice que la historia
+  continúa en la 0.4.0.
+- **Por decidir:** quién ha tirado la bomba, si es que se cuenta.
+- **Diseño detallado:** «El castañito gigante» en [DESIGN.md](DESIGN.md).
+
+### Maldad oculta
+
+Intención [0035](intenciones/0035-maldad-oculta-y-finales.md). Lo del bosque está decidido para la 0.3.0, en «Maldad oculta» de [DESIGN.md](DESIGN.md). **Lo
+demás son ideas al aire y puede cambiar.**
+
+- **Qué es:** el juego recuerda lo malo que se ha sido. Cada bicho muerto suma un punto de maldad. Apartarlos con parries o esperar a que se estampen, y
+  coger así la resina, no suma nada.
+- **Nunca se ve:** quien juega sabe lo que ha hecho, pero no que se cuenta. Solo lo nota en lo que pasa después. La referencia es Undertale.
+- **En el bosque (decidido):** sin muertes, la pelea con el castañito gigante es más fácil; con una o dos, la normal; con tres o más se enfada, es más
+  difícil y hay que matarlo. Quien no mata, o no quiere pelear o le cuesta, y se le ayuda.
+- **Pista (decidido):** con cada muerte se oye un gruñido lejano en lo oscuro, cada vez más cerca.
+- **En cada escena se empieza de cero:** habrá muchas, y en todas se puede ser bueno o malo. En la siguiente nadie conoce al protagonista, pero dentro de
+  una misma escena no hay vuelta atrás.
+- **El total solo sube:** los puntos de escenas anteriores no se quitan.
+- **Sin ruta genocida:** siempre salen más bichos y siempre se puede matar más. Solo hay camino pacífico, neutro o malvado, y ninguno queda cerrado para el
+  resto del juego.
+- **Al final:** una línea del tiempo enseña lo que se hizo en cada escena, y el final cambia según se haya sido bueno o malo.
+- **Última decisión:** puede haber una que no borre nada de lo anterior. Por ejemplo, salvarse y dejar morir a otro, o sacrificarse para salvarlo.
+- **Sugerencia de Claude, sin confirmar:** cruzar el historial con la última decisión, y que salgan cuatro finales: bueno siempre, malo que se arrepiente,
+  bueno que cae y malo hasta el final.
+- **Por decidir:** el límite de las demás escenas, cómo acaba la pelea con el gigante si no se le mata, a quién se salva en la
+  última decisión y cuántos finales hay.
 
 ### Recolectar y fabricar
 
@@ -148,7 +179,7 @@ Por decidir
   fuera, junto a unas rocas, y ha dejado una carta en la puerta. El protagonista cree que se ha ido un rato.
 - **La verdad:** alguien o algo se la llevó, o la obligó a irse. Por decidir quién o qué, y por qué.
 - **Qué se descubre y en qué orden:**
-- **Cómo termina:**
+- **Cómo termina:** por decidir. Ideas en «Maldad oculta», en la parte 2.
 - **Cómo se cuenta:** cartas, diálogos, objetos, el propio lugar...
 
 ## 6. Personajes
@@ -180,16 +211,17 @@ Por decidir
 | Acción | Teclado y ratón | Mando |
 |---|---|---|
 | Moverse | WASD | Por decidir |
-| Usar cosas y esprintar | Espacio | Por decidir |
-| Patada | J | Por decidir |
-| Acciones futuras | K, L y Ñ | Por decidir |
+| Usar cosas | E | Por decidir |
+| Esprintar | Espacio | Por decidir |
+| Patada | Clic izquierdo | Por decidir |
+| Acciones futuras | Por decidir | Por decidir |
 | Inventario | H | Por decidir |
-| Zoom | Rueda o trackpad | Por decidir |
+| Zoom | Rueda, trackpad, + y − | Por decidir |
 
 - **Siempre en pantalla:**
 - **Solo cuando hace falta:**
-- **Menús:**
-- **Accesibilidad:** tamaño del texto, cambiar las teclas, no depender solo del color...
+- **Menús:** uno al abrir el juego y el mismo con Escape, con la partida parada: empezar o seguir, controles, sonido y salir
+- **Accesibilidad:** tamaño del texto, cambiar las teclas (hecho), no depender solo del color...
 - **Idiomas:**
 
 ## 10. Hitos

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AjustesGigante" format=3]
+
+[ext_resource type="Script" path="res://scripts/ajustes_gigante.gd" id="1_gigante"]
+
+[resource]
+script = ExtResource("1_gigante")
+rondas = 3
+hay_que_matarlo = true
+caidas_que_aguanta_el_jugador = 3
+prisa_al_final = 1.5
+ritmo = 2.5
+bellotas = 3
+embiste = true

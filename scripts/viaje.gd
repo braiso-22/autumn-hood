@@ -1,5 +1,6 @@
 extends CanvasLayer
 ## Lleva al personaje de una zona a otra detrás de un fundido a negro. Está siempre cargado, con el nombre «Viaje».
+## Funde también con el juego parado, que es como está en el menú de inicio.
 ## Cada zona visitada se guarda entera y parada, fuera del árbol, así que al volver está como se dejó.
 
 ## El grupo de los sitios de cada zona en los que se puede aparecer, y hacia dónde se mira en cada uno.
@@ -30,11 +31,16 @@ func _exit_tree() -> void:
 
 ## A qué zona, en cuál de sus llegadas y lo que tarda en quedarse a negro.
 func ir(destino: String, llegada: StringName, al_irse: float) -> void:
+	a_oscuras(al_irse, _cambiar_de_zona.bind(ResourceUID.ensure_path(destino), llegada))
+
+
+## Funde a negro, hace algo mientras no se ve y se aclara. Lo que se tarda en quedarse a negro.
+func a_oscuras(al_irse: float, que: Callable) -> void:
 	if _yendose:
 		return
 	_yendose = true
 	await _fundir(1.0, al_irse)
-	_cambiar_de_zona(ResourceUID.ensure_path(destino), llegada)
+	que.call()
 	for i in ASENTARSE:
 		await get_tree().physics_frame
 		await get_tree().process_frame
@@ -56,6 +62,7 @@ func _cambiar_de_zona(ruta: String, llegada: StringName) -> void:
 	var jugador := _jugador()
 	jugador.mochila = antes.mochila
 	jugador.memoria = antes.memoria
+	jugador.maldad = antes.maldad
 	var sitio := _llegada(llegada)
 	jugador.colocar(sitio.global_position, sitio.global_rotation.y)
 	jugador.liberar()

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/jugador.gd" id="1_7m8ox"]
 [ext_resource type="Resource" path="res://configuracion/ajustes_jugador.tres" id="2_wocfd"]
+[ext_resource type="Resource" path="res://configuracion/ajustes_maldad.tres" id="ajustes_maldad"]
 [ext_resource type="Script" path="res://scripts/pestaneo.gd" id="13_pestaneo"]
 [ext_resource type="PackedScene" path="res://assets/encapuchado/encapuchado.glb" id="3_wu4q5"]
 [ext_resource type="Material" path="res://materiales/encapuchado/tela.tres" id="4_obe7m"]
@@ -25,6 +26,16 @@
 [ext_resource type="AudioStream" path="res://assets/sonidos/ronquidos.tres" id="22_ronquidos"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/recoger.wav" id="24_recoger"]
 [ext_resource type="Script" path="res://scripts/ronquido.gd" id="23_ronquido"]
+[ext_resource type="Script" path="res://scripts/farolillo.gd" id="s_farolillo"]
+[ext_resource type="PackedScene" path="res://escenas/farolillo_de_mano.tscn" id="farolillo_de_mano"]
+[ext_resource type="Material" path="res://materiales/interior/llama.tres" id="llama"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/chasquido.wav" id="chasquido"]
+
+[sub_resource type="SphereMesh" id="llama"]
+radius = 0.022
+height = 0.085
+radial_segments = 12
+rings = 8
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wc8rx"]
 radius = 0.3
@@ -39,6 +50,7 @@ size = Vector3(1.1, 0.9, 1.1)
 [node name="Encapuchado" type="CharacterBody3D" unique_id=1046304468 groups=["jugador"]]
 script = ExtResource("1_7m8ox")
 ajustes = ExtResource("2_wocfd")
+ajustes_de_maldad = ExtResource("ajustes_maldad")
 
 [node name="Choque" type="CollisionShape3D" parent="." unique_id=1125876368]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
@@ -87,6 +99,44 @@ material_override = ExtResource("9_rowpg")
 script = ExtResource("20_cabizbajo")
 jugador = NodePath("../../../..")
 
+[node name="Farolillo" type="SkeletonModifier3D" parent="Modelo/Encapuchado/Skeleton3D" node_paths=PackedStringArray("manto", "jugador", "farol", "llama", "luz", "chasquido")]
+script = ExtResource("s_farolillo")
+manto = [NodePath("../capa"), NodePath("../hilo"), NodePath("../piel")]
+jugador = NodePath("../../../..")
+farol = NodePath("Farol")
+llama = NodePath("Farol/Llama")
+luz = NodePath("Farol/Luz")
+chasquido = NodePath("Farol/Chasquido")
+
+[node name="Farol" type="Node3D" parent="Modelo/Encapuchado/Skeleton3D/Farolillo"]
+visible = false
+
+[node name="Modelo" parent="Modelo/Encapuchado/Skeleton3D/Farolillo/Farol" instance=ExtResource("farolillo_de_mano")]
+transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, 0, -0.287, 0)
+
+[node name="Llama" type="MeshInstance3D" parent="Modelo/Encapuchado/Skeleton3D/Farolillo/Farol"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.187, 0)
+layers = 3
+cast_shadow = 0
+mesh = SubResource("llama")
+surface_material_override/0 = ExtResource("llama")
+
+[node name="Luz" type="OmniLight3D" parent="Modelo/Encapuchado/Skeleton3D/Farolillo/Farol"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 6.0
+light_size = 0.05
+shadow_enabled = true
+shadow_opacity = 0.7
+shadow_blur = 2.0
+omni_range = 10.0
+
+[node name="Chasquido" type="AudioStreamPlayer3D" parent="Modelo/Encapuchado/Skeleton3D/Farolillo/Farol"]
+stream = ExtResource("chasquido")
+volume_db = -3.0
+unit_size = 14.0
+bus = &"Efectos"
+
 [node name="LuzPropia" type="OmniLight3D" parent="." unique_id=687130489]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 2.3, 1.9)
 light_color = Color(1, 0.9019608, 0.76862746, 1)
@@ -121,6 +171,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.5)
 stream = ExtResource("17_punetazo")
 volume_db = -0.5
 unit_size = 14.0
+bus = &"Golpes"
 script = ExtResource("16_castanazo")
 ajustes = ExtResource("15_ajustes_patada")
 
@@ -129,21 +180,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.5)
 stream = ExtResource("18_silbido")
 volume_db = -4.0
 unit_size = 14.0
+bus = &"Golpes"
 
 [node name="Culetazo" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("19_culetazo")
 pitch_scale = 0.7
 unit_size = 14.0
+bus = &"Golpes"
 
 [node name="Recoger" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("24_recoger")
 volume_db = -10.0
+bus = &"Efectos"
 
 [node name="Pasos" type="AudioStreamPlayer3D" parent="." node_paths=PackedStringArray("animacion")]
 stream = ExtResource("11_hierba")
 volume_db = -6.4
 unit_size = 14.0
 max_polyphony = 6
+bus = &"Efectos"
 script = ExtResource("10_pasos")
 animacion = NodePath("../Modelo/AnimationPlayer")
 
@@ -152,12 +207,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 stream = ExtResource("21_jadeos")
 volume_db = -6.0
 unit_size = 14.0
+bus = &"Efectos"
 
 [node name="Ronquido" type="AudioStreamPlayer3D" parent="." node_paths=PackedStringArray("animacion")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 stream = ExtResource("22_ronquidos")
 volume_db = -25.0
 unit_size = 14.0
+bus = &"Efectos"
 script = ExtResource("23_ronquido")
 animacion = NodePath("../Modelo/AnimationPlayer")
 

@@ -1,7 +1,7 @@
 class_name Siesta
 extends Marker3D
 ## El personaje empieza la partida dormido aquí, mirando hacia donde mire este nodo, con la cámara cerca.
-## Se despierta con la primera tecla de moverse, usar o patear. Hasta que no se pone de pie no se le puede mover.
+## Se despierta con la primera tecla de moverse, usar, correr o patear. Hasta que no se pone de pie no se le puede mover.
 
 ## Empieza a despertarse.
 signal despierta
@@ -9,7 +9,7 @@ signal despierta
 const DORMIDO := &"dormido"
 const DESPERTAR := &"despertar"
 const LO_DESPIERTA: Array[StringName] = [
-	&"mover_arriba", &"mover_abajo", &"mover_izquierda", &"mover_derecha", &"accion_principal", &"patada",
+	&"mover_arriba", &"mover_abajo", &"mover_izquierda", &"mover_derecha", &"accion_principal", &"correr", &"patada",
 ]
 
 @export var jugador: Jugador

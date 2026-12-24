@@ -58,11 +58,13 @@ shape = SubResource("SphereShape3D_golpeable")
 stream = ExtResource("6_bote")
 unit_size = 14.0
 max_polyphony = 3
+bus = &"Efectos"
 
 [node name="Hierba" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("7_hierba")
 unit_size = 14.0
 max_polyphony = 6
+bus = &"Efectos"
 
 [connection signal="golpeado" from="Golpeable" to="." method="recibir"]
 

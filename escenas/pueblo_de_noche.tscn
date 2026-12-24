@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://escenas/casita.tscn" id="5_ps7b8"]
 [ext_resource type="Script" path="res://scripts/borde.gd" id="8_borde"]
 [ext_resource type="Script" path="res://scripts/seto.gd" id="20_seto"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/menu.tscn" id="60_menu"]
+[ext_resource type="Script" path="res://scripts/panoramica.gd" id="61_panoramica"]
 [ext_resource type="PackedScene" path="res://escenas/interactuable.tscn" id="36_interactuable"]
 [ext_resource type="PackedScene" path="res://escenas/carta.tscn" id="39_carta"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/golpes_puerta.wav" id="52_golpes"]
@@ -132,6 +134,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, 0)
 stream = ExtResource("52_golpes")
 volume_db = -3.0
 unit_size = 14.0
+bus = &"Efectos"
 
 [node name="LlevarLaLlave" type="Node" parent="Casita/Pomo" node_paths=PackedStringArray("jugador")]
 script = ExtResource("60_requisito")
@@ -149,6 +152,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, 0)
 stream = ExtResource("63_puerta")
 volume_db = -3.0
 unit_size = 14.0
+bus = &"Efectos"
 
 [node name="Llegada" type="Marker3D" parent="." groups=["llegada"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0, 3.3)
@@ -175,6 +179,18 @@ jugador = NodePath("../../Jugador")
 [node name="AvisoDeMoverse" parent="Exterior/Interfaz" node_paths=PackedStringArray("camara", "jugador") instance=ExtResource("59_moverse")]
 camara = NodePath("../../Camara")
 jugador = NodePath("../../Jugador")
+
+[node name="MenuDeInicio" parent="Exterior/Interfaz" instance=ExtResource("60_menu")]
+primero = "Empezar partida"
+
+[node name="Panoramica" type="Camera3D" parent="." node_paths=PackedStringArray("menu", "camara_del_juego")]
+process_mode = 3
+physics_interpolation_mode = 2
+transform = Transform3D(1, 0, 0, 0, 0.9961947, 0.08715574, 0, -0.08715574, 0.9961947, 0.3, 2.6, 9)
+fov = 60.0
+script = ExtResource("61_panoramica")
+menu = NodePath("../Exterior/Interfaz/MenuDeInicio")
+camara_del_juego = NodePath("../Exterior/Camara")
 
 [node name="Siesta" type="Marker3D" parent="." node_paths=PackedStringArray("jugador", "camara", "ojos")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 0, 13.25)

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AjustesGigante" format=3]
+
+[ext_resource type="Script" path="res://scripts/ajustes_gigante.gd" id="1_gigante"]
+
+[resource]
+script = ExtResource("1_gigante")
+rondas = 1
+caidas_que_aguanta_el_jugador = 0
+ojos_rojos_al_final = false
+ritmo = 5.0
+bellotas = 5

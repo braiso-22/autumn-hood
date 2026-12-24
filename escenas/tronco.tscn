@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tronco.gd" id="tronco"]
+[ext_resource type="PackedScene" path="res://assets/arboles/roble_viejo.glb" id="modelo"]
+[ext_resource type="Material" path="res://materiales/arboles/madera.tres" id="madera"]
+[ext_resource type="Material" path="res://materiales/arboles/hojas.tres" id="follaje"]
+[ext_resource type="Material" path="res://materiales/arboles/interior.tres" id="interior"]
+[ext_resource type="Script" path="res://scripts/estallido_de_hojas.gd" id="estallido"]
+[ext_resource type="Material" path="res://materiales/suelo/hojarasca.tres" id="hojarasca"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/hojas.wav" id="hojas"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/golpes_puerta.wav" id="crujido"]
+
+[sub_resource type="Curve" id="se_encogen"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.08, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Gradient" id="marrones"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.22, 0.42, 0.62, 0.8)
+colors = PackedColorArray(0.3, 0.145, 0.07, 1, 0.19, 0.09, 0.048, 1, 0.42, 0.235, 0.11, 1, 0.12, 0.06, 0.036, 1, 0.25, 0.13, 0.07, 1)
+
+[sub_resource type="BoxShape3D" id="muro"]
+size = Vector3(20, 16, 1.4)
+
+[node name="Tronco" type="Node3D" node_paths=PackedStringArray("arbol", "muro", "crujido", "hojas")]
+script = ExtResource("tronco")
+arbol = NodePath("Arbol")
+muro = NodePath("Muro/Choque")
+crujido = NodePath("Crujido")
+hojas = NodePath("Hojas")
+
+[node name="Arbol" type="Node3D" parent="."]
+
+[node name="Modelo" parent="Arbol" groups=["se_transparenta"] instance=ExtResource("modelo")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0, 0, 0)
+
+[node name="madera" parent="Arbol/Modelo" index="0"]
+material_override = ExtResource("madera")
+
+[node name="interior" parent="Arbol/Modelo" index="1"]
+material_override = ExtResource("interior")
+
+[node name="hojas" parent="Arbol/Modelo" index="2"]
+material_override = ExtResource("follaje")
+
+[node name="Muro" type="StaticBody3D" parent="."]
+
+[node name="Choque" type="CollisionShape3D" parent="Muro"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 8, 0)
+shape = SubResource("muro")
+
+[node name="Crujido" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1, 0)
+stream = ExtResource("crujido")
+pitch_scale = 0.45
+unit_size = 20.0
+bus = &"Efectos"
+
+[node name="Hojas" type="CPUParticles3D" parent="." node_paths=PackedStringArray("sonido", "trozos")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1, 0)
+layers = 3
+material_override = ExtResource("hojarasca")
+cast_shadow = 0
+emitting = false
+amount = 160
+lifetime = 1.6
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+emission_shape = 3
+emission_box_extents = Vector3(6, 0.6, 1)
+spread = 80.0
+gravity = Vector3(0, -3, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 5.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+damping_min = 1.4
+damping_max = 2.4
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.2
+scale_amount_max = 0.42
+scale_amount_curve = SubResource("se_encogen")
+color_initial_ramp = SubResource("marrones")
+script = ExtResource("estallido")
+sonido = NodePath("Sonido")
+trozos = NodePath("Trozos")
+
+[node name="Trozos" type="CPUParticles3D" parent="Hojas"]
+emitting = false
+one_shot = true
+
+[node name="Sonido" type="AudioStreamPlayer3D" parent="Hojas"]
+stream = ExtResource("hojas")
+volume_db = 6.0
+pitch_scale = 0.75
+unit_size = 18.0
+bus = &"Efectos"
+
+[editable path="Arbol/Modelo"]

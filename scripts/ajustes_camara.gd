@@ -14,7 +14,7 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var tope_en_marcha := 0.45
 @export_group("Gestos", "por_")
 # Godot 4.8 entrega dos veces cada gesto del trackpad (la rueda no), así que en la práctica avanzan el doble.
-## Parte del recorrido que avanza cada muesca de la rueda.
+## Parte del recorrido que avanza cada muesca de la rueda o cada pulsación de su tecla.
 @export_range(0.01, 1.0, 0.01) var por_muesca := 0.12
 ## Parte del recorrido que avanza al separar los dedos hasta el doble.
 @export_range(0.1, 5.0, 0.05) var por_pellizco := 0.6

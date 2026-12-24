@@ -100,6 +100,7 @@ stream = ExtResource("chirrido")
 volume_db = -5.0
 pitch_scale = 1.35
 unit_size = 14.0
+bus = &"Efectos"
 
 [connection signal="usado" from="Abrir" to="Abrir" method="apagar"]
 [connection signal="usado" from="Abrir" to="Animacion" method="play" binds= [&"abrir"]]

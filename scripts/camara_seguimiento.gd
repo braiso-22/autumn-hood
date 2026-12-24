@@ -1,7 +1,7 @@
 class_name CamaraSeguimiento
 extends Camera3D
 ## Acompaña al jugador sin girar a su alrededor: se mueve y se para exactamente a la vez que él.
-## La vista de juego es la que tenga la cámara respecto a él en la escena. Con la rueda o el trackpad se acerca a su cabeza.
+## La vista de juego es la que tenga la cámara respecto a él en la escena. Con la rueda, el trackpad o sus teclas se acerca a su cabeza.
 
 @export var objetivo: Jugador
 @export var ajustes: AjustesCamara
@@ -32,11 +32,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	var cantidad := _lo_que_acerca(evento)
-	if is_zero_approx(cantidad):
-		return
-	get_viewport().set_input_as_handled()
-	_zoom.acercar(cantidad)
+	_zoom.acercar(_lo_que_acerca(evento))
 
 
 ## Se planta con el zoom que se le diga, de 0 a 1, allí donde esté el jugador, mirando esos metros por debajo de su cabeza.
@@ -85,6 +81,11 @@ func _sacudida(delta: float) -> Vector3:
 
 ## Parte del recorrido del zoom que pide un gesto; en negativo, aleja. Cero si no es un gesto de zoom.
 func _lo_que_acerca(evento: InputEvent) -> float:
+	# Con la tecla mantenida se sigue moviendo.
+	if evento.is_action_pressed(&"acercar", true):
+		return ajustes.por_muesca
+	if evento.is_action_pressed(&"alejar", true):
+		return -ajustes.por_muesca
 	if evento is InputEventMouseButton and evento.is_pressed():
 		var boton: InputEventMouseButton = evento
 		match boton.button_index:
