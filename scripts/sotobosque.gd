@@ -26,6 +26,8 @@ const INTENTOS_POR_METRO := 6.0
 @export var arboles: Node3D
 @export_range(0.0, 5.0, 0.05, "suffix:m") var hueco_del_tronco := 0.7
 @export var rocas: Array[Node3D] = []
+## Donde no se planta nada, como un camino.
+@export var despejado: Array[Rect2] = []
 
 
 func _ready() -> void:
@@ -53,7 +55,7 @@ func _plantar() -> void:
 		var giro := azar.randf() * TAU
 		var cambio := azar.randf_range(1.0 - variacion, 1.0 + variacion)
 		var cual := azar.randi() % arbustos.size()
-		if manchas.get_noise_2dv(sitio) * 0.5 + 0.5 < calvas or Geometry2D.is_point_in_polygon(sitio, claro):
+		if manchas.get_noise_2dv(sitio) * 0.5 + 0.5 < calvas or Geometry2D.is_point_in_polygon(sitio, claro) or _despejado_en(sitio):
 			continue
 		var punto := Vector3(sitio.x, 0.0, sitio.y)
 		var lejos := punto.distance_to(curva.get_closest_point(punto))
@@ -69,6 +71,10 @@ func _plantar() -> void:
 		arbusto.rotation.y = giro
 		arbusto.scale = Vector3.ONE * tamano
 		add_child(arbusto)
+
+
+func _despejado_en(sitio: Vector2) -> bool:
+	return despejado.any(func(r: Rect2) -> bool: return r.has_point(sitio))
 
 
 func _choca(sitio: Vector2, radio: float, ocupado: Array[Vector3]) -> bool:

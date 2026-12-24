@@ -33,3 +33,8 @@ extends Resource
 @export_range(1.0, 30.0, 0.5) var sprint_pasos_por_segundo := 12.0
 ## Lo que tarda en tomar la postura del sprint.
 @export_range(0.0, 0.5, 0.01, "suffix:s") var sprint_mezcla := 0.05
+@export_group("Derribo", "derribo_")
+## Lo que tarda en levantarse desde que le dan.
+@export_range(0.1, 5.0, 0.05, "suffix:s") var derribo_en_el_suelo := 0.8
+## Lo que lo frena mientras se desliza: más alto, menos lejos llega.
+@export_range(0.1, 100.0, 0.5, "suffix:m/s²") var derribo_roce := 14.0

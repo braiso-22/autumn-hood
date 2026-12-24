@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/farolillo/farolillo.glb" id="1_modelo"]
+[ext_resource type="Material" path="res://materiales/casita/madera.tres" id="2_madera"]
+[ext_resource type="Material" path="res://materiales/casita/metal.tres" id="3_metal"]
+[ext_resource type="Material" path="res://materiales/casita/farol.tres" id="4_luz"]
+[ext_resource type="Material" path="res://materiales/casita/piedra.tres" id="5_piedra"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_palo"]
+height = 16.0
+radius = 0.2
+
+[node name="Farolillo" instance=ExtResource("1_modelo")]
+
+[node name="madera" parent="." index="0"]
+material_override = ExtResource("2_madera")
+
+[node name="metal" parent="." index="1"]
+material_override = ExtResource("3_metal")
+
+[node name="luz" parent="." index="2"]
+cast_shadow = 0
+material_override = ExtResource("4_luz")
+
+[node name="piedra" parent="." index="3"]
+material_override = ExtResource("5_piedra")
+
+[node name="Luz" type="OmniLight3D" parent="." index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 1.03, 0)
+light_color = Color(1, 0.7058824, 0.36862746, 1)
+light_energy = 2.2
+light_size = 0.08
+shadow_enabled = true
+shadow_blur = 2.0
+omni_range = 7.0
+
+[node name="Cuerpo" type="StaticBody3D" parent="." index="5"]
+
+[node name="Choque" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+shape = SubResource("CylinderShape3D_palo")

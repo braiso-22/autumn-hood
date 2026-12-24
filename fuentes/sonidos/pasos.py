@@ -6,7 +6,7 @@ from scipy.signal import butter, sosfiltfilt, fftconvolve
 FS=44100; VARIANTES=6
 # grave y agudo: limites del roce en Hz; entra y sale: segundos; mullido: peso del apoyo blando; vuelta: roce al levantar el pie; hasta: segundo en el que ya no se oye; claro: lo que devuelven los arboles de alrededor, con eco en dB por debajo del paso
 SUELOS={'hierba':dict(grave=750,agudo=7500,entra=.052,sale=.085,mullido=.10,vuelta=.45,nivel=.035,hasta=.25,claro=dict(tarda=.040,dura=.60,agudo=3200,eco=-8)),  # hierba alta y suave, casi solo aire, en un claro
-        'arena':dict(grave=500,agudo=3200,entra=.028,sale=.060,mullido=.55,vuelta=.35,nivel=.075,hasta=.42,claro=None)}  # roce mas seco, con algo de apoyo
+        'arena':dict(grave=500,agudo=3200,entra=.028,sale=.060,mullido=.55,vuelta=.35,nivel=.035,hasta=.25,claro=dict(tarda=.040,dura=.60,agudo=3200,eco=-8))}  # roce mas seco, con algo de apoyo
 def rosa(azar,n): # ruido con menos agudos, mas natural que el blanco
     F=np.fft.rfft(azar.standard_normal(n)); f=np.fft.rfftfreq(n,1/FS); return np.fft.irfft(F/np.sqrt(np.maximum(f,40)),n)
 def filtra(x,tipo,f): return sosfiltfilt(butter(1 if tipo=='band' else 2,f,tipo,fs=FS,output='sos'),x)

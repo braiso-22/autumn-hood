@@ -36,6 +36,11 @@ func dar(fuerza: float) -> void:
 	_por_llegar = true
 
 
+## La corta a medias, sin llegar a dar.
+func cancelar() -> void:
+	_dando = false
+
+
 func dando() -> bool:
 	return _dando
 
@@ -45,7 +50,7 @@ func _llegar() -> void:
 	if objetivo == null:
 		fallada.emit()
 		return
-	objetivo.golpear(_impulso_hacia(objetivo))
+	objetivo.golpear(_impulso_hacia(objetivo), ajustes.es_castanazo(_fuerza))
 	acertada.emit(_fuerza)
 
 

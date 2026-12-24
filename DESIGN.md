@@ -6,8 +6,8 @@ Decisiones acordadas, numeradas, con su porqué y lo que se descartó.
 
 Intención: [0012](intenciones/0012-zoom-a-la-cara.md). Estado: implementado y probado por el usuario.
 
-Con el personaje parado, la rueda del ratón o el trackpad acercan la cámara desde la vista de juego hasta su cabeza y sus hombros.
-Al echar a andar, la cámara vuelve sola.
+La rueda del ratón o el trackpad acercan la cámara desde la vista de juego hasta la cabeza y los hombros del personaje. Se puede caminar
+con zoom mientras se le vean los pies; más cerca es solo para mirar.
 
 ### Decisiones
 
@@ -21,10 +21,13 @@ cerca queda a la altura de la cara.
 - Descartado: que el personaje se vuelva hacia la cámara; que la cámara lo rodee, que además enseñaría la parte sur del claro, sin
   plantar porque nunca se ve.
 
-**D3. Solo hay zoom con el personaje parado.** Al echar a andar, la cámara vuelve suavemente a la vista de juego, y los gestos que se
-hagan en marcha no hacen nada. Al pararse no se recupera el zoom que había.
-- Porqué: nunca se camina sin ver por dónde se va, y el gesto y la vuelta no tiran cada uno para un lado.
-- Descartado: caminar con el zoom puesto; que vuelva solo al correr; que en marcha se acerque un poco mientras dure el gesto.
+**D3. Se camina con zoom hasta donde aún se ven los pies; más cerca, solo parado.** En marcha los gestos funcionan igual, con ese tope, y al
+pararse el zoom se queda como está. Al echar a andar desde más cerca, la cámara se aleja suavemente solo hasta el tope.
+- Porqué: lo pidió el usuario el 2026-12-24. Así no se pierde el zoom elegido por dar un paso, y el primer plano sigue siendo solo para mirar.
+- El tope está al 45 % del recorrido, a unos 5,3 m del personaje (la vista de juego está a 12,3 m). Desde el 50 %, las puntas de los pies
+  tocan el borde de la pantalla.
+- Inconveniente aceptado: con el zoom en el tope, al caminar hacia la cámara se ve poco de lo que hay delante.
+- Descartado: que solo hubiera zoom parado y al andar se volviera a la vista de juego, como al principio; caminar también en primer plano.
 
 **D4. Valen la rueda, pellizcar y deslizar con dos dedos arriba o abajo.**
 - Porqué: deslizar es el equivalente de la rueda y pellizcar es el gesto habitual para ampliar.
@@ -62,6 +65,7 @@ classDiagram
         <<Resource>>
         encuadre de cerca
         sensibilidad de cada gesto
+        tope del zoom en marcha
         suavidad al acercar y al volver
     }
     class Jugador {
@@ -94,7 +98,7 @@ sequenceDiagram
         alt parado
             Z->>Z: se acerca suavemente a lo pedido
         else andando
-            Z->>Z: olvida lo pedido y vuelve hacia 0
+            Z->>Z: recorta lo pedido al tope y va hacia ello
         end
         C->>Z: cuanto()
         C->>C: mezcla la vista de juego y la de cerca
@@ -142,9 +146,10 @@ queda en `fuentes/`.
   tinta y noche; la llave tumbada, de pie o en escorzo; la llave en 3D girando.
 
 **D12. Al cogerla hay una escena de hallazgo**: el juego se oscurece, la llave sale grande en el centro con rayos de luz suaves detrás, y
-el cuadro de texto de siempre dice qué se ha encontrado. Suena una melodía corta de caja de música.
+el cuadro de texto de siempre dice qué se ha encontrado. Suena una melodía de caja de música de 1,1 s.
 - Porqué: encontrar algo tiene que sentirse como un premio.
-- Descartado: una ficha de papel; una imagen mediana sobre el diálogo sin oscurecer; un tintineo; sin sonido.
+- Descartado: una ficha de papel; una imagen mediana sobre el diálogo sin oscurecer; un tintineo; sin sonido; la misma
+  melodía más lenta (3,4 y 1,7 s), que se hacía larga.
 
 **D13. Por ahora la llave solo se recuerda.** El destello desaparece y el juego sabe que se lleva, sin inventario en pantalla.
 - Porqué: la puerta tiene que decidirse aparte, y así ya podrá preguntar por la llave.
@@ -352,6 +357,8 @@ poco y la pelota se aplasta. Todo crece con la fuerza, así que un toque parado 
 - Porqué: es el segundo pilar del [GDD](GDD.md): cada golpe da gusto.
 - El sonido, elegido por el usuario: esprintando, un puñetazo de película, seco y grave. En las patadas más flojas no hay castañazo:
   suena la pelota, como al botar. La fuerza a partir de la que suena está en `AjustesPatada`.
+- Cada puñetazo cambia de tono al azar, entre el original y 5 semitonos más agudo, para que no suenen todos iguales. Lo pidió el usuario.
+- Descartado, tras probarlo: que también sonara más grave que el original.
 - Descartado: el primer castañazo, que sonaba a hojalata; caja china; claqueta de cine, seca o con eco de iglesia o de catedral; un chasquido
   más bajo para las patadas flojas.
 - Descartado: estilo de dibujos animados, con estrellitas o «¡PAM!»; realista, sin efectos.
@@ -371,7 +378,7 @@ poco y la pelota se aplasta. Todo crece con la fuerza, así que un toque parado 
 - Porqué: la tecla responde siempre.
 - Descartado: que no haga nada.
 
-**D30. La pelota la hizo la hermana.** Retales de colores de otoño con puntadas gruesas y torcidas. De momento es solo un detalle y ningún
+**D30. La pelota la hizo Norma, la hermana.** Retales de colores de otoño con puntadas gruesas y torcidas. De momento es solo un detalle y ningún
 texto lo cuenta.
 - Porqué: habla de ella antes de saber qué le ha pasado.
 - Descartado: retales sin relación con la historia; una sola tela.
@@ -391,7 +398,8 @@ empieza otra, y con un diálogo abierto no hay patada.
 - Descartado: que reaparezca al perderse.
 
 **D34. Los números van en `AjustesPatada`**: fuerza hacia delante y hacia arriba, parado y esprintando, duración, momento del golpe y
-congelación, y la fuerza a partir de la que suena. El temblor va en `AjustesCamara` y el alcance es la forma de choque de la patada en la escena del personaje.
+congelación, la fuerza a partir de la que suena y cuánto varía su tono. El temblor va en `AjustesCamara` y el alcance es la forma
+de choque de la patada en la escena del personaje.
 - Porqué: el castañazo se afina probando el juego.
 - Descartado: añadirlos a `AjustesJugador`, que es solo del movimiento.
 
@@ -402,6 +410,13 @@ iba; si viene justo de frente, a cualquiera. También si se queda encajada entre
 
 **D36. La pelota suena a hierba, con los mismos sonidos que los pasos**: al botar y cada cierto tramo rodado, más flojo cuanto más despacio va.
 - Porqué: lo pidió el usuario.
+
+**D62. Se chuta con la pierna que va más atrás en ese momento.** Con los pies juntos, como al estar parado, se alternan. Después, el pie que ha
+chutado es el que pisa delante, así que al chutar sin parar también se alternan.
+- Porqué: lo pidió el usuario. Siempre con la derecha se hacía repetitivo.
+- La pierna es solo cosa de la animación: la fuerza, el alcance y el momento del golpe son los mismos con las dos.
+- La patada izquierda es la derecha en espejo. Las dos salen de `fuentes/encapuchado/esqueleto.py`.
+- Descartado: siempre la derecha.
 
 ### Clases
 
@@ -427,12 +442,12 @@ classDiagram
     }
     class Golpeable {
         <<Area3D>>
-        +golpear(impulso)
-        golpeado(impulso)
+        +golpear(impulso, fuerte)
+        golpeado(impulso, fuerte)
     }
     class Pelota {
         <<RigidBody3D>>
-        +recibir(impulso)
+        +recibir(impulso, fuerte)
     }
     class Castanazo {
         <<AudioStreamPlayer3D>>
@@ -451,7 +466,7 @@ classDiagram
     Patada --> CamaraSeguimiento : acertada
 ```
 
-- `fuerza` va de 0, parado, a 1, esprintando. `impulso` es el empujón, con su dirección.
+- `fuerza` va de 0, parado, a 1, esprintando. `impulso` es el empujón, con su dirección. `fuerte` dice si es un castañazo (D47).
 - `Castanazo` suena si la patada es fuerte y congela el juego. `Pelota` se mueve, se aplasta, suena y esquiva a quien se le pone delante.
 
 ### Una patada
@@ -470,8 +485,8 @@ sequenceDiagram
     Note over J,A: empieza la animación, sin dejar de andar
     A->>A: espera a que el pie llegue
     alt algo delante
-        A->>G: golpear(impulso)
-        G->>B: golpeado(impulso)
+        A->>G: golpear(impulso, fuerte)
+        G->>B: golpeado(impulso, fuerte)
         B->>B: sale disparada y se aplasta
         A->>C: acertada(fuerza)
         C->>C: congela el juego un instante y, si es fuerte, suena
@@ -492,3 +507,325 @@ sequenceDiagram
 - **Detrás de la casita:** quedaba un pasillo de medio metro hasta el borde donde cabía la pelota, pero no el personaje. El choque de la casita
   llega ahora hasta más allá del borde. Revisados todos los sitios del claro, no queda ninguno donde no se pueda recuperar.
 - La pelota sale de `fuentes/pelota/pelota.py` y los sonidos de `fuentes/sonidos/patada.py`.
+
+## Bichos del bosque: el castañito
+
+Intención: [0017](intenciones/0017-golpear-cosas-y-enemigos.md). Estado: implementado y aprobado por el usuario.
+
+El primer bicho es el castañito, un escarabajo gordo y gruñón que cuida su trozo de bosque. Si te acercas, avisa y embiste. Se le gana a la
+carrera, a castañazos, y si se estampa queda a tiro.
+
+### Decisiones
+
+**D37. El primer bicho es un escarabajo gordito y gruñón.** Redondo, patas cortas, cuerno romo y ojitos que brillan de noche.
+- Porqué: impone un poco, pero hace gracia, y pega con el encapuchado.
+- Descartado: erizo de castaña; seta con patas; bola de hojas; casi una silueta negra; un escarabajo realista.
+- El aspecto concreto se decidió después, en D61.
+
+**D61. Es un rinoceronte redondo con máscara.** El cuerpo es una esfera oscura. Las alas son un caparazón a gajos con reborde que lo cubre por
+detrás y no tapa la cara. La cara es una máscara abombada, un pentágono con la punta hacia abajo, con los ojos recortados y el cuerno. Las
+patas son curvas lisas con un piececito redondo. El dibujo de referencia es `fuentes/escarabajo/referencia.png`.
+- Porqué: lo dirigió el usuario boceto a boceto. Es redondo y simpático, y la máscara y el cuerno se reconocen de lejos y de noche.
+- Descartado: el primer modelo, naranja y con la cabeza aparte; la máscara plana o redonda; las alas como un manto hasta el suelo; los pelillos;
+  las patas con rodillas, dedos y uñas, porque daban miedo.
+
+**D38. Avisa y embiste.** Te ve, se para un momento temblando y se lanza en línea recta.
+- Porqué: da tiempo a apartarse o a esperarlo con una patada.
+- Descartado: perseguir y empujar al tocar; atacar a saltos.
+
+**D39. Si se estampa contra un árbol o una roca, se queda panza arriba** unos segundos, moviendo las patas. Cada patada que recibe así vuelve a
+empezar la cuenta, y mientras se le den no se levanta.
+- Porqué: el escenario sirve para pelear, y fallar le cuesta. Lo de alargarlo a patadas lo pidió el usuario el 2026-12-24.
+- Descartado: que frene y repita; que se canse siempre, choque o no.
+
+**D40. Aguanta dos castañazos, y solo lo remata un castañazo.** Dos patadas normales lo debilitan tanto como uno, pero por muchas que se le den no
+lo matan, ni panza arriba. Cada golpe lo lanza y lo aturde. Panza arriba basta un castañazo, aunque no haya recibido ningún golpe y se haya
+volcado él solo al estamparse.
+- Porqué: lo decidió el usuario tras probarlo. Volcarlo no lo mata, pero da tiempo a coger carrera para rematarlo. Lo de panza arriba lo
+  pidió el 2026-12-24.
+- Descartado, tras probarlo: que muriera siempre de un castañazo, de tres patadas normales o de cualquiera panza arriba.
+- Descartado: que muera siempre de una; siempre de tres.
+
+**D41. El parry, una patada en plena embestida, lo despide panza arriba**, más lejos que una normal, y cuenta como un castañazo aunque sea
+floja: de los dos golpes que hacen falta es uno, y también puede ser el que lo remate.
+- Porqué: premia esperar y acertar. Que cuente como castañazo lo pidió el usuario el 2026-12-24.
+- Descartado: que cuente como cualquier otra; que de frente gane él.
+
+**D42. Tiene su zona.** Pasea por ella, ataca si te acercas y, si te alejas, lo deja y vuelve.
+- Porqué: va con la calma del juego. Pelear se elige.
+- Descartado: que persiga mucho rato; que solo ataque si se le provoca.
+
+**D43. Si te da, sales despedido y caes de culo.** Te levantas en menos de un segundo. Si otro te da mientras tanto o nada más
+levantarte, vuelves a caer.
+- Porqué: se nota y hace gracia, sin quitar nada.
+- Uno solo no puede tenerte siempre en el suelo: después de embestir descansa 1 s y avisa otra vez, y tú tardas 0,8 s en levantarte.
+- Descartado, tras probarlo: 1,5 s de protección al levantarse. El usuario vio que lo golpeaban y no pasaba nada.
+- Descartado: quedarse de pie mareado; solo el empujón.
+
+**D44. Al morir se deshace en hojas y no suelta nada.** A los pocos segundos sale otro andando de su guarida, un agujero entre raíces, aunque el
+personaje esté al lado.
+- Porqué: el bosque no se queda vacío y siempre hay con quién pelear. Se pelea por gusto, no para conseguir materiales.
+- Descartado, tras probarlo: que esperase 30 s y a que el personaje estuviera lejos y sin mirar.
+- Descartado: que suelte algo para fabricar; que solo vuelva al irse de la zona.
+
+**D66. Entre las hojas saltan trocitos del castañito**: cuernos, patas y alas en miniatura, de uno a tres de cada, al azar. Las hojas son
+de tonos marrones, como él, y no de los colores del suelo.
+- Porqué: lo pidió el usuario el 2026-12-24. Son solo un adorno: desaparecen con las hojas y no se recogen.
+- Las formas son una lista en la escena del castañito, así que otro bicho puede soltar las suyas sin código nuevo.
+
+**D67. El golpe final lo deshace en el sitio, y el personaje lo atraviesa sin frenarse.**
+- Porqué: lo pidió el usuario el 2026-12-24. Rematarlo a la carrera no corta la carrera.
+- Descartado, tras probarlo: que saliera despedido 0,2 s y se deshiciera en el aire.
+
+**D68. Se llaman castañitos.** Es su nombre en el juego y en los documentos. Los archivos, las carpetas y los nodos siguen llamándose
+`escarabajo`.
+- Porqué: lo pidió el usuario el 2026-12-24. El nombre de los archivos no se ve al jugar, y así se evitan eñes en las rutas.
+
+### Cómo se porta
+
+```mermaid
+stateDiagram-v2
+    [*] --> Paseando : sale de la guarida
+    Paseando --> Avisando : te ve cerca
+    Avisando --> Embistiendo : acaba el aviso
+    Avisando --> Paseando : te alejas
+    Embistiendo --> Paseando : frena sin chocar o te da
+    Embistiendo --> Volcado : se estampa o recibe una patada
+    Paseando --> Lanzado : patada normal
+    Avisando --> Lanzado : patada normal
+    Lanzado --> Paseando : se recupera
+    Volcado --> Paseando : se da la vuelta
+    Lanzado --> Muerto : castañazo final
+    Volcado --> Muerto : castañazo final
+    Embistiendo --> Muerto : parry final
+    Muerto --> [*] : hojas
+```
+
+El castañazo final lo mata en cualquier momento, también paseando o avisando.
+
+### Cómo se construye
+
+**D45. `Bicho` es un solo tipo, y el castañito es una escena con sus números en `AjustesBicho`.** Otro bicho que embista será otra escena y
+otros ajustes.
+- Porqué: se añaden bichos sin código nuevo.
+- Descartado: una clase por bicho.
+
+**D46. La regla va aparte, en `Instinto`**, como `Aguante` y `Zoom`. Decide en qué estado está el bicho y cuántas patadas aguanta, sin saber de
+nodos, física ni animaciones. `Bicho` le cuenta lo que pasa y hace lo que toque.
+
+**D47. La patada dice si es un castañazo.** `Golpeable` pasa a dar el impulso y si el golpe es fuerte. Así, el
+golpe que remata al castañito es siempre uno de los que suenan a puñetazo, salvo un parry flojo (D41): es el mismo dato. La pelota deja de necesitar su propio límite para saber cuándo suena.
+
+**D48. `Guarida` cuida de un solo bicho**: lo saca, marca el centro de su zona y, cuando muere, espera para sacar otro.
+
+**D49. El culetazo es una regla del personaje, `Derribo`**, que sabe si está en el suelo.
+
+```mermaid
+classDiagram
+    class Guarida {
+        <<Node3D>>
+        +PackedScene bicho
+        radio de la zona
+        espera para sacar otro
+    }
+    class Bicho {
+        <<CharacterBody3D>>
+        +AjustesBicho ajustes
+        +salir_de(agujero)
+        +recibir(impulso, fuerte)
+        muerto()
+    }
+    class Instinto {
+        <<RefCounted>>
+        +estado() Estado
+        +avanzar(delta, ve_al_jugador)
+        +chocar()
+        +parar()
+        +recibir_patada(fuerte)
+    }
+    class AjustesBicho {
+        <<Resource>>
+        a cuánto ve y cuánto avisa
+        velocidad y largo de la embestida
+        castañazos que aguanta
+        patadas que valen por uno
+        tiempo lanzado y volcado
+        empujón al personaje
+    }
+    class Golpeable {
+        <<Area3D>>
+        +golpear(impulso, fuerte)
+        golpeado(impulso, fuerte)
+    }
+    class Jugador {
+        <<CharacterBody3D>>
+        +derribar(impulso)
+        +atravesar()
+    }
+    class Derribo {
+        <<RefCounted>>
+        +en_el_suelo() bool
+        +avanzar(delta)
+    }
+    Guarida --> Bicho : saca uno
+    Bicho *-- Instinto
+    Bicho --> AjustesBicho
+    Instinto --> AjustesBicho
+    Bicho *-- Golpeable : hijo
+    Golpeable --> Bicho : golpeado
+    Bicho --> Jugador : derribar, atravesar
+    Jugador *-- Derribo
+```
+
+Números para empezar, que se afinan probando:
+
+| Qué | Valor |
+|---|---|
+| Tamaño | 0,45 m de alto, un poquito más que la pelota, que mide 0,4. Lo decidió el usuario |
+| Te ve a | 5 m |
+| Aviso | 0,8 s |
+| Embestida | 7 m/s, hasta 6 m. Andando se va a 2,5 y esprintando a 9 |
+| Panza arriba | 3 s; otra patada vuelve a empezar la cuenta |
+| Aguanta | 2 castañazos, o uno panza arriba; un parry vale por uno, y 2 patadas normales debilitan como uno |
+| Lanzado por una patada normal | 1 s |
+| Empujón al personaje | 2 m |
+| En el suelo | 0,8 s; otro golpe vuelve a empezar la cuenta |
+| Zona | 6 m alrededor de la guarida |
+| Sale otro | A los 4 s, esté donde esté el personaje |
+| Descanso | 1 s, después de embestir, de una patada o de estar volcado |
+
+### Lo que hizo falta al implementarlo
+
+- **Descansa 1 s antes de volver a avisar.** Sin eso encadenaba embestidas y no daba tiempo a darle una patada.
+- **Una vez que avisa, hay que alejarse 1 m más** para que lo deje, para que no dude justo en el límite.
+- **Se estampa contra cualquier cosa sólida**, también contra los arbustos que cierran el bosque.
+- Solo hace caso a quien entra en su zona, y frena antes de salirse de ella.
+- De momento suena como el bote de la pelota al recibir una patada y al estamparse. No tiene sonidos propios.
+- El centro de su zona es la salida de su guarida.
+- **Sale del fondo del agujero andando**, y hasta que no está fuera no ve, no choca ni se le puede golpear. Así no se le ve aparecer de la nada.
+- **Una patada no lo manda a más de 5 m.** Con la fuerza de la pelota, el primer castañazo lo dejaba hasta a 19 m, muy fuera de su zona.
+- **Muere en el sitio:** con la última patada se deshace donde está, y el personaje pasa a través (D67). Si se había parado contra él
+  antes de que llegara el pie, recupera la velocidad que traía.
+- `EstallidoDeHojas` suelta las mismas hojas que `Hojarasca`, y un estallido más por cada forma de trozo. El giro lo pone el shader
+  (`volteo.gdshaderinc`), porque las partículas no lo hacen solas.
+- Los trozos salen del propio modelo: `escarabajo.py` los exporta aparte, en `trozos.glb`, y Godot guarda cada uno como una malla suelta.
+- **Al caer, el personaje mira a quien le ha dado** y se le corta la patada que estuviera dando. Leyendo una carta no se le puede derribar.
+- Los números del culetazo están en `AjustesJugador`; el empujón, en `AjustesBicho`, porque depende de quién lo dé.
+- El culetazo suena como el bote de la pelota, más grave. El sonido de las hojas sale de `fuentes/sonidos/hojas.py`.
+- La guarida sale de `fuentes/guarida/guarida.py`, y la animación `derribo`, de `fuentes/encapuchado/esqueleto.py`.
+- **La cabeza gira sobre el centro de la esfera**, así la máscara resbala por el cuerpo sin separarse de él.
+- **Cada pie calcula su sitio en el suelo** en todas las animaciones, y al andar retrocede lo mismo que avanza el cuerpo. Al cambiar el paso en
+  `escarabajo.py` hay que cambiar también `velocidad_de_la_animacion` en `configuracion/ajustes_escarabajo.tres`.
+- El modelo sale de `fuentes/escarabajo/escarabajo.py`.
+
+## Escena de pruebas: el camino del bosque
+
+Intención: [0019](intenciones/0019-escena-de-pruebas.md). Estado: implementado y aprobado por el usuario.
+
+Un trozo de bosque de noche con un camino recto hacia arriba, para probar la pelea con los castañitos.
+
+### Decisiones
+
+**D50. Es un trozo de bosque de verdad**, de noche, con los árboles, las rocas y la hierba del claro. Un camino recto sube por el medio y hay
+bosque a los dos lados.
+- Porqué: se prueba con la sensación del juego, y puede acabar siendo una zona suya.
+- Descartado: un terreno liso con bloques.
+
+**D51. Se puede salir un poco del camino.** A cada lado hay una franja con árboles y rocas sueltos, y detrás el bosque cerrado.
+- Porqué: hay sitio para esquivar y contra qué estampar al castañito.
+- Descartado: un pasillo cerrado; un bosque ancho por el que andar del todo.
+
+**D52. Hay tres guaridas, repartidas por los lados.** Primero un castañito solo, para aprender; más arriba, dos cerca uno del otro.
+- Descartado: una sola; cinco o seis.
+
+**D53. Se empieza en un sitio seguro**, a la entrada, con un farolillo. Los castañitos no llegan hasta allí.
+- Porqué: prueba el primer pilar del [GDD](GDD.md), el refugio frente al bosque.
+
+**D54. El camino acaba cortado por un montón de rocas**, como si continuara detrás.
+- Porqué: deja intriga y no hay que inventar todavía qué hay más allá.
+- Descartado: un claro con el encuentro grande; un árbol enorme.
+
+**D55. El camino es de tierra con hojas secas y suena a tierra**, con los pasos de arena que ya había elegido el usuario. Fuera, a hierba.
+- Descartado: que suene todo a hierba; una franja de hierba pisada.
+
+**D56. De momento solo hay castañitos.** Queda sitio para recolectar y fabricar la luz, que se diseñan después.
+- Porqué: primero, que pelear dé gusto.
+- Descartado: meter la pelota; esperar a tenerlo todo.
+
+**D63. Una piedra grande corta el camino a la altura de la primera guarida.** Hay que rodearla: por la izquierda se pasa pegado a la guarida; por la
+derecha hay un hueco estrecho, más lejos del castañito.
+- Porqué: lo pidió el usuario. Sin ella se podía correr todo recto y pasar de largo.
+- También sirve para que el castañito se estampe. Justo detrás de ella, al personaje se le sigue viendo de cintura para arriba.
+
+### Plano
+
+```text
+        bosque cerrado
+  ♠♠♠♠♠♠▲▲▲▲▲▲▲♠♠♠♠♠♠   45 m   rocas que cortan el camino
+  ♠♠  ●   : :   ♠  ♠♠
+  ♠♠ (3)  : :  ●   ♠♠   37 m   guarida 3, a la izquierda
+  ♠♠   ♠  : :      ♠♠
+  ♠♠ ●    : :  (2) ♠♠   32 m   guarida 2, a la derecha
+  ♠♠      : :   ♠  ♠♠
+  ♠♠  ♠   : : ●    ♠♠   25 m   tramo tranquilo
+  ♠♠      : :   ♠  ♠♠
+  ♠♠ (1)  ●●●  ●   ♠♠   17 m   guarida 1, a la izquierda, y la piedra que corta el camino
+  ♠♠  ●   : :  ♠   ♠♠
+  ♠♠      : :      ♠♠    9 m   hasta aquí es seguro
+  ♠♠   *  : :      ♠♠    3 m   farolillo
+  ♠♠♠♠♠♠  : :  ♠♠♠♠♠♠    0 m   entrada
+
+  : :  camino, 3 m     ♠ árbol     ● roca     franjas de 6 m a cada lado
+```
+
+La zona de cada castañito llega a 6 m de su guarida y la embestida se frena en ese límite, así que el primero nunca pasa de los 11 m.
+
+### Cómo se construye
+
+**D57. Lo común a los exteriores de noche pasa a una escena, `exterior_de_noche.tscn`**: cielo, luna, personaje, cámara, sonido de ambiente e
+interfaz. El claro y el camino la usan, y cada uno pone su terreno.
+- Porqué: un cambio en la cámara o en la luz vale para los dos.
+- Descartado: copiarlo todo en cada escena, que haría que se fueran separando.
+- Coste: hay que tocar la escena del claro, y comprobar que sigue igual.
+
+**D58. El suelo dice cómo suena, no el personaje.** Un nodo `Terreno` marca una zona con sus pasos. `Pasos` y la pelota usan el del terreno en el
+que están y, fuera de todos, hierba.
+- Porqué: más adelante las losas del claro solo necesitan su `Terreno`.
+
+**D64. Los castañitos suenan al andar con los mismos pasos que el personaje**, a hierba o a tierra según dónde pisen, un poco más agudos y flojos.
+- Porqué: lo pidió el usuario. Además, se les oye venir.
+- Usan el mismo nodo `Pasos`, que ahora recibe en qué animaciones se pisa y cada cuánto puede sonar como mucho: con seis patas tan rápidas, sonar en
+  cada pisada sería un redoble.
+- Descartado: un guion de pasos aparte para los bichos.
+
+**D65. Cuando se sacude para avisar, suena una maraca.** Cada golpe de semillas va con un vaivén del cuerpo. La última
+sacudida, un instante antes de salir corriendo, suena mucho más fuerte, y con ella el castañito da un pasito atrás para coger impulso.
+- Porqué: lo pidió el usuario. Además, se sabe que va a embestir aunque no se le esté mirando, y el golpe final marca cuándo esquivar.
+- El pasito es de verdad: retrocede 17 cm en 0,2 s, dentro de los 0,8 s que ya duraba el aviso. Si en ese momento se le da una patada, sale lanzado
+  como siempre.
+- Sale de `fuentes/sonidos/sonajero.py`. La maraca va en bucle, así que vale para cualquier duración del aviso.
+
+**D59. Los pasos de tierra se igualan con los de hierba** en duración, volumen y eco de sitio abierto, para que no choquen al cambiar de suelo.
+
+**D60. La escena se abre aparte.** El juego sigue empezando en el claro.
+
+```mermaid
+flowchart TD
+    E[exterior_de_noche.tscn<br/>cielo, luna, personaje, cámara, ambiente, interfaz]
+    C[pueblo_de_noche.tscn<br/>casita, pelota, llave, rocas, bosque] --> E
+    B[camino_del_bosque.tscn<br/>camino, farolillo, árboles, rocas] --> E
+    B --> T[Terreno<br/>suena a tierra]
+    B --> G[Guarida x3]
+    G --> S[escarabajo.tscn]
+```
+
+### Lo que hizo falta al implementarlo
+
+- **La boca de cada guarida mira un poco hacia la cámara**, para que se vea el agujero.
+- **Los troncos ahora chocan**, en la escena de cada árbol. En el claro no se nota, porque quedan por fuera del borde.
+- **`Terreno` es un `Area3D`** en una capa de física propia, `terrenos`, y su forma marca hasta dónde llega. La hierba no lleva ninguno: es lo que
+  suena fuera de todos.
+- **La entrada la cierran los mismos arbustos que los lados.** Se ve poco, porque la cámara mira hacia arriba.
+- `Sotobosque` tiene una lista de rectángulos despejados, para que el camino siga limpio detrás del derrumbe.
+- Las hojas secas las reparte `Hojarasca`. Son un dibujo, no se mueven al pisarlas.
+- Los árboles y las rocas están sueltos en la escena, para poder moverlos en el editor.

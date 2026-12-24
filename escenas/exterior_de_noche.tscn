@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://configuracion/noche.tres" id="1_n50q5"]
+[ext_resource type="PackedScene" path="res://escenas/encapuchado.tscn" id="6_l38xf"]
+[ext_resource type="Script" path="res://scripts/camara_seguimiento.gd" id="7_hakpi"]
+[ext_resource type="Resource" path="res://configuracion/ajustes_camara.tres" id="47_ajustes_camara"]
+[ext_resource type="Script" path="res://scripts/trama_al_tapar.gd" id="30_trama"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/circulo_de_aguante.tscn" id="31_circulo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/viento.wav" id="32_viento"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/grillos.wav" id="33_grillos"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/buho.tres" id="34_buho"]
+[ext_resource type="Script" path="res://scripts/sonido_a_ratos.gd" id="35_a_ratos"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/aviso_de_accion.tscn" id="37_aviso"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/cuadro_de_dialogo.tscn" id="38_cuadro"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/escena_de_hallazgo.tscn" id="50_hallazgo"]
+
+[node name="ExteriorDeNoche" type="Node3D"]
+
+[node name="Noche" type="WorldEnvironment" parent="." unique_id=1608276598]
+environment = ExtResource("1_n50q5")
+
+[node name="Luna" type="DirectionalLight3D" parent="." unique_id=174451975]
+transform = Transform3D(0.7431448, 0.48133227, -0.4648172, 0, 0.6946584, 0.7193398, 0.6691306, -0.5345736, 0.5162318, 0, 0, 0)
+light_color = Color(0.5019608, 0.6117647, 1, 1)
+light_energy = 0.38
+light_angular_distance = 1.2
+shadow_enabled = true
+shadow_bias = 0.06
+shadow_normal_bias = 3.0
+shadow_blur = 1.4
+directional_shadow_max_distance = 40.0
+
+[node name="Jugador" parent="." unique_id=1046304468 instance=ExtResource("6_l38xf")]
+
+[node name="Camara" type="Camera3D" parent="." unique_id=107408871 node_paths=PackedStringArray("objetivo")]
+transform = Transform3D(0.9989201, -0.022625064, 0.0405804, 0, 0.87342167, 0.4869647, -0.046461407, -0.4864388, 0.8724784, 0.62, 8.5, 9.8)
+current = true
+fov = 34.0
+script = ExtResource("7_hakpi")
+objetivo = NodePath("../Jugador")
+ajustes = ExtResource("47_ajustes_camara")
+
+[node name="TramaAlTapar" type="Node" parent="." node_paths=PackedStringArray("camara", "objetivo")]
+script = ExtResource("30_trama")
+camara = NodePath("../Camara")
+objetivo = NodePath("../Jugador")
+
+[node name="Ambiente" type="Node3D" parent="."]
+
+[node name="Viento" type="AudioStreamPlayer" parent="Ambiente"]
+stream = ExtResource("32_viento")
+volume_db = -11.0
+autoplay = true
+
+[node name="Grillos" type="AudioStreamPlayer" parent="Ambiente"]
+stream = ExtResource("33_grillos")
+volume_db = -24.0
+autoplay = true
+
+[node name="Buho" type="AudioStreamPlayer3D" parent="Ambiente"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.79, 5, -7.91)
+stream = ExtResource("34_buho")
+attenuation_model = 3
+volume_db = -8.0
+script = ExtResource("35_a_ratos")
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+
+[node name="CirculoDeAguante" parent="Interfaz" node_paths=PackedStringArray("camara", "jugador") instance=ExtResource("31_circulo")]
+camara = NodePath("../../Camara")
+jugador = NodePath("../../Jugador")
+
+[node name="AvisoDeAccion" parent="Interfaz" node_paths=PackedStringArray("camara", "jugador") instance=ExtResource("37_aviso")]
+camara = NodePath("../../Camara")
+jugador = NodePath("../../Jugador")
+
+[node name="EscenaDeHallazgo" parent="Interfaz" node_paths=PackedStringArray("cuadro") instance=ExtResource("50_hallazgo")]
+cuadro = NodePath("../CuadroDeDialogo")
+
+[node name="CuadroDeDialogo" parent="Interfaz" instance=ExtResource("38_cuadro")]
+
+[connection signal="acertada" from="Jugador/Patada" to="Camara" method="temblar"]
+[connection signal="abierto" from="Interfaz/CuadroDeDialogo" to="Jugador" method="ocupar"]
+[connection signal="cerrado" from="Interfaz/CuadroDeDialogo" to="Jugador" method="liberar"]
+
+[editable path="Jugador"]

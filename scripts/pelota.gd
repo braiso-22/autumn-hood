@@ -16,8 +16,6 @@ extends RigidBody3D
 ## Por debajo de esta velocidad, el choque no suena.
 @export_range(0.0, 10.0, 0.1, "suffix:m/s") var bote_minimo := 0.8
 @export_range(0.1, 30.0, 0.1, "suffix:m/s") var bote_maximo := 8.0
-## Los golpes que la lancen más rápido no suenan a pelota: de esos se oye el castañazo.
-@export_range(0.0, 50.0, 0.1, "suffix:m/s") var golpe_maximo := 10.0
 @export_group("En la hierba")
 @export var hierba: AudioStreamPlayer3D
 ## Suena una vez por cada tramo rodado, como una pisada, pero nunca más a menudo que «hierba_descanso».
@@ -37,6 +35,8 @@ var _hacia := Vector3.UP
 var _tiempo := 0.0
 var _rodado := 0.0
 var _desde_la_hierba := 0.0
+
+@onready var _hierba_de_siempre := hierba.stream
 
 
 func _ready() -> void:
@@ -58,11 +58,12 @@ func _physics_process(delta: float) -> void:
 
 
 ## El golpe manda: lo que llevara la pelota se olvida, para que la misma patada la mande siempre igual de lejos.
-func recibir(impulso: Vector3) -> void:
+## De los fuertes se oye el castañazo, no la pelota.
+func recibir(impulso: Vector3, fuerte: bool) -> void:
 	linear_velocity = impulso / mass
 	_velocidad_anterior = linear_velocity
 	_aplastar(linear_velocity)
-	if linear_velocity.length() <= golpe_maximo:
+	if not fuerte:
 		_sonar(linear_velocity.length())
 
 
@@ -97,6 +98,7 @@ func _rozar_hierba(rapidez: float) -> void:
 	_rodado = 0.0
 	_desde_la_hierba = 0.0
 	hierba.volume_db = hierba_volumen + linear_to_db(clampf(rapidez / bote_maximo, 0.1, 1.0))
+	Terreno.poner_pasos(hierba, _hierba_de_siempre)
 	hierba.play()
 
 

@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/castanazo.gd" id="16_castanazo"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/punetazo.wav" id="17_punetazo"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/silbido.wav" id="18_silbido"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/bote_variado.tres" id="19_culetazo"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wc8rx"]
 radius = 0.3
@@ -30,7 +31,7 @@ radius = 0.4
 [sub_resource type="BoxShape3D" id="BoxShape3D_patada"]
 size = Vector3(1.1, 0.9, 1.1)
 
-[node name="Encapuchado" type="CharacterBody3D" unique_id=1046304468]
+[node name="Encapuchado" type="CharacterBody3D" unique_id=1046304468 groups=["jugador"]]
 script = ExtResource("1_7m8ox")
 ajustes = ExtResource("2_wocfd")
 
@@ -118,6 +119,11 @@ ajustes = ExtResource("15_ajustes_patada")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.5)
 stream = ExtResource("18_silbido")
 volume_db = -4.0
+unit_size = 14.0
+
+[node name="Culetazo" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("19_culetazo")
+pitch_scale = 0.7
 unit_size = 14.0
 
 [node name="Pasos" type="AudioStreamPlayer3D" parent="." node_paths=PackedStringArray("animacion")]

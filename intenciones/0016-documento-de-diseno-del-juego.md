@@ -9,6 +9,8 @@
 > seguir, busca en internet y dame un documento md con el resumen de normas a seguir y luego otro a parte con la plantilla para cubrir, luego
 > rellenamos la plantilla juntos
 
+> Quiero que la hermana se llame Norma y los escarabajos se llamen castañitos.
+
 ## Notas
 
 - Tres pasos: resumen de normas, plantilla vacía y rellenarla entre los dos.
@@ -19,4 +21,5 @@
 - Decidido también: quien se ha marchado es la hermana del protagonista, y no fue por su voluntad; juego mediano o grande, que empieza por
   una escena inicial para probar mecánicas.
 - Frase, pilares y bucle aprobados por el usuario el 2026-12-23.
+- El 2026-12-24 el usuario pone nombre a la hermana, Norma, y a los escarabajos, castañitos (0017).
 - Pendiente: el resto de la parte 1 (ficha, referencias y alcance) y después las demás.

@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="AjustesBicho" format=3]
+
+[ext_resource type="Script" path="res://scripts/ajustes_bicho.gd" id="1_bicho"]
+
+[resource]
+script = ExtResource("1_bicho")
+velocidad_de_la_animacion = 0.51

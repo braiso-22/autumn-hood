@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/guarida.gd" id="1_guarida"]
+[ext_resource type="PackedScene" path="res://assets/guarida/guarida.glb" id="2_modelo"]
+[ext_resource type="Material" path="res://materiales/guarida/tierra.tres" id="3_tierra"]
+[ext_resource type="Material" path="res://materiales/arboles/madera.tres" id="4_madera"]
+[ext_resource type="Material" path="res://materiales/rocas/roca.tres" id="5_piedra"]
+[ext_resource type="PackedScene" path="res://escenas/escarabajo.tscn" id="6_escarabajo"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_lado"]
+height = 16.0
+radius = 0.5
+
+[node name="Guarida" type="Node3D" node_paths=PackedStringArray("fondo", "salida")]
+script = ExtResource("1_guarida")
+bicho = ExtResource("6_escarabajo")
+fondo = NodePath("Fondo")
+salida = NodePath("Salida")
+
+[node name="Modelo" parent="." instance=ExtResource("2_modelo")]
+
+[node name="madera" parent="Modelo" index="0"]
+material_override = ExtResource("4_madera")
+
+[node name="piedra" parent="Modelo" index="1"]
+material_override = ExtResource("5_piedra")
+
+[node name="tierra" parent="Modelo" index="2"]
+material_override = ExtResource("3_tierra")
+
+[node name="Monticulo" type="StaticBody3D" parent="."]
+
+[node name="ChoqueD" type="CollisionShape3D" parent="Monticulo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 8, -0.12)
+shape = SubResource("CylinderShape3D_lado")
+
+[node name="ChoqueI" type="CollisionShape3D" parent="Monticulo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 8, -0.12)
+shape = SubResource("CylinderShape3D_lado")
+
+[node name="Salida" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.2)
+
+[node name="Fondo" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.35)
+
+[editable path="Modelo"]

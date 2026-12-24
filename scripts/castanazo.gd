@@ -9,8 +9,8 @@ const CASI_PARADO := 0.02
 
 
 func sonar(fuerza: float) -> void:
-	if fuerza >= ajustes.fuerza_minima_para_sonar:
-		pitch_scale = randf_range(0.96, 1.04)
+	if ajustes.es_castanazo(fuerza):
+		pitch_scale = 2.0 ** (randf_range(0.0, ajustes.variacion_de_tono) / 12.0)
 		play()
 	_congelar(ajustes.congelacion * fuerza)
 

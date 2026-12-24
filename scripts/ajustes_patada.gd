@@ -20,5 +20,11 @@ extends Resource
 @export_group("Castañazo")
 ## Lo que se congela el juego con la patada más fuerte.
 @export_range(0.0, 0.5, 0.01, "suffix:s") var congelacion := 0.1
-## Las patadas más flojas no suenan: 0 es parado, 0.28 andando, 0.42 a la carrera y 1 esprintando.
-@export_range(0.0, 1.0, 0.01) var fuerza_minima_para_sonar := 0.6
+## Las patadas más flojas no son un castañazo: 0 es parado, 0.28 andando, 0.42 a la carrera y 1 esprintando.
+@export_range(0.0, 1.0, 0.01) var fuerza_minima := 0.6
+## Cada castañazo suena más agudo al azar, como mucho estos semitonos. Nunca más grave que el sonido original.
+@export_range(0.0, 12.0, 0.5, "suffix:semitonos") var variacion_de_tono := 5.0
+
+
+func es_castanazo(fuerza: float) -> bool:
+	return fuerza >= fuerza_minima

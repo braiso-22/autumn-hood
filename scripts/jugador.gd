@@ -1,10 +1,18 @@
 class_name Jugador
 extends CharacterBody3D
 ## Personaje que camina con WASD, corre si lleva un rato caminando, y mira hacia donde va.
-## Da patadas sin dejar de andar. La acción principal usa lo que tenga a mano; si no hay nada, esprinta mientras se mantenga pulsada y quede aguante.
+## Da patadas sin dejar de andar, con la pierna que va más atrás, y si le dan cae de culo. La acción principal usa lo que tenga a mano; si no hay nada, esprinta mientras se mantenga pulsada y quede aguante.
 
 ## Por debajo de esta velocidad se considera parado.
 const QUIETO := 0.1
+## Para que lo encuentre quien lo busque sin conocer la escena.
+const GRUPO := &"jugador"
+const PATADA_DERECHA := &"patada_derecha"
+const PATADA_IZQUIERDA := &"patada_izquierda"
+## Con menos separación que esta, en metros del modelo, ningún pie va detrás del otro.
+const PIES_JUNTOS := 0.03
+## Por dónde va la animación del derribo, de 0 a 1, cuando está a punto de dar con el culo en el suelo.
+const CAYENDO := 0.125
 
 @export var ajustes: AjustesJugador
 
@@ -17,17 +25,27 @@ var _pulsa_para_esprintar := false
 var _ocupado := false
 var _parado := true
 var _giro := 0.0
+## La animación de la última patada. Empieza en la izquierda para que la primera, parado, sea con la derecha.
+var _con_la_pierna := PATADA_IZQUIERDA
+## La velocidad que traía al empezar la última patada.
+var _impetu := Vector3.ZERO
+## Por dónde empezó la animación del derribo, de 0 a 1.
+var _derribo_desde := 0.0
 
 @onready var aguante := Aguante.new(ajustes)
+@onready var _derribo := Derribo.new(ajustes)
 
 @onready var _alcance: Alcance = $Alcance
 @onready var _patada: Patada = $Patada
+@onready var _culetazo: AudioStreamPlayer3D = $Culetazo
 @onready var _modelo: Node3D = $Modelo
 @onready var _animacion: AnimationPlayer = $Modelo/AnimationPlayer
+@onready var _esqueleto: Skeleton3D = $Modelo/Encapuchado/Skeleton3D
 
 
 func _physics_process(delta: float) -> void:
-	var entrada := Vector2.ZERO if _ocupado else Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_arriba", &"mover_abajo")
+	_derribo.avanzar(delta)
+	var entrada := Vector2.ZERO if _no_puede_nada() else Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_arriba", &"mover_abajo")
 	_pulsa_para_esprintar = _pulsa_para_esprintar and Input.is_action_pressed(&"accion_principal")
 	aguante.avanzar(delta, _pulsa_para_esprintar and not entrada.is_zero_approx())
 	_contar_tiempo_caminando(entrada, delta)
@@ -36,21 +54,21 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	move_and_slide()
-	_parado = entrada.is_zero_approx() and Vector2(velocity.x, velocity.z).length() < QUIETO
+	_parado = not _derribo.en_el_suelo() and entrada.is_zero_approx() and Vector2(velocity.x, velocity.z).length() < QUIETO
 
 	_girar(entrada, delta)
 	_animar()
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if _ocupado:
+	if _no_puede_nada():
 		return
 	if evento.is_action_pressed(&"accion_principal"):
 		get_viewport().set_input_as_handled()
 		_usar_o_esprintar()
 	elif evento.is_action_pressed(&"patada"):
 		get_viewport().set_input_as_handled()
-		_patada.dar(_rapidez() / ajustes.sprint_velocidad)
+		_dar_patada()
 
 
 func _usar_o_esprintar() -> void:
@@ -63,14 +81,40 @@ func _usar_o_esprintar() -> void:
 		_pulsa_para_esprintar = true
 
 
+func _dar_patada() -> void:
+	if _patada.dando():
+		return
+	_con_la_pierna = _pierna_de_atras()
+	_impetu = velocity
+	_patada.dar(_rapidez() / ajustes.sprint_velocidad)
+
+
+## La que va más atrás en este momento. Con los pies juntos, la contraria a la de la última patada.
+func _pierna_de_atras() -> StringName:
+	var ventaja_derecha := _adelanto(&"pie.D") - _adelanto(&"pie.I")
+	if absf(ventaja_derecha) < PIES_JUNTOS:
+		return PATADA_IZQUIERDA if _con_la_pierna == PATADA_DERECHA else PATADA_DERECHA
+	return PATADA_IZQUIERDA if ventaja_derecha > 0.0 else PATADA_DERECHA
+
+
+func _adelanto(hueso: StringName) -> float:
+	return _esqueleto.get_bone_global_pose(_esqueleto.find_bone(hueso)).origin.z
+
+
 ## Lo que usaría ahora mismo la acción principal. Null si no hay nada o está ocupado.
 func interactuable_a_mano() -> Interactuable:
-	return null if _ocupado else _alcance.mas_cercano()
+	return null if _no_puede_nada() else _alcance.mas_cercano()
 
 
 ## Ni quiere moverse ni se desliza. Empujando contra algo no está parado, aunque no avance.
 func parado() -> bool:
 	return _parado
+
+
+## Lo que ha golpeado ya no está: sigue como venía, aunque se hubiera parado contra ello antes de que llegara el pie.
+func atravesar() -> void:
+	if _rapidez() < Vector2(_impetu.x, _impetu.z).length():
+		velocity = Vector3(_impetu.x, velocity.y, _impetu.z)
 
 
 func guardar(objeto: Objeto) -> void:
@@ -84,6 +128,26 @@ func ocupar() -> void:
 
 func liberar() -> void:
 	_ocupado = false
+
+
+## Sale despedido y cae de culo, mirando a quien le ha dado. También si ya estaba en el suelo. No le pasa nada si está a otra cosa.
+func derribar(empujon: Vector3) -> void:
+	if _ocupado:
+		return
+	# Si ya estaba en el suelo, no se pone de pie para volver a caer.
+	_derribo_desde = CAYENDO if _derribo.en_el_suelo() else 0.0
+	if _derribo.en_el_suelo():
+		_animacion.seek(_animacion.get_animation(&"derribo").length * _derribo_desde)
+	_derribo.caer()
+	_patada.cancelar()
+	_pulsa_para_esprintar = false
+	velocity = empujon
+	_giro = atan2(-empujon.x, -empujon.z)
+	_culetazo.play()
+
+
+func _no_puede_nada() -> bool:
+	return _ocupado or _derribo.en_el_suelo()
 
 
 ## Lo que avanza de verdad por el suelo, también si algo lo frena.
@@ -103,6 +167,8 @@ func _contar_tiempo_caminando(entrada: Vector2, delta: float) -> void:
 
 func _velocidad_en_el_suelo(entrada: Vector2, delta: float) -> Vector2:
 	var actual := Vector2(velocity.x, velocity.z)
+	if _derribo.en_el_suelo():
+		return actual.move_toward(Vector2.ZERO, ajustes.derribo_roce * delta)
 	if aguante.esprintando():
 		# Gira sin perder velocidad, para que a tanta rapidez no derrape.
 		return entrada.normalized() * move_toward(actual.length(), ajustes.sprint_velocidad, ajustes.sprint_aceleracion * delta)
@@ -130,14 +196,25 @@ func _girar(entrada: Vector2, delta: float) -> void:
 
 func _animar() -> void:
 	var rapidez := _rapidez()
-	if _patada.dando():
-		var velocidad := _animacion.get_animation(&"patada").length / _patada.ajustes.duracion
-		_animacion.play(&"patada", ajustes.mezcla_de_la_patada, velocidad)
+	if _derribo.en_el_suelo():
+		var velocidad := _animacion.get_animation(&"derribo").length * (1.0 - _derribo_desde) / ajustes.derribo_en_el_suelo
+		_animacion.play(&"derribo", ajustes.mezcla_de_la_patada, velocidad)
+	elif _patada.dando():
+		var velocidad := _animacion.get_animation(_con_la_pierna).length / _patada.ajustes.duracion
+		_animacion.play(_con_la_pierna, ajustes.mezcla_de_la_patada, velocidad)
 	elif rapidez <= QUIETO:
 		_animacion.play(&"quieto", ajustes.mezcla_de_animaciones)
 	elif aguante.esprintando():
 		# En el modelo, la animación del sprint se llama «dash».
 		var ciclos_por_segundo := ajustes.sprint_pasos_por_segundo / 2.0
-		_animacion.play(&"dash", ajustes.sprint_mezcla, ciclos_por_segundo * _animacion.get_animation(&"dash").length)
+		_dar_zancadas(&"dash", ajustes.sprint_mezcla, ciclos_por_segundo * _animacion.get_animation(&"dash").length)
 	else:
-		_animacion.play(&"andar", ajustes.mezcla_de_animaciones, rapidez / ajustes.velocidad_de_la_animacion)
+		_dar_zancadas(&"andar", ajustes.mezcla_de_animaciones, rapidez / ajustes.velocidad_de_la_animacion)
+
+
+## Después de una patada, el pie que ha chutado es el que pisa delante. El ciclo empieza pisando con el derecho y a la mitad, con el izquierdo.
+func _dar_zancadas(zancadas: StringName, mezcla: float, velocidad: float) -> void:
+	var tras_la_izquierda := _animacion.current_animation == PATADA_IZQUIERDA
+	_animacion.play(zancadas, mezcla, velocidad)
+	if tras_la_izquierda:
+		_animacion.seek(_animacion.get_animation(zancadas).length / 2.0)

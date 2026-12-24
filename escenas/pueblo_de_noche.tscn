@@ -1,29 +1,16 @@
 [gd_scene format=3]
 
-[ext_resource type="Environment" path="res://configuracion/noche.tres" id="1_n50q5"]
 [ext_resource type="Material" path="res://materiales/suelo/pradera.tres" id="2_tebxu"]
 [ext_resource type="Script" path="res://scripts/hierba.gd" id="3_x4qyb"]
 [ext_resource type="Material" path="res://materiales/suelo/hierba.tres" id="4_p4pfg"]
 [ext_resource type="PackedScene" path="res://escenas/casita.tscn" id="5_ps7b8"]
-[ext_resource type="PackedScene" path="res://escenas/encapuchado.tscn" id="6_l38xf"]
-[ext_resource type="Script" path="res://scripts/camara_seguimiento.gd" id="7_hakpi"]
-[ext_resource type="Resource" path="res://configuracion/ajustes_camara.tres" id="47_ajustes_camara"]
 [ext_resource type="Script" path="res://scripts/borde.gd" id="8_borde"]
 [ext_resource type="Script" path="res://scripts/seto.gd" id="20_seto"]
-[ext_resource type="Script" path="res://scripts/trama_al_tapar.gd" id="30_trama"]
-[ext_resource type="PackedScene" path="res://escenas/interfaz/circulo_de_aguante.tscn" id="31_circulo"]
-[ext_resource type="AudioStream" path="res://assets/sonidos/viento.wav" id="32_viento"]
-[ext_resource type="AudioStream" path="res://assets/sonidos/grillos.wav" id="33_grillos"]
-[ext_resource type="AudioStream" path="res://assets/sonidos/buho.tres" id="34_buho"]
-[ext_resource type="Script" path="res://scripts/sonido_a_ratos.gd" id="35_a_ratos"]
 [ext_resource type="PackedScene" path="res://escenas/interactuable.tscn" id="36_interactuable"]
-[ext_resource type="PackedScene" path="res://escenas/interfaz/aviso_de_accion.tscn" id="37_aviso"]
-[ext_resource type="PackedScene" path="res://escenas/interfaz/cuadro_de_dialogo.tscn" id="38_cuadro"]
 [ext_resource type="PackedScene" path="res://escenas/carta.tscn" id="39_carta"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/golpes_puerta.wav" id="52_golpes"]
 [ext_resource type="PackedScene" path="res://escenas/recogible.tscn" id="48_recogible"]
 [ext_resource type="Resource" path="res://objetos/llave_antigua.tres" id="49_llave"]
-[ext_resource type="PackedScene" path="res://escenas/interfaz/escena_de_hallazgo.tscn" id="50_hallazgo"]
 [ext_resource type="PackedScene" path="res://escenas/rocas/roca_a.tscn" id="40_roca_a"]
 [ext_resource type="PackedScene" path="res://escenas/rocas/roca_b.tscn" id="41_roca_b"]
 [ext_resource type="PackedScene" path="res://escenas/rocas/roca_c.tscn" id="42_roca_c"]
@@ -43,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://escenas/arboles/matorral.tscn" id="25_matorral"]
 [ext_resource type="Script" path="res://scripts/sotobosque.gd" id="26_sotobosque"]
 [ext_resource type="PackedScene" path="res://escenas/pelota.tscn" id="53_pelota"]
+[ext_resource type="PackedScene" path="res://escenas/exterior_de_noche.tscn" id="54_exterior"]
 
 [sub_resource type="Curve3D" id="Curve3D_claro"]
 _data = {
@@ -58,20 +46,6 @@ size = Vector3(60, 1, 60)
 size = Vector2(160, 160)
 
 [node name="PuebloDeNoche" type="Node3D" unique_id=1827590711]
-
-[node name="Noche" type="WorldEnvironment" parent="." unique_id=1608276598]
-environment = ExtResource("1_n50q5")
-
-[node name="Luna" type="DirectionalLight3D" parent="." unique_id=174451975]
-transform = Transform3D(0.7431448, 0.48133227, -0.4648172, 0, 0.6946584, 0.7193398, 0.6691306, -0.5345736, 0.5162318, 0, 0, 0)
-light_color = Color(0.5019608, 0.6117647, 1, 1)
-light_energy = 0.38
-light_angular_distance = 1.2
-shadow_enabled = true
-shadow_bias = 0.06
-shadow_normal_bias = 3.0
-shadow_blur = 1.4
-directional_shadow_max_distance = 40.0
 
 [node name="Suelo" type="StaticBody3D" parent="." unique_id=751932177]
 
@@ -114,58 +88,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 0, 12.75)
 [node name="Recogible" parent="Llave" index="1"]
 objeto = ExtResource("49_llave")
 
-[node name="Jugador" parent="." unique_id=1046304468 instance=ExtResource("6_l38xf")]
+[node name="Exterior" parent="." instance=ExtResource("54_exterior")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0, 3.7)
 
 [node name="Pelota" parent="." instance=ExtResource("53_pelota")]
 transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, 2.3, 0.2, 5)
-
-[node name="Camara" type="Camera3D" parent="." unique_id=107408871 node_paths=PackedStringArray("objetivo")]
-transform = Transform3D(0.9989201, -0.022625064, 0.0405804, 0, 0.87342167, 0.4869647, -0.046461407, -0.4864388, 0.8724784, 0, 8.5, 13.5)
-current = true
-fov = 34.0
-script = ExtResource("7_hakpi")
-objetivo = NodePath("../Jugador")
-ajustes = ExtResource("47_ajustes_camara")
-
-[node name="TramaAlTapar" type="Node" parent="." node_paths=PackedStringArray("camara", "objetivo")]
-script = ExtResource("30_trama")
-camara = NodePath("../Camara")
-objetivo = NodePath("../Jugador")
-
-[node name="Ambiente" type="Node3D" parent="."]
-
-[node name="Viento" type="AudioStreamPlayer" parent="Ambiente"]
-stream = ExtResource("32_viento")
-volume_db = -11.0
-autoplay = true
-
-[node name="Grillos" type="AudioStreamPlayer" parent="Ambiente"]
-stream = ExtResource("33_grillos")
-volume_db = -24.0
-autoplay = true
-
-[node name="Buho" type="AudioStreamPlayer3D" parent="Ambiente"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.41, 5, -4.21)
-stream = ExtResource("34_buho")
-attenuation_model = 3
-volume_db = -8.0
-script = ExtResource("35_a_ratos")
-
-[node name="Interfaz" type="CanvasLayer" parent="."]
-
-[node name="CirculoDeAguante" parent="Interfaz" node_paths=PackedStringArray("camara", "jugador") instance=ExtResource("31_circulo")]
-camara = NodePath("../../Camara")
-jugador = NodePath("../../Jugador")
-
-[node name="AvisoDeAccion" parent="Interfaz" node_paths=PackedStringArray("camara", "jugador") instance=ExtResource("37_aviso")]
-camara = NodePath("../../Camara")
-jugador = NodePath("../../Jugador")
-
-[node name="EscenaDeHallazgo" parent="Interfaz" node_paths=PackedStringArray("cuadro") instance=ExtResource("50_hallazgo")]
-cuadro = NodePath("../CuadroDeDialogo")
-
-[node name="CuadroDeDialogo" parent="Interfaz" instance=ExtResource("38_cuadro")]
 
 [node name="Borde" type="Path3D" parent="."]
 curve = SubResource("Curve3D_claro")
@@ -592,18 +519,16 @@ arbustos = Array[PackedScene]([ExtResource("25_matorral"), ExtResource("22_arbus
 arboles = NodePath("../Arboles")
 rocas = [NodePath("../Rocas"), NodePath("../Muralla")]
 
-[connection signal="recogido" from="Casita/Carta/Recogible" to="Jugador" method="guardar"]
-[connection signal="recogido" from="Casita/Carta/Recogible" to="Interfaz/EscenaDeHallazgo" method="mostrar"]
+[connection signal="recogido" from="Casita/Carta/Recogible" to="Exterior/Jugador" method="guardar"]
+[connection signal="recogido" from="Casita/Carta/Recogible" to="Exterior/Interfaz/EscenaDeHallazgo" method="mostrar"]
 [connection signal="recogido" from="Casita/Carta/Recogible" to="Casita/Pomo" method="encender" unbinds=1]
 [connection signal="usado" from="Casita/Pomo" to="Casita/Pomo/Golpes" method="play"]
-[connection signal="usado" from="Casita/Pomo" to="Jugador" method="ocupar"]
-[connection signal="finished" from="Casita/Pomo/Golpes" to="Jugador" method="liberar"]
-[connection signal="acertada" from="Jugador/Patada" to="Camara" method="temblar"]
-[connection signal="recogido" from="Llave/Recogible" to="Jugador" method="guardar"]
-[connection signal="recogido" from="Llave/Recogible" to="Interfaz/EscenaDeHallazgo" method="mostrar"]
-[connection signal="abierto" from="Interfaz/CuadroDeDialogo" to="Jugador" method="ocupar"]
-[connection signal="cerrado" from="Interfaz/CuadroDeDialogo" to="Jugador" method="liberar"]
+[connection signal="usado" from="Casita/Pomo" to="Exterior/Jugador" method="ocupar"]
+[connection signal="finished" from="Casita/Pomo/Golpes" to="Exterior/Jugador" method="liberar"]
+[connection signal="recogido" from="Llave/Recogible" to="Exterior/Jugador" method="guardar"]
+[connection signal="recogido" from="Llave/Recogible" to="Exterior/Interfaz/EscenaDeHallazgo" method="mostrar"]
 
 [editable path="Casita/Carta"]
 [editable path="Llave"]
-[editable path="Jugador"]
+[editable path="Exterior"]
+[editable path="Exterior/Jugador"]
