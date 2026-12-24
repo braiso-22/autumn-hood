@@ -4,6 +4,7 @@
 [ext_resource type="Shader" path="res://shaders/trama.gdshader" id="2_trama"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_trama"]
+resource_local_to_scene = true
 shader = ExtResource("2_trama")
 
 [sub_resource type="FontVariation" id="FontVariation_susurro"]

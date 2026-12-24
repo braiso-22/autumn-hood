@@ -1,0 +1,73 @@
+extends CanvasLayer
+## Lleva al personaje de una zona a otra detrás de un fundido a negro. Está siempre cargado, con el nombre «Viaje».
+## Cada zona visitada se guarda entera y parada, fuera del árbol, así que al volver está como se dejó.
+
+## El sitio de cada zona en el que se aparece, y hacia dónde se mira.
+const LLEGADA := &"llegada"
+## Fotogramas que se esperan a oscuras: la cámara se coloca, y el tirón de cargar la zona no se come el fundido.
+const ASENTARSE := 4
+
+@export_range(0.1, 5.0, 0.1, "suffix:s") var al_llegar := 0.8
+
+## Por la ruta de su escena.
+var _zonas: Dictionary[String, Node] = {}
+var _yendose := false
+var _paso: Tween
+
+@onready var _negro: ColorRect = %Negro
+
+
+func _ready() -> void:
+	hide()
+
+
+## Las zonas guardadas no están en el árbol, así que nadie más las borra al cerrar el juego.
+func _exit_tree() -> void:
+	for zona: Node in _zonas.values():
+		if is_instance_valid(zona) and zona.get_parent() == null:
+			zona.free()
+
+
+func ir(destino: String, al_irse: float) -> void:
+	if _yendose:
+		return
+	_yendose = true
+	await _fundir(1.0, al_irse)
+	_cambiar_de_zona(ResourceUID.ensure_path(destino))
+	for i in ASENTARSE:
+		await get_tree().physics_frame
+		await get_tree().process_frame
+	# Desde aquí ya se puede salir otra vez, aunque no se haya aclarado del todo.
+	_yendose = false
+	await _fundir(0.0, al_llegar)
+
+
+func _cambiar_de_zona(ruta: String) -> void:
+	var arbol := get_tree()
+	var vieja := arbol.current_scene
+	var mochila := _jugador().mochila
+	_zonas[vieja.scene_file_path] = vieja
+	arbol.root.remove_child(vieja)
+	if not _zonas.has(ruta):
+		_zonas[ruta] = (load(ruta) as PackedScene).instantiate()
+	arbol.root.add_child(_zonas[ruta])
+	arbol.current_scene = _zonas[ruta]
+	var jugador := _jugador()
+	jugador.mochila = mochila
+	var llegada: Node3D = arbol.get_first_node_in_group(LLEGADA)
+	jugador.colocar(llegada.global_position, llegada.global_rotation.y)
+	jugador.liberar()
+
+
+func _jugador() -> Jugador:
+	return get_tree().get_first_node_in_group(Jugador.GRUPO)
+
+
+func _fundir(hasta: float, segundos: float) -> void:
+	if _paso:
+		_paso.kill()
+	show()
+	_paso = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_paso.tween_property(_negro, ^"color:a", hasta, segundos)
+	await _paso.finished
+	visible = hasta > 0.0

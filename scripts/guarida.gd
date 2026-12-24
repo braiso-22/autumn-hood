@@ -11,8 +11,15 @@ extends Node3D
 ## Lo que tarda en empezar a salir otro.
 @export_range(0.1, 600.0, 0.5, "suffix:s") var espera := 4.0
 
+# Un temporizador propio, y no uno del árbol, para que se pare con la zona cuando se sale de ella.
+@onready var _reloj := Timer.new()
+
 
 func _ready() -> void:
+	_reloj.one_shot = true
+	_reloj.process_callback = Timer.TIMER_PROCESS_PHYSICS
+	_reloj.timeout.connect(_sacar)
+	add_child(_reloj)
 	_sacar()
 
 
@@ -27,5 +34,4 @@ func _sacar() -> void:
 
 
 func _al_morir() -> void:
-	await get_tree().create_timer(espera, false, true).timeout
-	_sacar()
+	_reloj.start(espera)

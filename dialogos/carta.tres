@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_dialogo")
-paginas = Array[String](["He tenido que marcharme. Las llaves andarán por aquí.", "Mientras no estoy, no te pases corriendo, ¡que te fatigas!
+paginas = Array[String](["He tenido que marcharme. Las llaves andarán por aquí.", "Puedes jugar con la pelota mientras no vuelvo, pero no te pases corriendo.
 Norma"])

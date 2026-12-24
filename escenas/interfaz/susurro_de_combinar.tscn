@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro.tscn" id="1_susurro"]
 
 [node name="SusurroDeCombinar" instance=ExtResource("1_susurro")]
+sabiendo_correr = true
 espera = 30.0
 
 [node name="Frase" type="Label" parent="Texto" index="0"]

@@ -25,6 +25,12 @@ func acercar(cantidad: float) -> void:
 	_pedido = clampf(_pedido + cantidad, 0.0, 1.0)
 
 
+## De golpe, sin acercarse poco a poco. El tope en marcha vale igual.
+func poner(recorrido: float) -> void:
+	_pedido = clampf(recorrido, 0.0, 1.0)
+	_cuanto = _pedido
+
+
 func avanzar(delta: float, parado: bool) -> void:
 	var tope := 1.0 if parado else _ajustes.tope_en_marcha
 	_pedido = minf(_pedido, tope)

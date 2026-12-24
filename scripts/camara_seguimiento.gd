@@ -15,6 +15,8 @@ var _orientacion_de_cerca: Quaternion
 ## De 1, recién golpeado, a 0, quieta.
 var _temblor := 0.0
 var _fuerza_del_temblor := 0.0
+## Metros por debajo de la cabeza a los que mira, para cuando no está de pie.
+var _bajada := 0.0
 
 @onready var _zoom := Zoom.new(ajustes)
 
@@ -37,6 +39,22 @@ func _unhandled_input(evento: InputEvent) -> void:
 	_zoom.acercar(cantidad)
 
 
+## Se planta con el zoom que se le diga, de 0 a 1, allí donde esté el jugador, mirando esos metros por debajo de su cabeza.
+func encuadrar(cuanto: float, bajada := 0.0) -> void:
+	_zoom.poner(cuanto)
+	_bajada = bajada
+	_colocarse(Vector3.ZERO)
+	reset_physics_interpolation()
+
+
+## Vuelve despacio a la vista de juego.
+func alejarse(segundos: float) -> void:
+	var paso := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	paso.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	paso.tween_method(_zoom.poner, _zoom.cuanto(), 0.0, segundos)
+	paso.parallel().tween_property(self, ^"_bajada", 0.0, segundos)
+
+
 ## La fuerza va de 0 a 1. Un golpe flojo casi no se nota.
 func temblar(fuerza: float) -> void:
 	_temblor = 1.0
@@ -45,13 +63,17 @@ func temblar(fuerza: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_zoom.avanzar(delta, objetivo.parado())
+	_colocarse(_sacudida(delta))
+
+
+func _colocarse(sacudida: Vector3) -> void:
 	var cuanto := _zoom.cuanto()
 	# En proporción y no en metros, para que cada muesca de la rueda acerque lo mismo a la vista.
 	var distancia := _distancia * pow(ajustes.cerca_distancia / _distancia, cuanto)
 	var giro := Basis(_orientacion.slerp(_orientacion_de_cerca, cuanto))
 	var desde_la_cabeza := giro * (Vector3.BACK + _descentrado * (1.0 - cuanto)) * distancia
-	var donde := objetivo.global_position + Vector3.UP * ajustes.cerca_altura + desde_la_cabeza
-	global_transform = Transform3D(giro, donde + giro * _sacudida(delta))
+	var donde := objetivo.global_position + Vector3.UP * (ajustes.cerca_altura - _bajada) + desde_la_cabeza
+	global_transform = Transform3D(giro, donde + giro * sacudida)
 
 
 ## Lo que se aparta la cámara de su sitio por un golpe: a los lados y arriba o abajo, cada vez menos.

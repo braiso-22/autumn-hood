@@ -1,0 +1,15 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/sonidos/jadeo_1.wav" id="1_jadeo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/jadeo_2.wav" id="2_jadeo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/jadeo_3.wav" id="3_jadeo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/jadeo_4.wav" id="4_jadeo"]
+
+[resource]
+random_pitch = 1.06
+random_volume_offset_db = 1.5
+streams_count = 4
+stream_0/stream = ExtResource("1_jadeo")
+stream_1/stream = ExtResource("2_jadeo")
+stream_2/stream = ExtResource("3_jadeo")
+stream_3/stream = ExtResource("4_jadeo")

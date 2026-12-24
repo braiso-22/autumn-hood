@@ -130,8 +130,8 @@ Por decidir
 
 > Se puede contar entera, con el final: el documento es para quien hace el juego. Si no hay historia, dilo y borra la parte.
 
-- **Qué ha pasado antes de empezar:** el protagonista y su hermana, Norma, viven juntos en la casita. Ella se ha marchado y ha dejado una carta en la
-  puerta. El protagonista cree que se ha ido un rato.
+- **Qué ha pasado antes de empezar:** el protagonista y su hermana, Norma, viven juntos en la casita. Ella se ha marchado mientras él dormía
+  fuera, junto a unas rocas, y ha dejado una carta en la puerta. El protagonista cree que se ha ido un rato.
 - **La verdad:** alguien o algo se la llevó, o la obligó a irse. Por decidir quién o qué, y por qué.
 - **Qué se descubre y en qué orden:**
 - **Cómo termina:**

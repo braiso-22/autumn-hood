@@ -9,18 +9,34 @@ extends Node
 @export_range(0.0, 1.0, 0.01, "suffix:s") var cerrados := 0.05
 @export_range(0.01, 1.0, 0.01, "suffix:s") var al_abrir := 0.13
 
+var _tween: Tween
+
 
 func _ready() -> void:
 	_pestanear()
 
 
+## Con los ojos cerrados hasta que se despierte.
+func dormir() -> void:
+	_tween.kill()
+	_abrir_ojos(0.0)
+
+
+## Abre los ojos poco a poco y vuelve a pestañear.
+func despertar(segundos: float) -> void:
+	_tween.kill()
+	_tween = create_tween()
+	_tween.tween_method(_abrir_ojos, 0.0, 1.0, segundos)
+	_tween.finished.connect(_pestanear)
+
+
 func _pestanear() -> void:
-	var tween := create_tween()
-	tween.tween_interval(randf_range(espera.x, espera.y))
-	tween.tween_method(_abrir_ojos, 1.0, 0.0, al_cerrar)
-	tween.tween_interval(cerrados)
-	tween.tween_method(_abrir_ojos, 0.0, 1.0, al_abrir)
-	tween.finished.connect(_pestanear)
+	_tween = create_tween()
+	_tween.tween_interval(randf_range(espera.x, espera.y))
+	_tween.tween_method(_abrir_ojos, 1.0, 0.0, al_cerrar)
+	_tween.tween_interval(cerrados)
+	_tween.tween_method(_abrir_ojos, 0.0, 1.0, al_abrir)
+	_tween.finished.connect(_pestanear)
 
 
 ## 1 es abiertos del todo y 0, cerrados.

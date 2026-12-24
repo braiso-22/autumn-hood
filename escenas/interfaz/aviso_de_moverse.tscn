@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/aviso_de_moverse.gd" id="1_aviso"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_letra.tscn" id="2_tecla"]
+
+[node name="AvisoDeMoverse" type="Control"]
+visible = false
+mouse_filter = 2
+script = ExtResource("1_aviso")
+
+[node name="W" parent="." instance=ExtResource("2_tecla")]
+offset_left = 32.0
+offset_top = -30.0
+offset_right = 60.0
+offset_bottom = -2.0
+text = "W"
+
+[node name="A" parent="." instance=ExtResource("2_tecla")]
+offset_left = 0.0
+offset_top = 2.0
+offset_right = 28.0
+offset_bottom = 30.0
+text = "A"
+
+[node name="S" parent="." instance=ExtResource("2_tecla")]
+offset_left = 32.0
+offset_top = 2.0
+offset_right = 60.0
+offset_bottom = 30.0
+text = "S"
+
+[node name="D" parent="." instance=ExtResource("2_tecla")]
+offset_left = 64.0
+offset_top = 2.0
+offset_right = 92.0
+offset_bottom = 30.0
+text = "D"

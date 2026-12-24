@@ -163,8 +163,8 @@ el cuadro de texto de siempre dice qué se ha encontrado. Suena una melodía de 
 - Descartado: una ficha de papel; una imagen mediana sobre el diálogo sin oscurecer; un tintineo; sin sonido; la misma
   melodía más lenta (3,4 y 1,7 s), que se hacía larga.
 
-**D13. Por ahora la llave solo se recuerda.** El destello desaparece y el juego sabe que se lleva, sin inventario en pantalla.
-- Porqué: la puerta tiene que decidirse aparte, y así ya podrá preguntar por la llave.
+**D13. La llave se recuerda, sin inventario en pantalla.** El destello desaparece y el juego sabe que se lleva. Para qué sirve se decidió después (D19).
+- Porqué: así la puerta puede preguntar por ella.
 - Descartado: abrir ya la puerta, que no tiene interior; no recordar nada.
 
 **D14. Los objetos son datos y la mochila es una regla.** `Objeto` es un recurso, y la llave es uno. `Mochila` sabe qué se lleva y no
@@ -273,9 +273,11 @@ mano en el papel. El cuadro de texto lo repite.
 - Porqué: lo pidió el usuario el 2026-12-24. Es la primera vez que el juego la nombra.
 - Descartado: dejarla sin firma, solo con la hoja.
 
-**D75. La carta avisa también de no pasarse corriendo.** Dice: «He tenido que marcharme. Las llaves andarán por aquí. Mientras no estoy, no te
-pases corriendo, ¡que te fatigas!». El aviso va en un segundo párrafo del papel y en una segunda página del cuadro de texto. Al cerrarla sale el mensaje de correr (D72).
+**D75. La carta avisa también de no pasarse corriendo.** Dice: «He tenido que marcharme. Las llaves andarán por aquí. Puedes jugar con la
+pelota mientras no vuelvo, pero no te pases corriendo.». El aviso va en un segundo párrafo del papel y en una segunda página del cuadro de texto. Al cerrarla sale el mensaje de correr (D72).
 - Porqué: lo pidió el usuario. Norma habla del aguante antes de que se corra por primera vez, y el mensaje cuenta después cómo se corre.
+  Nombrar la pelota lleva hasta ella, que es donde está la llave (D8).
+- Descartado, tras probarlo: «Mientras no estoy, no te pases corriendo, ¡que te fatigas!», que no hablaba de la pelota.
 - «He tenido que marcharme» deja caer que no se fue por gusto, sin contarlo.
 - Descartado: «Me he marchado, tiene que haber unas llaves por aquí», que juntaba dos ideas y sonaba a desconocida.
 
@@ -285,8 +287,8 @@ pases corriendo, ¡que te fatigas!». El aviso va en un segundo párrafo del pap
   El audio acaba con el último golpe, sin cola, porque cualquier silencio al final sería espera.
 - Descartado: poder andar mientras suenan, que fue la primera versión; el texto «No contesta nadie.».
 
-**D19. Por ahora la llave no cambia nada en la puerta.** Se llama igual con ella y sin ella.
-- Porqué: abrirla se diseña aparte, cuando se decida qué hay dentro.
+**D19. Sin la llave, el pomo llama; con ella, abre.** Lo que pasa al abrir está en «Pasar de una zona a otra» (D89).
+- Porqué: lo pidió el usuario el 2026-12-24. Hasta entonces la llave no cambiaba nada en la puerta.
 - Descartado: un texto que diga que la llave encaja.
 
 **D20. Un interactuable puede estar apagado.** Apagado ni destella ni se puede usar. El pomo empieza así, y coger la carta lo enciende con una
@@ -363,6 +365,144 @@ queda una rayita de brillo.
 **D22. Lo anima un nodo aparte, `Pestaneo`, que solo conoce la cabeza.** Mueve el parámetro `abierto` del shader de la cara, que es propio de
 cada personaje aunque compartan material. Los tiempos se ajustan en el nodo, como en `SonidoARatos`.
 - Porqué: `Jugador` no tiene que saber de ojos, y otro personaje pestañea a su ritmo con solo añadirle el nodo.
+
+## Cansancio
+
+Intención: [0006](intenciones/0006-correr-y-dash.md). Estado: implementado y aprobado por el usuario.
+
+**D84. Mientras está cansado por gastar todo el aguante, camina con la cabeza agachada** y los hombros algo caídos. Dura lo mismo que el círculo gris,
+y al recuperarse la levanta poco a poco. Mientras, la cabeza le sube y le baja,
+como jadeando. Si se para, sigue cabizbajo hasta que se le pasa.
+- Porqué: lo pidió el usuario. El cansancio se ve en el personaje, no solo en el círculo.
+- El jadeo y agacharla más los pidió tras probarlo.
+
+**D85. Lo hace un nodo aparte, `Cabizbajo`, que inclina los huesos por encima de la animación que haya.** Mira si está cansado en `Aguante`.
+- Porqué: vale igual andando, parado o pateando, entra y sale suave, y los pies no se enteran.
+- Descartado: animaciones nuevas de andar y estar quieto cansado, que habría que repetir para cada cosa que haga y casar con el paso.
+
+## Voz del personaje
+
+Intención: [0023](intenciones/0023-voz-del-personaje.md). Estado: implementado y aprobado por el usuario.
+
+**D86. La voz es la del usuario, grabada y más aguda.** Hay jadeos («ha», «uff») y soplidos de dormir, varios de cada. Suena uno al azar, con el tono y el
+volumen un poco cambiados, como los pasos.
+- Porqué: lo pidió el usuario. Con varios no se nota que se repiten.
+- Los jadeos suben 6 semitonos y los soplidos, 7. Los eligió el usuario probando varias versiones.
+- A los soplidos se les quita el siseo, por encima de 1 kHz. Con él, al usuario le sonaban a ruido de radio.
+- Las grabaciones están en `fuentes/sonidos/voz/`, y `fuentes/sonidos/voz.py` las limpia, las recorta y las sube de tono. Con otra toma basta con
+  volver a pasarlo.
+
+**D87. Suenan al ritmo del cuerpo mientras dure el cansancio o el sueño.** Cansado, un jadeo cada vez que la cabeza empieza a bajar (D84); dormido, un
+soplido leve en cada respiración, cada 2,7 s. Al recuperarse o despertar se acaban.
+- Porqué: lo pidió el usuario, y así la voz y el movimiento son lo mismo.
+- Descartado, tras probarlo: un soplido más fuerte cada 4 s. El usuario lo quiere leve y más frecuente.
+
+**D88. `Cabizbajo` avisa de cada jadeo con una señal, y `Ronquido` mira la animación de dormir**, como `Pasos` con las pisadas.
+- Porqué: quien duerma con esa animación roncará en cualquier escena, sin que `Siesta` sepa de sonidos.
+
+## Empezar dormido
+
+Intención: [0022](intenciones/0022-empezar-dormido-junto-a-las-rocas.md). Estado: implementado y aprobado por el usuario.
+
+La partida empieza con el protagonista dormido al raso, sentado contra una roca. Mientras dormía, Norma se ha ido y ha dejado la carta en la puerta.
+
+### Decisiones
+
+**D79. Empieza dormido junto a la pareja de rocas del sureste, de cara a la cámara.** Está sentado con la espalda en la roca, la cabeza caída y los
+ojos cerrados, y respira despacio.
+- Porqué: lo pidió el usuario. Si estuviera despierto, habría visto a Norma marcharse o hablado con ella, y la carta no tendría sentido.
+- Desde ahí asoman la casita y la carta en la puerta, así que al despertar ya se sabe adónde ir.
+- Descartado: de cara a la casita, que solo enseña la capucha; junto a la roca suelta del este, desde donde no se ve la puerta.
+
+**D80. La cámara empieza cerca de él y se aleja al despertar**, hasta la vista de juego.
+- Porqué: primero se ve quién es y que duerme, y al alejarse aparecen la casita y la carta.
+- Mientras duerme sale entero y centrado: como está sentado, la cámara mira más abajo que cuando está de pie. Lo pidió el usuario tras probarlo.
+- El zoom funciona como siempre (D6).
+
+**D81. Se despierta al pulsar cualquier tecla de moverse, usar o patear.** Abre los ojos, levanta la cabeza y se pone de pie en algo más de un segundo;
+hasta entonces no se le puede mover. Esa pulsación solo lo despierta. Si no se pulsa nada, sigue dormido.
+- Porqué: lo despierta quien juega, cuando ya está mirando.
+- Descartado: que se despierte solo a los pocos segundos, porque es fácil perdérselo.
+
+**D82. Si se tarda en despertarlo, sale a su lado la cruceta WASD.** Aparece a los 6 s y se va en cuanto empieza a despertarse.
+- Porqué: lo pidió el usuario. Quien no sepa qué hacer aprende a moverse con las mismas teclas que lo despiertan, sin texto.
+
+**D83. Solo pasa en el claro.** Lo hace una pieza de esa escena, `Siesta`, que marca dónde y hacia dónde duerme: para cambiarlo de sitio se mueve en el
+editor. El camino del bosque sigue empezando de pie.
+- Porqué: `Jugador` no sabe de sueños. Solo aprende a llevar una animación concreta mientras está ocupado, que servirá para otras escenas.
+- Descartado: un estado «dormido» dentro de `Jugador`.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Siesta {
+        <<Marker3D>>
+        zoom y tiempos
+        despierta()
+    }
+    class Jugador {
+        <<CharacterBody3D>>
+        +colocar(donde)
+        +actuar(animacion)
+        +liberar()
+        actuacion_acabada()
+    }
+    class CamaraSeguimiento {
+        <<Camera3D>>
+        +encuadrar(cuanto, bajada)
+        +alejarse(segundos)
+    }
+    class Pestaneo {
+        <<Node>>
+        +dormir()
+        +despertar(segundos)
+    }
+    class AvisoDeMoverse {
+        <<Control>>
+        espera
+        +acabar()
+    }
+    Siesta --> Jugador
+    Siesta --> CamaraSeguimiento
+    Siesta --> Pestaneo
+    Siesta --> AvisoDeMoverse : despierta
+    AvisoDeMoverse --> Jugador : sale a su lado
+```
+
+- `actuar` es `ocupar` con una animación puesta; `liberar` acaba las dos cosas.
+
+### El despertar
+
+```mermaid
+sequenceDiagram
+    actor P as Quien juega
+    participant S as Siesta
+    participant J as Jugador
+    participant C as CamaraSeguimiento
+    participant O as Pestaneo
+    participant A as AvisoDeMoverse
+    S->>J: colocar(aquí) y actuar(dormido)
+    S->>C: encuadrar(cerca)
+    S->>O: dormir()
+    opt pasan 6 s
+        A->>A: sale la cruceta
+    end
+    P->>S: W, A, S, D, Espacio o J
+    S->>A: despierta
+    A->>A: se va
+    S->>J: actuar(despertar)
+    S->>O: despertar()
+    S->>C: alejarse()
+    J->>S: actuacion_acabada
+    S->>J: liberar()
+```
+
+### Lo que hizo falta al implementarlo
+
+- **`actuar` aplica la animación al momento.** Si no, en el primer fotograma se le veía de pie antes de aparecer sentado.
+- `Siesta` coloca al personaje al empezar, así que da igual dónde esté en la escena. La cámara guarda antes su vista de juego.
+- Las animaciones `dormido` y `despertar` salen de `fuentes/encapuchado/esqueleto.py`. `despertar` dura 1,4 s, y eso es lo que tarda en poder moverse.
 
 ## Patada y pelota de tela
 
@@ -467,11 +607,14 @@ esconden, y ese rato no cuenta. Si nada los quita antes, se van a los 12 s.
 
 | Mensaje | Sale | Se va |
 |---|---|---|
-| «Mantén [Espacio] y el viento correrá contigo.» | tras leer la carta, 1 s después de apartarse de la puerta | al esprintar |
-| «Prueba a patear mientras corres.» | 30 s después de irse la tecla J (D70), si no se ha dado un castañazo a la pelota | al dar el castañazo |
+| «Mantén [Espacio] y el viento correrá contigo.» | tras leer la carta, 1 s después de apartarse de la puerta, si no se ha corrido todavía | al esprintar |
+| «Prueba a patear mientras corres.» | 30 s después de que se haya ido la tecla J (D70) y se haya corrido alguna vez, en cualquier orden, si no se ha dado un castañazo a la pelota | al dar el castañazo |
 
 - Porqué: lo pidió el usuario, y la segunda frase es suya. El castañazo, que solo suena corriendo, se descubre probando; si
   se tarda, la pista ya lo dice claro.
+- El segundo espera a que ya se haya corrido: si no, a quien juega con la pelota antes de leer la carta le hablaba de correr sin saber que se puede.
+  Lo pidió el usuario tras probarlo.
+- El primero no sale si ya se ha corrido antes: contaría algo que ya se sabe. Lo pidió el usuario tras probarlo.
 - El primero solo sale cuando no hay nada a mano que usar. Delante de la puerta, Espacio llama con los nudillos en vez de correr, y confundía.
 - Descartado, tras probarlo: las dos frases en un solo mensaje, al irse la tecla J o después de la carta.
 - Descartado, tras probarlo: «Igual puedes probar a combinarlo a ver qué pasa» a los 20 s. Pasado tanto rato, ya no se sabía a qué se refería.
@@ -526,7 +669,6 @@ classDiagram
     class Susurro {
         <<Control>>
         +mostrar()
-        +irse()
         +acabar()
     }
     class Castanazo {
@@ -893,7 +1035,8 @@ sacudida, un instante antes de salir corriendo, suena mucho más fuerte, y con e
 
 **D59. Los pasos de tierra se igualan con los de hierba** en duración, volumen y eco de sitio abierto, para que no choquen al cambiar de suelo.
 
-**D60. La escena se abre aparte.** El juego sigue empezando en el claro.
+**D60. El juego sigue empezando en el claro.** Al camino se llega por la puerta de la casita (D89); para probarlo, la escena también se puede abrir
+aparte.
 
 ```mermaid
 flowchart TD
@@ -915,3 +1058,112 @@ flowchart TD
 - `Sotobosque` tiene una lista de rectángulos despejados, para que el camino siga limpio detrás del derrumbe.
 - Las hojas secas las reparte `Hojarasca`. Son un dibujo, no se mueven al pisarlas.
 - Los árboles y las rocas están sueltos en la escena, para poder moverlos en el editor.
+
+## Pasar de una zona a otra
+
+Intención: [0024](intenciones/0024-la-llave-abre-la-puerta.md). Estado: implementado y aprobado por el usuario.
+
+Con la llave, la puerta de la casita lleva al camino del bosque. Desde allí se vuelve andando hacia el sur.
+
+### Decisiones
+
+**D89. Con la llave, la puerta se abre y se aparece al principio del camino**, como si se hubiera cruzado la casa. El interior no se ve.
+- Porqué: lo pidió el usuario. El interior se diseñará aparte, y entonces irá en medio.
+
+**D90. El camino empieza detrás de la casa y se pierde en un bosque más oscuro.** Donde pasa ya no hay piedras. Desde el claro solo se ve: el seto
+sigue cerrando el paso.
+- Porqué: lo pidió el usuario. Se entiende que la casa está entre el claro y el bosque, y adónde lleva la puerta.
+
+**D91. Para volver se camina hacia el sur.** El seto del bosque se abre por ahí y el camino sigue hacia lo oscuro. Se aparece en el claro delante de la
+puerta, mirando hacia fuera.
+- Porqué: lo pidió el usuario. Deshace el mismo recorrido: por detrás de la casa y a través de ella.
+- Descartado: que de momento fuera solo de ida.
+
+**D92. La pantalla se funde a negro.** En la puerta se oye cómo se abre, con el personaje quieto. En el camino el
+fundido es más corto y se sigue andando mientras dura.
+- Descartado: un texto antes de entrar; el fundido sin sonido. Tras probarlo, que sonara también la llave en la cerradura.
+
+**D93. Cada zona se queda como se dejó.** Al salir, la escena se guarda entera en la memoria, parada, y al volver es la misma: la pelota donde estaba, la
+carta cogida y el personaje despierto.
+- Porqué: no hay que apuntar ni restaurar nada, y lo que se añada a una zona también se conserva.
+- Descartado: cargarla de cero, que volvería a empezar dormido; guardar una lista de lo que ha cambiado, que hay que ampliar con cada cosa nueva.
+- Lo que se pierde: no sirve para guardar la partida en disco. Se diseñará cuando haga falta.
+
+**D94. Las piezas son tres: `Cerradura`, `Salida` y `Viaje`.** `Cerradura` cuelga de un interactuable, sabe qué llave lo abre y avisa de si se abre o no.
+`Salida` sabe a qué zona lleva. `Viaje` está siempre cargado, hace el fundido, cambia de zona y pasa la mochila.
+- Porqué: una puerta con llave dentro de la misma zona usará solo la `Cerradura`, y un sendero abierto, solo la `Salida`.
+- El sitio en el que se aparece es un `Marker3D` del grupo `llegada`, que se mueve en el editor. De momento hay uno por zona.
+- Descartado: un guion de la puerta que lo haga todo.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Cerradura {
+        <<Node>>
+        +Objeto llave
+        +Jugador jugador
+        +probar()
+        abierta()
+        cerrada()
+    }
+    class Salida {
+        <<Node>>
+        +String destino
+        +float al_irse
+        +salir()
+    }
+    class Viaje {
+        <<autoload>>
+        zonas visitadas
+        +ir(destino, al_irse)
+    }
+    class Llegada {
+        <<Marker3D>>
+        grupo llegada
+    }
+    Interactuable *-- Cerradura : hijo
+    Cerradura --> Mochila : tiene(llave)
+    Cerradura --> Salida : abierta
+    Cerradura --> Golpes : cerrada
+    Salida --> Viaje
+    Viaje --> Llegada : coloca al jugador
+    Viaje --> Jugador : le pasa la mochila
+```
+
+### Ir y volver
+
+```mermaid
+sequenceDiagram
+    actor P as Quien juega
+    participant C as Cerradura
+    participant S as Salida
+    participant V as Viaje
+    participant Z as Zona nueva
+    P->>C: Espacio en el pomo
+    alt sin la llave
+        C->>C: cerrada, pun pun pun
+    else con la llave
+        C->>S: abierta, suena la puerta
+        S->>V: ir(camino del bosque)
+        V->>V: funde a negro
+        V->>V: guarda el claro, parado
+        V->>Z: la carga, o la saca si ya se había visitado
+        V->>Z: coloca al personaje en la llegada, con su mochila
+        V->>V: se aclara
+    end
+    P->>S: anda hacia el sur del bosque
+    S->>V: ir(claro)
+```
+
+### Lo que hizo falta al implementarlo
+
+- **El camino sale de detrás de la casa hacia la derecha**, porque recto lo tapaba el tejado. Se han quitado tres piedras y un árbol, y se han apartado
+  otros cuatro árboles.
+- **La oscuridad es una luz negativa**, `Oscuridad`, que quita luz a lo que tiene alrededor, también al personaje. Se mueve y se ajusta en el editor.
+- **Lo que espera un tiempo dentro de una zona usa un `Timer` propio**, no el del árbol, que seguiría contando con la zona guardada. Se cambiaron el búho
+  (`SonidoARatos`) y las guaridas.
+- `Viaje` espera unos fotogramas a oscuras tras cargar la zona; si no, el tirón de la carga se comía el fundido.
+- La carta sigue yendo antes: hasta cogerla, el pomo está apagado (D20), aunque ya se tenga la llave.
+- El sonido de la puerta sale de `fuentes/sonidos/puerta.py`.
+- Si se abre suelta la escena del camino y se vuelve al claro, el claro empieza con la siesta a medias. Jugando desde el principio no pasa.

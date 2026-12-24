@@ -1,6 +1,6 @@
 # Mensaje misterioso: correr y combinar
 
-- Estado: hecha
+- Estado: en curso
 - Fecha: 2026-12-24
 
 ## Qué se pidió
@@ -25,6 +25,12 @@
 > el mensaje de igual puedes probar a combinarlo cuando ya pasó tanto tiempo no tiene sentido, igual es mejor "Prueba a patear mientras corres"
 > y que sea a los 30s
 
+> encontré un flow un poco raro, si pateas la pelota 3 veces y luego esperas 30s antes de leer la carta te sale primero lo de patear corriendo
+> cuando igual aún ni sabes correr, debería salir solo 30s después de patear y además ya has corrido, si no, se activa esa cuenta atrás solo
+> cuando las 2 son ciertas
+
+> acabo de probar y el mensaje de correr con space sale sin el degradado de susurro, quítalo si ya has corrido antes de leer
+
 ## Notas
 
 - Al principio salía al irse el aviso de la J (0020); el usuario lo cambió a después de leer la carta (0014). Enseña el sprint (0006) y a combinarlo con la patada (0017), que es lo que da el castañazo.
@@ -36,3 +42,5 @@
 - Separados en dos mensajes el 2026-12-24. El segundo sale a los 30 s, elegido por el usuario.
 - El de correr espera desde el 2026-12-24 a que el personaje se aparte de la puerta (D72).
 - Aprobado por el usuario el 2026-12-24.
+- La cuenta de 30 s empieza cuando ya se ha pateado y ya se ha corrido, en cualquier orden: hecho el 2026-12-24 (D72), a falta de que lo apruebe.
+- El mensaje de correr no sale si ya se ha corrido, y ya no pierde la trama cuando el otro está esperando (compartían material): hecho el 2026-12-24 (D72), a falta de que lo apruebe.

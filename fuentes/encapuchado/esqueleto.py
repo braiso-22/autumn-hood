@@ -82,6 +82,20 @@ def anima(rig):
         pon(fr,'torso',[(X,g(k(0,26,8,12,14,20,0))),(Y,g(5)*q*mareo)]); pon(fr,'cabeza',[(X,g(k(-9,20,-20,-8,-8,-22,-9))),(Y,g(11)*q*mareo),(Z,g(9)*math.cos(2*math.pi*(fr-7)/7)*mareo)])
         pon(fr,'capa_atras',[(X,g(k(0,58,40,42,38,20,0)))]); pon(fr,'capa_cola',[(X,g(k(0,40,48,38,38,10,0)))]); pon(fr,'cabo',[(X,g(k(0,-30,12,-10,-10,-14,0)))])
         for s,l in LADOS: pon(fr,'brazo.'+l,[(X,g(k(0,-46,30,34,30,-16,0))),(Y,-s*g(k(0,40,24,22,20,14,0)))]); pon(fr,'capa.'+l,[(X,g(k(0,22,16,14,12,8,0))),(Y,-s*g(k(0,30,20,22,20,8,0)))])
+    def dormido(fr,t): # sentado con la espalda en una roca, la cabeza caida y respirando despacio
+        b=math.sin(t); r=math.sin(t-.6); pon(fr,'cadera',[(X,-g(15))],loc=(0,ATRAS,-.170)); pon(fr,'torso',[(X,g(5)+g(1.6)*b)]); pon(fr,'cabeza',[(X,g(24)+g(2.4)*r),(Y,g(9)),(Z,g(4))])
+        for s,l in LADOS: pon(fr,'pierna.'+l,[(X,-g(72)+g(3)*s),(Z,-s*g(15))],loc=(0,0,0)); pon(fr,'pie.'+l,[(X,g(4)),(Y,s*g(10))]); pon(fr,'brazo.'+l,[(X,-g(26)+g(1.2)*r),(Y,s*g(2))]); pon(fr,'capa.'+l,[(X,g(10)),(Y,-s*(g(20)+g(1.2)*r))])
+        pon(fr,'capa_atras',[(X,g(24)+g(.8)*r)]); pon(fr,'capa_cola',[(X,g(44))]); pon(fr,'cabo',[(X,-g(14)-g(1.5)*b)])
+    def despertar(fr,t): # sin bucle: empieza como dormido, levanta la cabeza y mira (10 a 18), se echa hacia delante (27) y se pone de pie. Lo que dura es lo que tarda en poder moverse
+        T=(0,10,18,27,34,42)
+        def k(*v): i=min(max(j for j in range(6) if T[j]<=fr),4); return v[i]+(v[i+1]-v[i])*ss(T[i],T[i+1],fr)
+        c=k(-15,-14,-13,8,14,0); p=k(-87,-87,-87,-84,-42,0)
+        pon(fr,'cadera',[(X,g(c))],loc=(0,k(ATRAS,ATRAS,ATRAS,.07,.05,0),k(-.170,-.170,-.170,-.150,-.060,0)))
+        for s,l in LADOS: pon(fr,'pierna.'+l,[(X,g(p-c)+g(k(3,3,3,2,0,0))*s),(Z,-s*g(k(15,15,15,12,6,0)))],loc=(0,0,0)); pon(fr,'pie.'+l,[(X,g(k(4,4,4,20,30,0))),(Y,s*g(k(10,10,8,4,0,0)))])
+        pon(fr,'torso',[(X,g(k(5,0,1,16,20,0)))]); pon(fr,'cabeza',[(X,g(k(24+2.4*math.sin(-.6),-12,-8,-18,-22,-9))),(Y,g(k(9,-3,2,0,0,0))),(Z,g(k(4,12,-14,-4,0,0)))])
+        pon(fr,'capa_atras',[(X,g(k(24+.8*math.sin(-.6),24,24,34,20,0)))]); pon(fr,'capa_cola',[(X,g(k(44,44,44,36,10,0)))]); pon(fr,'cabo',[(X,g(k(-14,-8,-10,-16,-14,0)))])
+        for s,l in LADOS: pon(fr,'brazo.'+l,[(X,g(k(-26+1.2*math.sin(-.6),-24,-20,26,-14,0))),(Y,s*g(k(2,2,0,-18,-12,0)))]); pon(fr,'capa.'+l,[(X,g(k(10,10,10,12,8,0))),(Y,-s*g(k(20+1.2*math.sin(-.6),20,20,20,8,0)))])
+    ATRAS=.08 # lo que se echa hacia atras para apoyarse: el choque del personaje no cabe mas cerca de la roca
     accion('patada_derecha',12,lambda fr,t:patada(fr,'D')); accion('patada_izquierda',12,lambda fr,t:patada(fr,'I'))
-    accion('derribo',24,derribo)
-    accion('dash-loop',12,dash); accion('quieto-loop',90,quieto); accion('andar-loop',20,andar)
+    accion('derribo',24,derribo); accion('despertar',42,despertar)
+    accion('dash-loop',12,dash); accion('quieto-loop',90,quieto); accion('andar-loop',20,andar); accion('dormido-loop',80,dormido)

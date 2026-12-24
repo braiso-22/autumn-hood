@@ -5,6 +5,8 @@ extends CharacterBody3D
 
 ## Echa a esprintar.
 signal esprinta
+## Ha terminado la animación que le habían puesto. Las que se repiten no terminan.
+signal actuacion_acabada
 
 ## Por debajo de esta velocidad se considera parado.
 const QUIETO := 0.1
@@ -26,6 +28,8 @@ var _tiempo_caminando := 0.0
 var _pulsa_para_esprintar := false
 ## Hablando, leyendo o llamando a una puerta: no se mueve ni puede usar nada.
 var _ocupado := false
+## La animación que lleva puesta mientras está ocupado. Vacía si no lleva ninguna en concreto.
+var _actuacion := &""
 var _parado := true
 var _giro := 0.0
 ## La animación de la última patada. Empieza en la izquierda para que la primera, parado, sea con la derecha.
@@ -44,6 +48,10 @@ var _derribo_desde := 0.0
 @onready var _modelo: Node3D = $Modelo
 @onready var _animacion: AnimationPlayer = $Modelo/AnimationPlayer
 @onready var _esqueleto: Skeleton3D = $Modelo/Encapuchado/Skeleton3D
+
+
+func _ready() -> void:
+	_animacion.animation_finished.connect(_al_acabar_una_animacion)
 
 
 func _physics_process(delta: float) -> void:
@@ -132,8 +140,28 @@ func ocupar() -> void:
 	_pulsa_para_esprintar = false
 
 
+## Ocupado con una animación concreta, hasta que lo liberen o le den otra.
+func actuar(animacion: StringName) -> void:
+	ocupar()
+	_actuacion = animacion
+	_animar()
+	# Sin esperar al siguiente paso, para que no se le vea un instante como estaba.
+	_animacion.advance(0.0)
+
+
 func liberar() -> void:
 	_ocupado = false
+	_actuacion = &""
+
+
+## Aparece de golpe en un sitio y mirando hacia un lado, sin que se le vea ir ni girarse.
+func colocar(donde: Vector3, giro: float) -> void:
+	global_position = donde
+	velocity = Vector3.ZERO
+	_giro = giro
+	_modelo.rotation.y = giro
+	_patada.rotation.y = giro
+	reset_physics_interpolation()
 
 
 func ocupado() -> bool:
@@ -154,6 +182,11 @@ func derribar(empujon: Vector3) -> void:
 	velocity = empujon
 	_giro = atan2(-empujon.x, -empujon.z)
 	_culetazo.play()
+
+
+func _al_acabar_una_animacion(cual: StringName) -> void:
+	if cual == _actuacion:
+		actuacion_acabada.emit()
 
 
 func _no_puede_nada() -> bool:
@@ -209,6 +242,8 @@ func _animar() -> void:
 	if _derribo.en_el_suelo():
 		var velocidad := _animacion.get_animation(&"derribo").length * (1.0 - _derribo_desde) / ajustes.derribo_en_el_suelo
 		_animacion.play(&"derribo", ajustes.mezcla_de_la_patada, velocidad)
+	elif _actuacion:
+		_animacion.play(_actuacion, ajustes.mezcla_de_animaciones)
 	elif _patada.dando():
 		var velocidad := _animacion.get_animation(_con_la_pierna).length / _patada.ajustes.duracion
 		_animacion.play(_con_la_pierna, ajustes.mezcla_de_la_patada, velocidad)

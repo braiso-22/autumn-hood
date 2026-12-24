@@ -8,6 +8,8 @@ const GRUPO := &"susurros"
 @export var jugador: Jugador
 ## Solo sale si el personaje no tiene nada a mano: para lo que habla de la acción principal, que si no lo usaría.
 @export var con_las_manos_libres := false
+## Solo sale si el personaje ya ha esprintado alguna vez, aunque fuera antes de pedirlo: para lo que da por hecho que se sabe correr.
+@export var sabiendo_correr := false
 ## Lo que tarda en salir desde que se pide.
 @export_range(0.0, 120.0, 0.1, "suffix:s") var espera := 1.0
 ## Lo que aguanta en pantalla si nada lo quita antes.
@@ -18,6 +20,7 @@ const GRUPO := &"susurros"
 var _tiempo := 0.0
 var _acabado := false
 var _abierto := 0.0
+var _ha_corrido := false
 
 @onready var _trama: ColorRect = %Trama
 @onready var _texto: Control = %Texto
@@ -27,6 +30,7 @@ func _ready() -> void:
 	add_to_group(GRUPO)
 	hide()
 	set_process(false)
+	jugador.esprinta.connect(func() -> void: _ha_corrido = true)
 
 
 func mostrar() -> void:
@@ -40,12 +44,6 @@ func acabar() -> void:
 	_acabado = true
 	if not is_processing():
 		queue_free()
-
-
-## Se va si ya está en pantalla. Si todavía no ha salido, no cuenta.
-func irse() -> void:
-	if visible:
-		_acabado = true
 
 
 func _process(delta: float) -> void:
@@ -67,6 +65,8 @@ func _process(delta: float) -> void:
 
 func _viene_a_cuento() -> bool:
 	if jugador.ocupado() or _hay_otro():
+		return false
+	if sabiendo_correr and not _ha_corrido:
 		return false
 	return not con_las_manos_libres or jugador.interactuable_a_mano() == null
 

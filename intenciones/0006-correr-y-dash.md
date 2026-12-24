@@ -29,6 +29,10 @@
 
 > que el círculo de estamina tenga la mitad de contenido y se rellene al doble de velocidad
 
+> quiero que cuando está cansado el personaje por correr demasiado camine agachando la cabeza
+
+> que se agache un poco más y se le mueva la cabeza arriba y abajo
+
 ## Notas
 
 - Shift ya no hace nada: sustituido por la carrera automática. Elegido al implementarlo: empieza a los 0,6 s y tarda 0,4 s en
@@ -42,3 +46,4 @@
 - El círculo se esconde cuando está lleno, a petición del usuario.
 - Amplía el movimiento de la 0005. Los números están en `configuracion/ajustes_jugador.tres`, grupo «Sprint».
 - La regla está en `scripts/aguante.gd`, separada de las teclas y del personaje; el círculo, en `escenas/interfaz/circulo_de_aguante.tscn`.
+- Cabeza agachada al cansarse: hecho el 2026-12-24 (D84 y D85 de `DESIGN.md`), con jadeo. Aprobado por el usuario.

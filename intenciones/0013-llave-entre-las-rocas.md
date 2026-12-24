@@ -33,7 +33,7 @@
 - Diseñada el 2026-12-23 en `DESIGN.md` (D8 a D14). El usuario dio el visto bueno ese mismo día.
 - Decidido por el usuario: en el montón del sureste y desde el principio; destello visible a unos metros; latón con cabeza de hoja de otoño;
   render 3D con toque ilustrado; escena de hallazgo con el juego oscurecido y melodía corta; por ahora solo se recuerda que se lleva.
-- Pendiente de otra intención: qué pasa al usarla en la puerta de la casita.
+- Qué pasa al usarla en la puerta de la casita está en la 0024.
 - Hecho el 2026-12-23: el objeto está en `objetos/llave_antigua.tres` y su imagen en `assets/objetos/llave.png`, generada con `fuentes/llave/`
   (`llave.py` la modela y `acabados.py` le da el aspecto de dibujo). Lo que se coge usa `escenas/recogible.tscn`; la melodía sale de
   `fuentes/sonidos/hallazgo.py`. Al usuario le gustó mucho.

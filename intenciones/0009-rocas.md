@@ -9,6 +9,8 @@
 
 > quiero que rodees el bosque de peñones grandes y que no se vean huecos de césped después del bosquecito, solo peñones
 
+> hay rocas en el mapa principal que nunca se ven, las que están detrás de camara nunca se van a ver, esas se pueden quitar
+
 ## Notas
 
 - Amplía la escena de la 0005 y la 0008.
@@ -18,4 +20,6 @@
 - Muralla hecha el 2026-12-23: 51 peñones en dos filas solapadas alrededor del bosque (nodo `Muralla`), con dos modelos nuevos más anchos,
   `risco_a` y `risco_b`. En el sur va más lejos para no tapar al personaje. Se quitaron 22 árboles que quedaban dentro o pegados a la piedra.
 - Comprobado desde 76 sitios del claro y con tres formas de ventana: no se ve césped ni cielo detrás de la muralla.
+- El 2026-12-24 se quitaron de la muralla los 21 peñones del sur, que quedaban siempre detrás de la cámara. Quedan 30. Si algún día la cámara
+  puede girar, harán falta otra vez.
 - Pendiente: que el usuario le dé el visto bueno.
