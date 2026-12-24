@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/interior/hoja_de_despensa.glb" id="modelo"]
+[ext_resource type="Material" path="res://materiales/casita/metal.tres" id="casita_metal"]
+[ext_resource type="Material" path="res://materiales/interior/madera.tres" id="interior_madera"]
+[ext_resource type="Material" path="res://materiales/interior/madera_x.tres" id="interior_madera_x"]
+
+[node name="HojaDeDespensa" instance=ExtResource("modelo")]
+
+[node name="madera" parent="." index="0"]
+material_override = ExtResource("interior_madera")
+
+[node name="madera_x" parent="." index="1"]
+material_override = ExtResource("interior_madera_x")
+
+[node name="metal" parent="." index="2"]
+material_override = ExtResource("casita_metal")

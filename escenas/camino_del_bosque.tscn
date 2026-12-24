@@ -16,6 +16,12 @@
 [ext_resource type="Script" path="res://scripts/salida.gd" id="s_salida"]
 [ext_resource type="Script" path="res://scripts/reparo.gd" id="s_reparo"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_la_luz.tscn" id="susurro_luz"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_del_farolillo_vacio.tscn" id="susurro_vacio"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_prender.tscn" id="susurro_prender"]
+[ext_resource type="Script" path="res://scripts/requisito.gd" id="s_requisito"]
+[ext_resource type="Script" path="res://scripts/recuerdo.gd" id="s_recuerdo"]
+[ext_resource type="Resource" path="res://objetos/farolillo.tres" id="o_farolillo"]
+[ext_resource type="Resource" path="res://objetos/resina.tres" id="o_resina"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/pasos_arena.tres" id="pasos_arena"]
 [ext_resource type="PackedScene" path="res://escenas/arboles/abeto.tscn" id="abeto"]
 [ext_resource type="PackedScene" path="res://escenas/arboles/abeto_viejo.tscn" id="abeto_viejo"]
@@ -50,7 +56,7 @@ _data = {
 }
 point_count = 21
 
-[sub_resource type="BoxShape3D" id="paso_al_claro"]
+[sub_resource type="BoxShape3D" id="paso_a_casa"]
 size = Vector3(5, 4, 4)
 
 [node name="CaminoDelBosque" type="Node3D"]
@@ -1297,17 +1303,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -47.5)
 script = ExtResource("s_reparo")
 jugador = NodePath("../../Exterior/Jugador")
 
-[node name="PasoAlClaro" type="Area3D" parent="."]
+[node name="LlevarElFarolillo" type="Node" parent="BosqueCerrado/Reparo" node_paths=PackedStringArray("jugador")]
+script = ExtResource("s_requisito")
+objeto = ExtResource("o_farolillo")
+jugador = NodePath("../../../Exterior/Jugador")
+
+[node name="LlevarResina" type="Node" parent="BosqueCerrado/Reparo" node_paths=PackedStringArray("jugador")]
+script = ExtResource("s_requisito")
+objeto = ExtResource("o_resina")
+jugador = NodePath("../../../Exterior/Jugador")
+
+[node name="VerLoOscuro" type="Node" parent="BosqueCerrado/Reparo" node_paths=PackedStringArray("jugador")]
+script = ExtResource("s_recuerdo")
+jugador = NodePath("../../../Exterior/Jugador")
+
+[node name="PasoACasa" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 8.5)
 collision_layer = 0
 monitorable = false
 
-[node name="Zona" type="CollisionShape3D" parent="PasoAlClaro"]
-shape = SubResource("paso_al_claro")
+[node name="Zona" type="CollisionShape3D" parent="PasoACasa"]
+shape = SubResource("paso_a_casa")
 
-[node name="Salida" type="Node" parent="PasoAlClaro"]
+[node name="Salida" type="Node" parent="PasoACasa"]
 script = ExtResource("s_salida")
-destino = "res://escenas/pueblo_de_noche.tscn"
+destino = "res://escenas/interior_de_la_casa.tscn"
+llegada = &"LlegadaDetras"
 al_irse = 0.5
 
 [node name="Llegada" type="Marker3D" parent="." groups=["llegada"]]
@@ -1326,8 +1347,21 @@ despejado = Array[Rect2]([Rect2(-2.2, -80, 4.4, 90)])
 [node name="SusurroDeLaLuz" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("susurro_luz")]
 jugador = NodePath("../../Jugador")
 
-[connection signal="duda" from="BosqueCerrado/Reparo" to="Exterior/Interfaz/SusurroDeLaLuz" method="mostrar"]
+[node name="SusurroDelFarolilloVacio" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("susurro_vacio")]
+jugador = NodePath("../../Jugador")
+
+[node name="SusurroDePrender" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("susurro_prender")]
+jugador = NodePath("../../Jugador")
+
+[connection signal="duda" from="BosqueCerrado/Reparo" to="BosqueCerrado/Reparo/LlevarElFarolillo" method="comprobar"]
+[connection signal="duda" from="BosqueCerrado/Reparo" to="BosqueCerrado/Reparo/VerLoOscuro" method="apuntar"]
+[connection signal="no_se_cumple" from="BosqueCerrado/Reparo/LlevarElFarolillo" to="Exterior/Interfaz/SusurroDeLaLuz" method="mostrar"]
+[connection signal="se_cumple" from="BosqueCerrado/Reparo/LlevarElFarolillo" to="BosqueCerrado/Reparo/LlevarResina" method="comprobar"]
+[connection signal="no_se_cumple" from="BosqueCerrado/Reparo/LlevarResina" to="Exterior/Interfaz/SusurroDelFarolilloVacio" method="mostrar"]
+[connection signal="se_cumple" from="BosqueCerrado/Reparo/LlevarResina" to="Exterior/Interfaz/SusurroDePrender" method="mostrar"]
 [connection signal="desiste" from="BosqueCerrado/Reparo" to="Exterior/Interfaz/SusurroDeLaLuz" method="acabar"]
-[connection signal="body_entered" from="PasoAlClaro" to="PasoAlClaro/Salida" method="al_entrar"]
+[connection signal="desiste" from="BosqueCerrado/Reparo" to="Exterior/Interfaz/SusurroDelFarolilloVacio" method="acabar"]
+[connection signal="desiste" from="BosqueCerrado/Reparo" to="Exterior/Interfaz/SusurroDePrender" method="acabar"]
+[connection signal="body_entered" from="PasoACasa" to="PasoACasa/Salida" method="al_entrar"]
 
 [editable path="Exterior"]

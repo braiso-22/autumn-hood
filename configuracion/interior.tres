@@ -1,0 +1,20 @@
+[gd_resource type="Environment" format=3]
+
+[resource]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.56, 0.57, 0.66, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 2
+tonemap_white = 4.0
+ssao_enabled = true
+ssao_radius = 0.5
+ssao_intensity = 2.2
+ssao_light_affect = 0.15
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.03
+adjustment_enabled = true
+adjustment_contrast = 1.07
+adjustment_saturation = 0.95

@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/farolillo/farolillo_de_mano.glb" id="modelo"]
+[ext_resource type="Material" path="res://materiales/casita/metal.tres" id="casita_metal"]
+[ext_resource type="Material" path="res://materiales/interior/madera.tres" id="interior_madera"]
+[ext_resource type="Material" path="res://materiales/interior/mate.tres" id="interior_mate"]
+[ext_resource type="Material" path="res://materiales/interior/vidrio.tres" id="interior_vidrio"]
+
+[node name="FarolilloDeMano" instance=ExtResource("modelo")]
+
+[node name="laton" parent="." index="0"]
+material_override = ExtResource("casita_metal")
+
+[node name="madera" parent="." index="1"]
+material_override = ExtResource("interior_madera")
+
+[node name="mecha" parent="." index="2"]
+material_override = ExtResource("interior_mate")
+
+[node name="metal" parent="." index="3"]
+material_override = ExtResource("casita_metal")
+
+[node name="vidrio" parent="." index="4"]
+cast_shadow = 0
+material_override = ExtResource("interior_vidrio")

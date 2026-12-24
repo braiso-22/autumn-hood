@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/interior/casa.glb" id="modelo"]
+[ext_resource type="Material" path="res://materiales/casita/metal.tres" id="casita_metal"]
+[ext_resource type="Material" path="res://materiales/interior/ladrillo.tres" id="interior_ladrillo"]
+[ext_resource type="Material" path="res://materiales/interior/madera.tres" id="interior_madera"]
+[ext_resource type="Material" path="res://materiales/interior/madera_x.tres" id="interior_madera_x"]
+[ext_resource type="Material" path="res://materiales/interior/madera_z.tres" id="interior_madera_z"]
+[ext_resource type="Material" path="res://materiales/interior/mate.tres" id="interior_mate"]
+[ext_resource type="Material" path="res://materiales/interior/pared.tres" id="interior_pared"]
+[ext_resource type="Material" path="res://materiales/interior/ventana.tres" id="interior_ventana"]
+[ext_resource type="Script" path="res://scripts/terreno.gd" id="terreno"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/pasos_madera.tres" id="pasos"]
+
+[sub_resource type="BoxShape3D" id="suelo"]
+size = Vector3(8, 1, 9)
+
+[sub_resource type="BoxShape3D" id="lado"]
+size = Vector3(1, 16, 6)
+
+[sub_resource type="BoxShape3D" id="fondo"]
+size = Vector3(8, 16, 1)
+
+[sub_resource type="BoxShape3D" id="delante_izq"]
+size = Vector3(2, 16, 1)
+
+[sub_resource type="BoxShape3D" id="delante_der"]
+size = Vector3(3, 16, 1)
+
+[sub_resource type="BoxShape3D" id="zona"]
+size = Vector3(8, 3, 8)
+
+[node name="Casa" instance=ExtResource("modelo")]
+
+[node name="alfombra" parent="." index="0"]
+material_override = ExtResource("interior_mate")
+
+[node name="barro" parent="." index="1"]
+material_override = ExtResource("interior_mate")
+
+[node name="ladrillo" parent="." index="2"]
+material_override = ExtResource("interior_ladrillo")
+
+[node name="madera" parent="." index="3"]
+material_override = ExtResource("interior_madera")
+
+[node name="madera_x" parent="." index="4"]
+material_override = ExtResource("interior_madera_x")
+
+[node name="madera_z" parent="." index="5"]
+material_override = ExtResource("interior_madera_z")
+
+[node name="metal" parent="." index="6"]
+material_override = ExtResource("casita_metal")
+
+[node name="pared" parent="." index="7"]
+material_override = ExtResource("interior_pared")
+
+[node name="ventana" parent="." index="8"]
+cast_shadow = 0
+material_override = ExtResource("interior_ventana")
+
+[node name="Cuerpo" type="StaticBody3D" parent="."]
+
+[node name="Suelo" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 1)
+shape = SubResource("suelo")
+
+[node name="Izquierda" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.56, 8, 0)
+shape = SubResource("lado")
+
+[node name="Derecha" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.56, 8, 0)
+shape = SubResource("lado")
+
+[node name="Fondo" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -2.14)
+shape = SubResource("fondo")
+
+[node name="DelanteIzquierda" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.29, 8, 2.2)
+shape = SubResource("delante_izq")
+
+[node name="DelanteDerecha" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 8, 2.2)
+shape = SubResource("delante_der")
+
+[node name="Terreno" type="Area3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("terreno")
+pasos = ExtResource("pasos")
+
+[node name="Zona" type="CollisionShape3D" parent="Terreno"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("zona")

@@ -27,6 +27,10 @@ func encender() -> void:
 	encendido = true
 
 
+func apagar() -> void:
+	encendido = false
+
+
 func usar() -> void:
 	usado.emit()
 

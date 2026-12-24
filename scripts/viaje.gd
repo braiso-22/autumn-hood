@@ -2,7 +2,7 @@ extends CanvasLayer
 ## Lleva al personaje de una zona a otra detrás de un fundido a negro. Está siempre cargado, con el nombre «Viaje».
 ## Cada zona visitada se guarda entera y parada, fuera del árbol, así que al volver está como se dejó.
 
-## El sitio de cada zona en el que se aparece, y hacia dónde se mira.
+## El grupo de los sitios de cada zona en los que se puede aparecer, y hacia dónde se mira en cada uno.
 const LLEGADA := &"llegada"
 ## Fotogramas que se esperan a oscuras: la cámara se coloca, y el tirón de cargar la zona no se come el fundido.
 const ASENTARSE := 4
@@ -28,12 +28,13 @@ func _exit_tree() -> void:
 			zona.free()
 
 
-func ir(destino: String, al_irse: float) -> void:
+## A qué zona, en cuál de sus llegadas y lo que tarda en quedarse a negro.
+func ir(destino: String, llegada: StringName, al_irse: float) -> void:
 	if _yendose:
 		return
 	_yendose = true
 	await _fundir(1.0, al_irse)
-	_cambiar_de_zona(ResourceUID.ensure_path(destino))
+	_cambiar_de_zona(ResourceUID.ensure_path(destino), llegada)
 	for i in ASENTARSE:
 		await get_tree().physics_frame
 		await get_tree().process_frame
@@ -42,10 +43,10 @@ func ir(destino: String, al_irse: float) -> void:
 	await _fundir(0.0, al_llegar)
 
 
-func _cambiar_de_zona(ruta: String) -> void:
+func _cambiar_de_zona(ruta: String, llegada: StringName) -> void:
 	var arbol := get_tree()
 	var vieja := arbol.current_scene
-	var mochila := _jugador().mochila
+	var antes := _jugador()
 	_zonas[vieja.scene_file_path] = vieja
 	arbol.root.remove_child(vieja)
 	if not _zonas.has(ruta):
@@ -53,10 +54,19 @@ func _cambiar_de_zona(ruta: String) -> void:
 	arbol.root.add_child(_zonas[ruta])
 	arbol.current_scene = _zonas[ruta]
 	var jugador := _jugador()
-	jugador.mochila = mochila
-	var llegada: Node3D = arbol.get_first_node_in_group(LLEGADA)
-	jugador.colocar(llegada.global_position, llegada.global_rotation.y)
+	jugador.mochila = antes.mochila
+	jugador.memoria = antes.memoria
+	var sitio := _llegada(llegada)
+	jugador.colocar(sitio.global_position, sitio.global_rotation.y)
 	jugador.liberar()
+
+
+func _llegada(cual: StringName) -> Node3D:
+	for sitio: Node3D in get_tree().get_nodes_in_group(LLEGADA):
+		if sitio.name == cual:
+			return sitio
+	push_error("No hay ninguna llegada «%s» en %s" % [cual, get_tree().current_scene.scene_file_path])
+	return get_tree().get_first_node_in_group(LLEGADA)
 
 
 func _jugador() -> Jugador:

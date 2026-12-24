@@ -7,5 +7,5 @@ repetible = true
 espera = 0.0
 
 [node name="Frase" type="Label" parent="Texto" index="0"]
-text = "Necesito algo de luz para avanzar."
+text = "Necesito algo de luz para avanzar. En casa había un farolillo guardado."
 horizontal_alignment = 1

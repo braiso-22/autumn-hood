@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/interior/cocina.glb" id="modelo"]
+[ext_resource type="Material" path="res://materiales/casita/metal.tres" id="casita_metal"]
+[ext_resource type="Material" path="res://materiales/interior/madera.tres" id="interior_madera"]
+[ext_resource type="Material" path="res://materiales/interior/mate.tres" id="interior_mate"]
+
+[sub_resource type="BoxShape3D" id="fogon"]
+size = Vector3(1.14, 16, 0.72)
+
+[sub_resource type="BoxShape3D" id="lena"]
+size = Vector3(0.26, 16, 0.56)
+
+[node name="Cocina" instance=ExtResource("modelo")]
+
+[node name="cobre" parent="." index="0"]
+material_override = ExtResource("casita_metal")
+
+[node name="hierro" parent="." index="1"]
+material_override = ExtResource("casita_metal")
+
+[node name="laton" parent="." index="2"]
+material_override = ExtResource("casita_metal")
+
+[node name="madera" parent="." index="3"]
+material_override = ExtResource("interior_madera")
+
+[node name="negro" parent="." index="4"]
+material_override = ExtResource("interior_mate")
+
+[node name="trapo" parent="." index="5"]
+material_override = ExtResource("interior_mate")
+
+[node name="Cuerpo" type="StaticBody3D" parent="."]
+
+[node name="Fogon" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+shape = SubResource("fogon")
+
+[node name="Lena" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 8, 0)
+shape = SubResource("lena")

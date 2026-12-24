@@ -34,7 +34,7 @@
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_correr.tscn" id="56_correr"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_combinar.tscn" id="57_combinar"]
 [ext_resource type="Script" path="res://scripts/siesta.gd" id="58_siesta"]
-[ext_resource type="Script" path="res://scripts/cerradura.gd" id="60_cerradura"]
+[ext_resource type="Script" path="res://scripts/requisito.gd" id="60_requisito"]
 [ext_resource type="Script" path="res://scripts/salida.gd" id="61_salida"]
 [ext_resource type="Resource" path="res://objetos/llave_antigua.tres" id="62_llave"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/puerta.wav" id="63_puerta"]
@@ -100,14 +100,15 @@ stream = ExtResource("52_golpes")
 volume_db = -3.0
 unit_size = 14.0
 
-[node name="Cerradura" type="Node" parent="Casita/Pomo" node_paths=PackedStringArray("jugador")]
-script = ExtResource("60_cerradura")
-llave = ExtResource("62_llave")
+[node name="LlevarLaLlave" type="Node" parent="Casita/Pomo" node_paths=PackedStringArray("jugador")]
+script = ExtResource("60_requisito")
+objeto = ExtResource("62_llave")
 jugador = NodePath("../../../Exterior/Jugador")
 
 [node name="Salida" type="Node" parent="Casita/Pomo"]
 script = ExtResource("61_salida")
-destino = "res://escenas/camino_del_bosque.tscn"
+destino = "res://escenas/interior_de_la_casa.tscn"
+llegada = &"LlegadaDelante"
 al_irse = 1.0
 
 [node name="Puerta" type="AudioStreamPlayer3D" parent="Casita/Pomo"]
@@ -705,11 +706,11 @@ despejado = Array[Rect2]([Rect2(-1.11, -4.40, 4.20, 0.8), Rect2(-0.74, -5.20, 4.
 [connection signal="aprendido" from="Exterior/Interfaz/AvisoDePatada" to="Exterior/Interfaz/SusurroDeCombinar" method="mostrar"]
 [connection signal="castanazo" from="Pelota/Golpeable" to="Exterior/Interfaz/SusurroDeCombinar" method="acabar" unbinds=1]
 [connection signal="castanazo" from="Pelota/Golpeable" to="Llave/Escondido" method="salir"]
-[connection signal="usado" from="Casita/Pomo" to="Casita/Pomo/Cerradura" method="probar"]
+[connection signal="usado" from="Casita/Pomo" to="Casita/Pomo/LlevarLaLlave" method="comprobar"]
 [connection signal="usado" from="Casita/Pomo" to="Exterior/Jugador" method="ocupar"]
-[connection signal="cerrada" from="Casita/Pomo/Cerradura" to="Casita/Pomo/Golpes" method="play"]
-[connection signal="abierta" from="Casita/Pomo/Cerradura" to="Casita/Pomo/Puerta" method="play"]
-[connection signal="abierta" from="Casita/Pomo/Cerradura" to="Casita/Pomo/Salida" method="salir"]
+[connection signal="no_se_cumple" from="Casita/Pomo/LlevarLaLlave" to="Casita/Pomo/Golpes" method="play"]
+[connection signal="se_cumple" from="Casita/Pomo/LlevarLaLlave" to="Casita/Pomo/Puerta" method="play"]
+[connection signal="se_cumple" from="Casita/Pomo/LlevarLaLlave" to="Casita/Pomo/Salida" method="salir"]
 [connection signal="finished" from="Casita/Pomo/Golpes" to="Exterior/Jugador" method="liberar"]
 [connection signal="recogido" from="Llave/Recogible" to="Exterior/Jugador" method="guardar"]
 

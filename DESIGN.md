@@ -163,7 +163,8 @@ el cuadro de texto de siempre dice qué se ha encontrado. Suena una melodía de 
 - Descartado: una ficha de papel; una imagen mediana sobre el diálogo sin oscurecer; un tintineo; sin sonido; la misma
   melodía más lenta (3,4 y 1,7 s), que se hacía larga.
 
-**D13. La llave se recuerda, sin inventario en pantalla.** El destello desaparece y el juego sabe que se lleva. Para qué sirve se decidió después (D19).
+**D13. La llave se recuerda.** El destello desaparece y el juego sabe que se lleva. Para qué sirve se decidió después (D19), y el inventario en pantalla
+llegó más tarde (D116).
 - Porqué: así la puerta puede preguntar por ella.
 - Descartado: abrir ya la puerta, que no tiene interior; no recordar nada.
 
@@ -1080,7 +1081,7 @@ entra esprintando, el sprint se corta en cuanto ya no le dejan ni correr.
 - Porqué: se entiende que es él quien no quiere seguir.
 - Descartado: un tope invisible, que se nota como una pared; que todo se ponga negro y aparezca de nuevo a la entrada.
 
-**D97. Al pararse sale el susurro «Necesito algo de luz para avanzar.»**, cada vez que lo intenta. Se va al echarse atrás, o a los 12 s como los demás.
+**D97. Al pararse sale el susurro «Necesito algo de luz para avanzar.»**, que ahora cambia según lo que se lleve (D122), cada vez que lo intenta. Se va al echarse atrás, o a los 12 s como los demás.
 - Porqué: la frase es del usuario. Repitiéndolo siempre se entiende por qué no se pasa.
 - Descartado: que saliera solo la primera vez.
 
@@ -1227,6 +1228,7 @@ Con la llave, la puerta de la casita lleva al camino del bosque. Desde allí se 
 ### Decisiones
 
 **D89. Con la llave, la puerta se abre y se aparece al principio del camino**, como si se hubiera cruzado la casa. El interior no se ve.
+Desde la 0.2.0 la casa se cruza de verdad (D113).
 - Porqué: lo pidió el usuario. El interior se diseñará aparte, y entonces irá en medio.
 
 **D90. El camino empieza detrás de la casa y se pierde en un bosque más oscuro.** Donde pasa ya no hay piedras. Desde el claro solo se ve: el seto
@@ -1248,62 +1250,65 @@ carta cogida y el personaje despierto.
 - Descartado: cargarla de cero, que volvería a empezar dormido; guardar una lista de lo que ha cambiado, que hay que ampliar con cada cosa nueva.
 - Lo que se pierde: no sirve para guardar la partida en disco. Se diseñará cuando haga falta.
 
-**D94. Las piezas son tres: `Cerradura`, `Salida` y `Viaje`.** `Cerradura` cuelga de un interactuable, sabe qué llave lo abre y avisa de si se abre o no.
-`Salida` sabe a qué zona lleva. `Viaje` está siempre cargado, hace el fundido, cambia de zona y pasa la mochila.
-- Porqué: una puerta con llave dentro de la misma zona usará solo la `Cerradura`, y un sendero abierto, solo la `Salida`.
-- El sitio en el que se aparece es un `Marker3D` del grupo `llegada`, que se mueve en el editor. De momento hay uno por zona.
+**D94. Las piezas son tres: `Requisito`, `Salida` y `Viaje`.** `Requisito` (antes `Cerradura`, D120) sabe qué hay que llevar y avisa de si se lleva o no.
+`Salida` sabe a qué zona lleva y en qué sitio de ella se aparece. `Viaje` está siempre cargado, hace el fundido, cambia de zona y pasa la mochila.
+- Porqué: una puerta con llave dentro de la misma zona usará solo el `Requisito`, y un sendero abierto, solo la `Salida`.
+- El sitio en el que se aparece es un `Marker3D` del grupo `llegada`, que se mueve en el editor. Cada zona puede tener varios (D121).
 - Descartado: un guion de la puerta que lo haga todo.
 
 ### Clases
 
 ```mermaid
 classDiagram
-    class Cerradura {
+    class Requisito {
         <<Node>>
-        +Objeto llave
+        +Objeto objeto
         +Jugador jugador
-        +probar()
-        abierta()
-        cerrada()
+        +comprobar()
+        se_cumple()
+        no_se_cumple()
     }
     class Salida {
         <<Node>>
         +String destino
+        +StringName llegada
         +float al_irse
         +salir()
     }
     class Viaje {
         <<autoload>>
         zonas visitadas
-        +ir(destino, al_irse)
+        +ir(destino, llegada, al_irse)
     }
     class Llegada {
         <<Marker3D>>
         grupo llegada
     }
-    Interactuable *-- Cerradura : hijo
-    Cerradura --> Mochila : tiene(llave)
-    Cerradura --> Salida : abierta
-    Cerradura --> Golpes : cerrada
+    Interactuable *-- Requisito : hijo
+    Requisito --> Mochila : tiene(objeto)
+    Requisito --> Salida : se_cumple
+    Requisito --> Golpes : no_se_cumple
     Salida --> Viaje
     Viaje --> Llegada : coloca al jugador
-    Viaje --> Jugador : le pasa la mochila
+    Viaje --> Jugador : le pasa la mochila y la memoria
 ```
 
 ### Ir y volver
 
+Este es el recorrido de cuando la puerta llevaba directa al bosque. Ahora la casa va en medio (D113), pero cada paso funciona igual.
+
 ```mermaid
 sequenceDiagram
     actor P as Quien juega
-    participant C as Cerradura
+    participant C as Requisito
     participant S as Salida
     participant V as Viaje
     participant Z as Zona nueva
     P->>C: Espacio en el pomo
     alt sin la llave
-        C->>C: cerrada, pun pun pun
+        C->>C: no_se_cumple, pun pun pun
     else con la llave
-        C->>S: abierta, suena la puerta
+        C->>S: se_cumple, suena la puerta
         S->>V: ir(camino del bosque)
         V->>V: funde a negro
         V->>V: guarda el claro, parado
@@ -1326,6 +1331,190 @@ sequenceDiagram
 - La carta sigue yendo antes: hasta cogerla, el pomo está apagado (D20), aunque ya se tenga la llave.
 - El sonido de la puerta sale de `fuentes/sonidos/puerta.py`.
 - Si se abre suelta la escena del camino y se vuelve al claro, el claro empieza con la siesta a medias. Jugando desde el principio no pasa.
+
+## Interior de la casa y el farolillo
+
+Intención: [0031](intenciones/0031-interior-de-la-casa-y-farolillo.md). Estado: implementado para la versión 0.2.0 y aprobado por el usuario.
+
+La puerta de la casita ya no lleva directa al bosque: se cruza la casa por dentro. En la despensa hay un farolillo vacío que solo se encuentra después
+de haber visto lo oscuro del final del camino.
+
+### Decisiones
+
+**D112. El interior es una zona más, sobre fondo negro, con una mesa, una cocina vieja y una despensa.**
+- Porqué: lo pidió el usuario.
+
+**D113. Al bosque se va cruzando la casa.** Se entra por la puerta de delante y se sale por una trasera. Al volver del bosque se aparece dentro, junto a
+la trasera, y para ir al claro se sale por la de delante.
+- Porqué: se entiende que la casa está en medio (D90), y al volver a por el farolillo no hay que dar un rodeo.
+- Cambia la D89 y la D91, que saltaban del claro al bosque y del bosque al claro.
+- Descartado: que del bosque se vuelva directamente al claro; ir al bosque rodeando la casa, que dejaría la llave sin uso.
+
+**D114. La despensa no destella hasta que se ha visto lo oscuro.** Al pararse al final del camino, el personaje se acuerda de que tenía un farolillo
+guardado en casa. Desde entonces la despensa destella, y al abrirla se encuentra.
+- Porqué: lo pidió el usuario. Primero se tiene el problema y después se busca la solución.
+
+**D115. En la 0.2.0 el farolillo se queda vacío y no deja pasar.** Al volver a lo oscuro con él, el susurro es otro, y da una pista.
+- Porqué: encenderlo pide diseñar cuánto dura la luz, qué pasa si se apaga y qué hay al otro lado.
+- Descartado, por ahora: encenderlo ya con resina; que salga el mismo susurro que sin él.
+
+### Ir y volver
+
+```mermaid
+flowchart LR
+    C[Claro] -- puerta de delante, con la llave --> I[Interior]
+    I -- puerta de delante --> C
+    I -- puerta trasera --> B[Camino del bosque]
+    B -- andando hacia el sur --> I
+    B -. ver lo oscuro enciende la despensa .-> I
+```
+
+### Cómo se construye
+
+**D119. Lo que el personaje sabe va en `Memoria`, junto a la `Mochila`, y pasa con él de una zona a otra.** `Recuerdo` es el nodo que la une con las
+escenas: en el bosque apunta que se ha visto lo oscuro, y en casa avisa de que ya se sabe, y con eso se enciende la despensa.
+- Porqué: ver lo oscuro pasa en una zona y cambia otra, que puede estar sin cargar o guardada.
+- Lo que se puede saber es una lista cerrada, `Memoria.Hecho`, para que no se pueda escribir mal en una escena.
+- Descartado: un objeto invisible en la mochila, que habría que esconder del inventario.
+
+**D120. `Cerradura` pasa a llamarse `Requisito`.** Mira si se lleva un objeto y avisa de sí o no, y sirve tanto para la puerta como para elegir el
+susurro. Se pueden encadenar.
+
+**D121. `Salida` dice en qué sitio de la zona se aparece.** Es el nombre de una de sus llegadas. El interior tiene dos, `LlegadaDelante` y `LlegadaDetras`.
+
+**D122. En lo oscuro hay tres susurros, según lo que se lleve.**
+
+| Qué se lleva | Susurro |
+|---|---|
+| Sin farolillo | «Necesito algo de luz para avanzar. En casa había un farolillo guardado.» |
+| Farolillo, sin resina | «El farolillo está vacío. Necesito algo que arda.» |
+| Farolillo y resina | «La resina ardería bien, pero no tengo con qué prenderla.» |
+
+- Porqué: muchos llegarán ya con resina, y decirles que falta algo que arda parecería un fallo del juego. El tercero deja puesto el objetivo siguiente.
+
+**D123. Lo que comparten todas las zonas está en `zona_jugable.tscn`**: personaje, cámara e interfaz. `exterior_de_noche.tscn` hereda de ella y añade el
+cielo, la luna y el ambiente; el interior la usa tal cual, con la cámara más cerca.
+- Porqué: dentro no hay cielo, ni luna, ni grillos, y lo demás no se repite. Amplía la D57.
+
+**D124. La casa se ve abierta por delante y sin techo, como una casa de muñecas.** Las paredes de los lados bajan hacia la cámara para no tapar. Dentro
+entra la luz de la luna y, por la puerta de delante, la del farol de fuera. La cocina está apagada.
+- Mide 4,2 × 3,4 m, casi lo mismo que la casita por fuera, y la entrada está a la izquierda, como la puerta de la fachada. Lo pidió el usuario: si se
+  mueve una, hay que mover la otra (`ENTRADA` en `casa.py` y `DX` en `casita.py`).
+- La puerta del bosque se abre con Espacio. Al claro se sale andando por el hueco de delante, porque esa puerta no se ve.
+- Cada mueble es una escena propia, en `escenas/interior/`, y se mueve en el editor.
+
+**D126. Dentro todo es viejo y sin pintar: ladrillo visto, madera agrisada, hierro, barro y lienzo crudo.** El ladrillo es del tamaño del de la fachada, y
+la luz es casi neutra.
+- Porqué: lo pidió el usuario al verla. Tiene que parecer una casa vieja.
+- La veta de cada tabla va a lo largo: `carpintero.py` separa la madera en tres piezas según su dirección, y cada una tiene su material.
+- Descartado, tras probarlo: 6 × 4,4 m, que quedaba muy espaciosa; paredes de revoco, madera rojiza, despensa pintada y alfombra de colores, demasiado cálido.
+
+```mermaid
+classDiagram
+    class Memoria {
+        <<RefCounted>>
+        +apuntar(hecho)
+        +sabe(hecho) bool
+    }
+    class Recuerdo {
+        <<Node>>
+        +Hecho hecho
+        +apuntar()
+        recordado()
+    }
+    class Requisito {
+        <<Node>>
+        +Objeto objeto
+        +comprobar()
+        se_cumple()
+        no_se_cumple()
+    }
+    Jugador *-- Mochila
+    Jugador *-- Memoria
+    Reparo --> Recuerdo : duda, en el bosque
+    Reparo --> Requisito : duda
+    Requisito --> Susurro : cuál sale
+    Recuerdo --> Memoria
+    Recuerdo --> Interactuable : recordado, enciende la despensa
+```
+
+### De lo oscuro al farolillo
+
+```mermaid
+sequenceDiagram
+    actor P as Quien juega
+    participant R as Reparo, en el bosque
+    participant M as Memoria
+    participant E as Recuerdo, en casa
+    participant D as Despensa
+    participant J as Jugador
+    P->>R: anda hacia lo oscuro
+    R->>M: apuntar(LO_OSCURO)
+    R->>P: susurro del farolillo guardado
+    P->>E: vuelve a casa
+    E->>M: sabe(LO_OSCURO)
+    E->>D: encender()
+    P->>D: Espacio
+    D->>D: se apaga el destello y se abren las hojas
+    D->>J: guardar(farolillo)
+    J->>P: escena de hallazgo
+```
+
+### Lo que hizo falta al implementarlo
+
+- Los modelos salen de `fuentes/interior/`, y el farolillo de mano, de `fuentes/farolillo/de_mano.py`. Su dibujo sale del mismo modelo, con
+  `imagen.py` y `acabado.py`, a tinta como la llave (D11).
+- `Interactuable` se puede apagar, para que el destello no tape el farolillo mientras se abre la despensa.
+- Los pasos suenan a madera, con un `Terreno` dentro de la casa. Fuera se oye el viento, más flojo.
+
+## Inventario
+
+Intención: [0032](intenciones/0032-inventario.md). Estado: implementado para la versión 0.2.0, a falta de que el usuario lo apruebe.
+
+Con la H se ve lo que se lleva encima.
+
+### Decisiones
+
+**D116. La H para el juego, oscurece un poco la pantalla y enseña lo que se lleva en cuadrados.** Solo se mira, y no hay límite de cosas.
+- Porqué: lo pidió el usuario.
+- Cambia la D13, que decía que lo que se lleva no se ve en pantalla.
+
+**D117. Lo que se repite va en un solo cuadrado con su número**, como «×7» en la resina.
+- Porqué: sin límite, la lista se llenaría de cuadrados iguales.
+- Descartado: un cuadrado por gota.
+
+**D118. Sale todo lo que se ha cogido, también la carta.**
+- Porqué: sin excepciones no hace falta que cada objeto diga si se ve o no.
+- Descartado: enseñar solo lo que sirve para algo.
+
+**D125. Se cierra con H o con Escape**, y no se abre leyendo, dormido ni a medio cambiar de zona. Si no caben todos los cuadrados, la lista se desplaza
+con la rueda. Sin nada encima se lee «No llevas nada.».
+- El viento y los grillos siguen sonando con el juego parado.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Mochila {
+        <<RefCounted>>
+        +guardar(objeto)
+        +tiene(objeto) bool
+        +objetos() Array~Objeto~
+        +cuantos(objeto) int
+    }
+    class Inventario {
+        <<Control>>
+        +Jugador jugador
+        +PackedScene casilla
+    }
+    class Casilla {
+        <<Control>>
+        +mostrar(objeto, cuantos)
+    }
+    Inventario --> Jugador : su mochila
+    Inventario ..> Mochila : lee
+    Inventario *-- Casilla : una por objeto distinto
+```
 
 ## Compilar para Windows, Mac y web
 

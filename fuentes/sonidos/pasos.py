@@ -1,12 +1,13 @@
-# Genera los pasos de un suelo: python3 fuentes/sonidos/pasos.py carpeta_de_salida hierba|arena
-# Solo soplos de ruido que entran y salen despacio. Sin chasquidos (suenan a madera) ni golpes con tono (suenan a plastico)
+# Genera los pasos de un suelo: python3 fuentes/sonidos/pasos.py carpeta_de_salida hierba|arena|madera
+# Solo soplos de ruido que entran y salen despacio. Sin chasquidos (suenan a madera) ni golpes con tono (suenan a plastico), salvo en la madera, que retumba
 import sys, wave
 import numpy as np
 from scipy.signal import butter, sosfiltfilt, fftconvolve
 FS=44100; VARIANTES=6
 # grave y agudo: limites del roce en Hz; entra y sale: segundos; mullido: peso del apoyo blando; vuelta: roce al levantar el pie; hasta: segundo en el que ya no se oye; claro: lo que devuelven los arboles de alrededor, con eco en dB por debajo del paso
 SUELOS={'hierba':dict(grave=750,agudo=7500,entra=.052,sale=.085,mullido=.10,vuelta=.45,nivel=.035,hasta=.25,claro=dict(tarda=.040,dura=.60,agudo=3200,eco=-8)),  # hierba alta y suave, casi solo aire, en un claro
-        'arena':dict(grave=500,agudo=3200,entra=.028,sale=.060,mullido=.55,vuelta=.35,nivel=.035,hasta=.25,claro=dict(tarda=.040,dura=.60,agudo=3200,eco=-8))}  # roce mas seco, con algo de apoyo
+        'arena':dict(grave=500,agudo=3200,entra=.028,sale=.060,mullido=.55,vuelta=.35,nivel=.035,hasta=.25,claro=dict(tarda=.040,dura=.60,agudo=3200,eco=-8)),  # roce mas seco, con algo de apoyo
+        'madera':dict(grave=300,agudo=1900,entra=.012,sale=.040,mullido=.9,vuelta=.22,nivel=.035,hasta=.30,claro=None,tabla=1.5)}  # suela blanda en tablas huecas, bajo techo
 def rosa(azar,n): # ruido con menos agudos, mas natural que el blanco
     F=np.fft.rfft(azar.standard_normal(n)); f=np.fft.rfftfreq(n,1/FS); return np.fft.irfft(F/np.sqrt(np.maximum(f,40)),n)
 def filtra(x,tipo,f): return sosfiltfilt(butter(1 if tipo=='band' else 2,f,tipo,fs=FS,output='sos'),x)
@@ -18,6 +19,7 @@ def paso(azar,e):
     x=roce*soplo(t,0,e['entra']*azar.uniform(.9,1.15),e['sale']*azar.uniform(.9,1.15))
     x+=e['vuelta']*un(filtra(rosa(azar,n),'band',[e['grave']*1.3*k,e['agudo']*1.15*k]))*soplo(t,azar.uniform(.085,.115),.035,.055)
     x+=e['mullido']*un(filtra(azar.standard_normal(n),'low',170*k))*soplo(t,0,.012,.032)
+    if 'tabla' in e: x+=e['tabla']*un(sum(p*np.sin(2*np.pi*f*k*t+azar.uniform(0,6))*np.exp(-t/d) for f,p,d in ((96,1,.050),(172,.7,.036),(265,.35,.022))))*(1-np.exp(-t/.004))*.5 # la tabla
     x=filtra(x,'low',e['agudo']*1.6); x*=.5-.5*np.cos(np.pi*np.clip((dur-t)/.12,0,1)); m=int(.15*FS); x=x/np.sqrt((x[:m]**2).mean())*e['nivel']
     if e['hasta']<dur: x=(x*(.5-.5*np.cos(np.pi*np.clip((e['hasta']-t)/.11,0,1))))[:int(FS*e['hasta'])] # la cola se apaga antes; la entrada queda igual
     return x

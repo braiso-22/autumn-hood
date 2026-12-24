@@ -14,3 +14,5 @@
 - Decidido por el usuario: lo primero que se fabrica es una luz, y se prueba en la escena aparte (0019).
 - Por decidir: qué se recoge, dónde se fabrica y qué permite hacer la luz.
 - El 2026-12-24 el usuario pide que los castañitos suelten algo con lo que alimentar la luz (0026).
+- El 2026-12-24 el usuario decide que la luz no se fabrica: es un farolillo vacío que se encuentra en casa (0031). Falta con qué prender la resina: será el colmillo
+  del castañito gigante (0033).

@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/interior/despensa.glb" id="modelo"]
+[ext_resource type="Material" path="res://materiales/interior/madera.tres" id="interior_madera"]
+[ext_resource type="Material" path="res://materiales/interior/madera_x.tres" id="interior_madera_x"]
+[ext_resource type="Material" path="res://materiales/interior/mate.tres" id="interior_mate"]
+[ext_resource type="PackedScene" path="res://escenas/interior/hoja_de_despensa.tscn" id="hoja"]
+[ext_resource type="PackedScene" path="res://escenas/interactuable.tscn" id="interactuable"]
+[ext_resource type="Script" path="res://scripts/recogible.gd" id="recogible"]
+[ext_resource type="Resource" path="res://objetos/farolillo.tres" id="farolillo"]
+[ext_resource type="PackedScene" path="res://escenas/farolillo_de_mano.tscn" id="farolillo_de_mano"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/puerta.wav" id="chirrido"]
+
+[sub_resource type="BoxShape3D" id="mueble"]
+size = Vector3(1.24, 16, 0.52)
+
+[sub_resource type="Animation" id="abrir"]
+resource_name = "abrir"
+length = 1.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Izquierda:rotation:y")
+tracks/0/interp = 2
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.6, 0.8, 0.95),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.0, -0.16, -1.5, -1.7, -1.65]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Derecha:rotation:y")
+tracks/1/interp = 2
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.6, 0.8, 0.95),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.16, 1.5, 1.7, 1.65]
+}
+
+[sub_resource type="AnimationLibrary" id="animaciones"]
+_data = {
+&"abrir": SubResource("abrir")
+}
+
+[node name="Despensa" instance=ExtResource("modelo")]
+
+[node name="barro" parent="." index="0"]
+material_override = ExtResource("interior_mate")
+
+[node name="madera" parent="." index="1"]
+material_override = ExtResource("interior_madera")
+
+[node name="madera_x" parent="." index="2"]
+material_override = ExtResource("interior_madera_x")
+
+[node name="trapo" parent="." index="3"]
+material_override = ExtResource("interior_mate")
+
+[node name="Cuerpo" type="StaticBody3D" parent="."]
+
+[node name="Mueble" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+shape = SubResource("mueble")
+
+[node name="Izquierda" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.578, 0.89, 0.25)
+
+[node name="Hoja" parent="Izquierda" instance=ExtResource("hoja")]
+
+[node name="Derecha" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.578, 0.89, 0.25)
+
+[node name="Hoja" parent="Derecha" instance=ExtResource("hoja")]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Abrir" parent="." instance=ExtResource("interactuable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.35)
+encendido = false
+sitio_del_aviso = Vector3(0, 0.9, 0)
+se_ve_desde = 7.0
+
+[node name="Recogible" type="Node" parent="Abrir"]
+script = ExtResource("recogible")
+objeto = ExtResource("farolillo")
+
+[node name="Farolillo" parent="Abrir" instance=ExtResource("farolillo_de_mano")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.678, -0.27)
+
+[node name="Animacion" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("animaciones")
+
+[node name="Chirrido" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.3)
+stream = ExtResource("chirrido")
+volume_db = -5.0
+pitch_scale = 1.35
+unit_size = 14.0
+
+[connection signal="usado" from="Abrir" to="Abrir" method="apagar"]
+[connection signal="usado" from="Abrir" to="Animacion" method="play" binds= [&"abrir"]]
+[connection signal="usado" from="Abrir" to="Chirrido" method="play"]
+[connection signal="animation_finished" from="Animacion" to="Abrir/Recogible" method="coger" unbinds=1]
+
+[editable path="Abrir"]

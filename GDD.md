@@ -97,18 +97,30 @@ Fabricar sirve para avanzar: lo que se hace en casa abre zonas nuevas y acerca a
 - **Para qué está:** el bosque impone, y volver al claro da alivio. Ayuda al primer pilar.
 - **Cómo responde el juego:** si te dan, te empujan y te quedas aturdido un momento. Nada más: no se pierde vida ni objetos.
 - **Límites:** nunca entran en el claro ni salen de su zona. A los pocos segundos de morir sale otro.
-- **Qué dan:** resina para alimentar la luz, con cada parry, cada vez que se estampan y al morir. Se coge con Espacio. La luz todavía no está en el juego.
+- **Qué dan:** resina para alimentar la luz, con cada parry, cada vez que se estampan y al morir. Se coge con Espacio. Todavía no hay con qué prenderla.
 - **Prioridad:** imprescindible.
 - **Por decidir:** qué otros bichos hay.
 - **Diseño detallado:** «Bichos del bosque: el castañito» en [DESIGN.md](DESIGN.md).
 
+### El castañito gigante
+
+Idea para la versión 0.3.0, sin diseñar todavía: [0033](intenciones/0033-castanito-gigante.md).
+
+- **Qué ocurre:** al volver al bosque con el farolillo ya no hay castañitos y, al ir a llegar al final, uno gigante cae del cielo. Un tronco corta la vuelta
+  a casa mientras dura el combate. Por el fondo tampoco se puede seguir, porque aún no hay luz.
+- **Qué se puede hacer:** luchar con él pateando las bellotas que caen cuando se enfada y golpea el suelo. A los tres golpes salta a otro sitio, y se
+  repite. En la última ronda se le rompe un colmillo.
+- **Cómo acaba:** no muere. Huye al bosque oscuro, el tronco se rompe y ya se puede volver a casa.
+- **Qué da:** el colmillo chasqueante, que sirve para encender el farolillo con la resina.
+- **Por decidir:** cuántas rondas hay, cómo ataca, qué rompe el tronco y qué pasa si se llega sin resina.
+
 ### Recolectar y fabricar
 
-- **Qué se puede hacer:** recoger cosas y convertirlas en otras. Lo primero que se podrá fabricar es una luz.
+- **Qué se puede hacer:** recoger cosas y convertirlas en otras. Lo primero es una luz: el farolillo se encuentra vacío en casa, y lo que se prepara es cómo encenderlo.
 - **Para qué está:** abre zonas nuevas, y así ayuda al tercer pilar: siempre queda algo por descubrir.
 - **Prioridad:** imprescindible.
-- **Decidido:** la resina de los castañitos alimenta la luz, que solo se gasta en lo oscuro.
-- **Por decidir:** qué más se recoge, dónde se fabrica y qué permite hacer la luz.
+- **Decidido:** la resina de los castañitos alimenta la luz, que solo se gasta en lo oscuro. Se prende con el colmillo del castañito gigante.
+- **Por decidir:** qué más se recoge y dónde se fabrica.
 
 ## 3. Progreso
 
@@ -171,6 +183,7 @@ Por decidir
 | Usar cosas y esprintar | Espacio | Por decidir |
 | Patada | J | Por decidir |
 | Acciones futuras | K, L y Ñ | Por decidir |
+| Inventario | H | Por decidir |
 | Zoom | Rueda o trackpad | Por decidir |
 
 - **Siempre en pantalla:**
@@ -186,7 +199,8 @@ Por decidir
 | Hito | Qué se puede hacer en él | Cómo se sabe que está |
 |---|---|---|
 | La pelota del claro | Dar patadas a la pelota de tela en el claro actual | Apetece seguir dándole aunque no sirva para nada |
-| Escena de pruebas | Pelear con castañitos en un camino del bosque, en una escena aparte. Después, recolectar y fabricar una luz | Por decidir |
+| Escena de pruebas | Pelear con castañitos en un camino del bosque, en una escena aparte. Después, recolectar y encender una luz | Por decidir |
+| 0.3.0: el castañito gigante | Luchar con él, conseguir su colmillo y encender el farolillo | Por decidir |
 
 ## 11. Riesgos y preguntas abiertas
 

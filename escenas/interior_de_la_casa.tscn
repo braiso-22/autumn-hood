@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/zona_jugable.tscn" id="zona_jugable"]
+[ext_resource type="Environment" path="res://configuracion/interior.tres" id="interior"]
+[ext_resource type="PackedScene" path="res://escenas/interior/casa.tscn" id="casa"]
+[ext_resource type="PackedScene" path="res://escenas/interior/mesa.tscn" id="mesa"]
+[ext_resource type="PackedScene" path="res://escenas/interior/cocina.tscn" id="cocina"]
+[ext_resource type="PackedScene" path="res://escenas/interior/despensa.tscn" id="despensa"]
+[ext_resource type="PackedScene" path="res://escenas/interactuable.tscn" id="interactuable"]
+[ext_resource type="Script" path="res://scripts/salida.gd" id="salida"]
+[ext_resource type="Script" path="res://scripts/recuerdo.gd" id="recuerdo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/puerta.wav" id="puerta"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/viento.wav" id="viento"]
+
+[sub_resource type="BoxShape3D" id="paso_al_claro"]
+size = Vector3(1.6, 3, 1)
+
+[node name="InteriorDeLaCasa" type="Node3D"]
+
+[node name="Oscuridad" type="WorldEnvironment" parent="."]
+environment = ExtResource("interior")
+
+[node name="Luna" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, 0.368688, -0.439386, 0, 0.766044, 0.642788, 0.573576, -0.526541, 0.627507, 0, 3, 0)
+light_color = Color(0.78, 0.84, 1, 1)
+light_energy = 0.55
+light_angular_distance = 1.2
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+shadow_blur = 1.6
+directional_shadow_max_distance = 30.0
+
+[node name="FarolDeFuera" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 1.5, 2.5)
+light_color = Color(1, 0.86, 0.7, 1)
+light_energy = 1.1
+light_size = 0.08
+shadow_enabled = true
+shadow_blur = 2.0
+omni_range = 6.5
+
+[node name="Casa" parent="." instance=ExtResource("casa")]
+
+[node name="Mesa" parent="." instance=ExtResource("mesa")]
+transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, 1.25, 0, 0.64)
+
+[node name="Cocina" parent="." instance=ExtResource("cocina")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.49, 0, -1.33)
+
+[node name="Despensa" parent="." instance=ExtResource("despensa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.42, 0, -1.4)
+
+[node name="Pomo" parent="." instance=ExtResource("interactuable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0, -1.55)
+sitio_del_aviso = Vector3(0.22, 0.86, 0.12)
+se_ve_desde = 5.0
+
+[node name="Salida" type="Node" parent="Pomo"]
+script = ExtResource("salida")
+destino = "res://escenas/camino_del_bosque.tscn"
+al_irse = 1.0
+
+[node name="Puerta" type="AudioStreamPlayer3D" parent="Pomo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+stream = ExtResource("puerta")
+volume_db = -3.0
+unit_size = 14.0
+
+[node name="PasoAlClaro" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 1, 2.6)
+collision_layer = 0
+monitorable = false
+
+[node name="Zona" type="CollisionShape3D" parent="PasoAlClaro"]
+shape = SubResource("paso_al_claro")
+
+[node name="Salida" type="Node" parent="PasoAlClaro"]
+script = ExtResource("salida")
+destino = "res://escenas/pueblo_de_noche.tscn"
+al_irse = 0.5
+
+[node name="LlegadaDelante" type="Marker3D" parent="." groups=["llegada"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.72, 0, 1.15)
+
+[node name="LlegadaDetras" type="Marker3D" parent="." groups=["llegada"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0, -0.9)
+
+[node name="Viento" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("viento")
+volume_db = -24.0
+autoplay = true
+
+[node name="ZonaJugable" parent="." instance=ExtResource("zona_jugable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0, 1.15)
+
+[node name="Camara" parent="ZonaJugable" index="1"]
+transform = Transform3D(1, 0, 0, 0, 0.857167, 0.515038, 0, -0.515038, 0.857167, 0, 5.17, 6.51)
+
+[node name="VioLoOscuro" type="Node" parent="." node_paths=PackedStringArray("jugador")]
+script = ExtResource("recuerdo")
+jugador = NodePath("../ZonaJugable/Jugador")
+
+[connection signal="usado" from="Despensa/Abrir" to="ZonaJugable/Jugador" method="ocupar"]
+[connection signal="recogido" from="Despensa/Abrir/Recogible" to="ZonaJugable/Jugador" method="guardar"]
+[connection signal="usado" from="Pomo" to="ZonaJugable/Jugador" method="ocupar"]
+[connection signal="usado" from="Pomo" to="Pomo/Puerta" method="play"]
+[connection signal="usado" from="Pomo" to="Pomo/Salida" method="salir"]
+[connection signal="body_entered" from="PasoAlClaro" to="PasoAlClaro/Salida" method="al_entrar"]
+[connection signal="recordado" from="VioLoOscuro" to="Despensa/Abrir" method="encender"]
+
+[editable path="Despensa"]
+[editable path="ZonaJugable"]

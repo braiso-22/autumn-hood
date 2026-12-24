@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/interior/mesa.glb" id="modelo"]
+[ext_resource type="Material" path="res://materiales/casita/metal.tres" id="casita_metal"]
+[ext_resource type="Material" path="res://materiales/interior/madera.tres" id="interior_madera"]
+[ext_resource type="Material" path="res://materiales/interior/madera_x.tres" id="interior_madera_x"]
+[ext_resource type="Material" path="res://materiales/interior/madera_z.tres" id="interior_madera_z"]
+[ext_resource type="Material" path="res://materiales/interior/mate.tres" id="interior_mate"]
+
+[sub_resource type="BoxShape3D" id="tabla"]
+size = Vector3(1.12, 16, 0.76)
+
+[sub_resource type="CylinderShape3D" id="taburete"]
+height = 16.0
+radius = 0.17
+
+[node name="Mesa" instance=ExtResource("modelo")]
+
+[node name="barro" parent="." index="0"]
+material_override = ExtResource("interior_mate")
+
+[node name="cera" parent="." index="1"]
+material_override = ExtResource("interior_mate")
+
+[node name="madera" parent="." index="2"]
+material_override = ExtResource("interior_madera")
+
+[node name="madera_x" parent="." index="3"]
+material_override = ExtResource("interior_madera_x")
+
+[node name="madera_z" parent="." index="4"]
+material_override = ExtResource("interior_madera_z")
+
+[node name="metal" parent="." index="5"]
+material_override = ExtResource("casita_metal")
+
+[node name="Cuerpo" type="StaticBody3D" parent="."]
+
+[node name="Tabla" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+shape = SubResource("tabla")
+
+[node name="Taburete1" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 8, 0.68)
+shape = SubResource("taburete")
+
+[node name="Taburete2" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 8, 0.62)
+shape = SubResource("taburete")

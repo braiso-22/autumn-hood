@@ -24,6 +24,7 @@ const CAYENDO := 0.125
 @export var ajustes: AjustesJugador
 
 var mochila := Mochila.new()
+var memoria := Memoria.new()
 
 var _tiempo_caminando := 0.0
 ## La pulsación actual de la acción principal es para esprintar, no para usar algo.
