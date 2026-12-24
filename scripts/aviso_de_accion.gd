@@ -23,7 +23,9 @@ func _process(delta: float) -> void:
 	var paso := delta / transicion
 	var a_mano := jugador.interactuable_a_mano()
 	var elegido := a_mano if a_mano else _el_que_mas_se_ve()
-	if not is_instance_valid(_objeto) or _abierto <= 0.0:
+	# Lo que destaca no espera a que se apague lo anterior.
+	var de_golpe := elegido != null and elegido.destaca and elegido != _objeto
+	if not is_instance_valid(_objeto) or _abierto <= 0.0 or de_golpe:
 		_objeto = elegido
 		_abierto = 0.0
 		_a_mano = 0.0
@@ -50,6 +52,8 @@ func _el_que_mas_se_ve() -> Interactuable:
 	var mejor := 0.0
 	for objeto: Interactuable in get_tree().get_nodes_in_group(Interactuable.GRUPO):
 		var se_ve := objeto.se_ve(jugador.global_position)
+		if se_ve > 0.0 and objeto.destaca:
+			return objeto
 		if se_ve > mejor:
 			mejor = se_ve
 			elegido = objeto

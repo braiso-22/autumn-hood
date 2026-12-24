@@ -9,8 +9,7 @@
 [ext_resource type="PackedScene" path="res://escenas/interactuable.tscn" id="36_interactuable"]
 [ext_resource type="PackedScene" path="res://escenas/carta.tscn" id="39_carta"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/golpes_puerta.wav" id="52_golpes"]
-[ext_resource type="PackedScene" path="res://escenas/recogible.tscn" id="48_recogible"]
-[ext_resource type="Resource" path="res://objetos/llave_antigua.tres" id="49_llave"]
+[ext_resource type="PackedScene" path="res://escenas/llave.tscn" id="48_llave"]
 [ext_resource type="PackedScene" path="res://escenas/rocas/roca_a.tscn" id="40_roca_a"]
 [ext_resource type="PackedScene" path="res://escenas/rocas/roca_b.tscn" id="41_roca_b"]
 [ext_resource type="PackedScene" path="res://escenas/rocas/roca_c.tscn" id="42_roca_c"]
@@ -31,6 +30,9 @@
 [ext_resource type="Script" path="res://scripts/sotobosque.gd" id="26_sotobosque"]
 [ext_resource type="PackedScene" path="res://escenas/pelota.tscn" id="53_pelota"]
 [ext_resource type="PackedScene" path="res://escenas/exterior_de_noche.tscn" id="54_exterior"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/aviso_de_patada.tscn" id="55_aviso_patada"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_correr.tscn" id="56_correr"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_combinar.tscn" id="57_combinar"]
 
 [sub_resource type="Curve3D" id="Curve3D_claro"]
 _data = {
@@ -82,14 +84,24 @@ stream = ExtResource("52_golpes")
 volume_db = -3.0
 unit_size = 14.0
 
-[node name="Llave" parent="." instance=ExtResource("48_recogible")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 0, 12.75)
+[node name="Llave" parent="." instance=ExtResource("48_llave")]
 
-[node name="Recogible" parent="Llave" index="1"]
-objeto = ExtResource("49_llave")
+[node name="Escondido" parent="Llave" index="2" node_paths=PackedStringArray("dentro_de")]
+dentro_de = NodePath("../../Pelota")
 
 [node name="Exterior" parent="." instance=ExtResource("54_exterior")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0, 3.7)
+
+[node name="AvisoDePatada" parent="Exterior/Interfaz" node_paths=PackedStringArray("camara", "jugador", "objetivo") instance=ExtResource("55_aviso_patada")]
+camara = NodePath("../../Camara")
+jugador = NodePath("../../Jugador")
+objetivo = NodePath("../../../Pelota/Golpeable")
+
+[node name="SusurroDeCorrer" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("56_correr")]
+jugador = NodePath("../../Jugador")
+
+[node name="SusurroDeCombinar" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("57_combinar")]
+jugador = NodePath("../../Jugador")
 
 [node name="Pelota" parent="." instance=ExtResource("53_pelota")]
 transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, 2.3, 0.2, 5)
@@ -522,6 +534,11 @@ rocas = [NodePath("../Rocas"), NodePath("../Muralla")]
 [connection signal="recogido" from="Casita/Carta/Recogible" to="Exterior/Jugador" method="guardar"]
 [connection signal="recogido" from="Casita/Carta/Recogible" to="Exterior/Interfaz/EscenaDeHallazgo" method="mostrar"]
 [connection signal="recogido" from="Casita/Carta/Recogible" to="Casita/Pomo" method="encender" unbinds=1]
+[connection signal="recogido" from="Casita/Carta/Recogible" to="Exterior/Interfaz/SusurroDeCorrer" method="mostrar" unbinds=1]
+[connection signal="esprinta" from="Exterior/Jugador" to="Exterior/Interfaz/SusurroDeCorrer" method="irse"]
+[connection signal="aprendido" from="Exterior/Interfaz/AvisoDePatada" to="Exterior/Interfaz/SusurroDeCombinar" method="mostrar"]
+[connection signal="castanazo" from="Pelota/Golpeable" to="Exterior/Interfaz/SusurroDeCombinar" method="acabar" unbinds=1]
+[connection signal="castanazo" from="Pelota/Golpeable" to="Llave/Escondido" method="salir"]
 [connection signal="usado" from="Casita/Pomo" to="Casita/Pomo/Golpes" method="play"]
 [connection signal="usado" from="Casita/Pomo" to="Exterior/Jugador" method="ocupar"]
 [connection signal="finished" from="Casita/Pomo/Golpes" to="Exterior/Jugador" method="liberar"]
@@ -532,3 +549,4 @@ rocas = [NodePath("../Rocas"), NodePath("../Muralla")]
 [editable path="Llave"]
 [editable path="Exterior"]
 [editable path="Exterior/Jugador"]
+[editable path="Pelota"]

@@ -5,7 +5,7 @@ import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','llave'))
 from acabados import suave, paso, hexc, engorda
-TEXTO=['Me he marchado,','tiene que haber','unas llaves','por aquí.']
+TEXTO=['He tenido que','marcharme. Las llaves','andarán por aquí.','Mientras no estoy, no','te pases corriendo,','¡que te fatigas!']; PARRAFO=3; FIRMA='Norma' # PARRAFO: linea en la que empieza el segundo. Cada linea tiene mas abajo su sangria y su giro
 LETRA='/System/Library/Fonts/Supplemental/Bradley Hand Bold.ttf'
 N=2560; SALIDA=int(sys.argv[2]) if len(sys.argv)>2 else 1280; az=np.random.default_rng(11)
 Y,X=np.mgrid[0:N,0:N].astype(np.float32); TINTA=hexc('33190F')
@@ -27,16 +27,17 @@ for k,(donde,ancho) in enumerate([(1/3,.055),(2/3,.055)]): # doblada en tres: ca
 g=paso(u*.7+v*.5,.75,1.25); c=une(c,hexc('B7845A'),g*.30) # sombra general hacia abajo a la derecha
 
 # ---------- mensaje manuscrito, con el pulso de la pluma y algun borron
-im=Image.new('L',(N,N),0); d=ImageDraw.Draw(im); f=ImageFont.truetype(LETRA,198)
+im=Image.new('L',(N,N),0); d=ImageDraw.Draw(im); f=ImageFont.truetype(LETRA,150)
 for i,l in enumerate(TEXTO):
-    a=Image.new('L',(N,420),0); ImageDraw.Draw(a).text((x0+165+(0,34,18,46)[i],60),l,font=f,fill=255,stroke_width=2,stroke_fill=255); a=a.rotate((1.3,.7,1.5,.9)[i],resample=Image.BICUBIC,center=(x0+165,200)); im.paste(255,(0,520+i*285),a)
-# rubrica: una hoja de arce como la de la llave
+    a=Image.new('L',(N,420),0); ImageDraw.Draw(a).text((x0+130+(0,26,14,8,34,20)[i],60),l,font=f,fill=255,stroke_width=2,stroke_fill=255); a=a.rotate((1.3,.7,1.5,.9,1.4,.8)[i],resample=Image.BICUBIC,center=(x0+130,170)); im.paste(255,(0,470+i*200+(70 if i>=PARRAFO else 0)),a)
+# firma, un poco mas grande y cuesta arriba, con una hoja de arce como la de la llave de rubrica
+a=Image.new('L',(N,N),0); ImageDraw.Draw(a).text((1090,1850),FIRMA,font=ImageFont.truetype(LETRA,215),fill=255,stroke_width=3,stroke_fill=255); im.paste(255,(0,0),a.rotate(4,resample=Image.BICUBIC,center=(1090,2000)))
 sys_hoja=[(0,-.30),(.24,-.20),(.52,-.36),(.52,-.15),(.95,-.12),(.70,.12),(.82,.26),(1.20,.56),(.84,.56),(.80,.80),(.46,.55),(.36,.62),(.48,1.02),(.25,.98),(0,1.50)]; h=sys_hoja+[(-a,b) for a,b in sys_hoja[-2:0:-1]]
-gx,gy,e,r=1245,2040,118,.30; gira=lambda a,b:(gx+e*(a*np.cos(r)+b*np.sin(r)),gy-e*(b*np.cos(r)-a*np.sin(r))); ph=[gira(*q) for q in h]; d.line(ph+ph[:2],fill=255,width=11,joint='curve')
+gx,gy,e,r=900,2035,112,.30; gira=lambda a,b:(gx+e*(a*np.cos(r)+b*np.sin(r)),gy-e*(b*np.cos(r)-a*np.sin(r))); ph=[gira(*q) for q in h]; d.line(ph+ph[:2],fill=255,width=11,joint='curve')
 for a,b in [((0,-.75),(0,1.15)),((0,-.2),(.85,.42)),((0,-.2),(-.85,.42)),((0,-.22),(.62,-.1)),((0,-.22),(-.62,-.1))]: d.line([gira(*a),gira(*b)],fill=255,width=9)
 t=np.asarray(im,np.float32)/255; dx=(3.2*ruido(26)).astype(np.float32); dy=(3.2*ruido(26)).astype(np.float32); t=cv2.remap(t,X+dx,Y+dy,cv2.INTER_LINEAR); t=paso(suave(t,2.2)+.05*ruido(9),.30,.62)
 escrito=t*np.clip(.90+.07*ruido(30),.66,1); c=une(c,hexc('F0C9A0'),suave(t,9)*.22); c=une(c,hexc('2B1A3A'),escrito)
-manos=ImageDraw.Draw(q:=Image.new('L',(N,N),0)); [manos.ellipse((x-s,y-s,x+s,y+s),fill=255) for x,y,s in ((1890,760,13),(1925,800,7),(690,1905,9))]; c=une(c,hexc('2B1A3A'),suave(np.asarray(q,np.float32)/255,1.5)*.85)
+manos=ImageDraw.Draw(q:=Image.new('L',(N,N),0)); [manos.ellipse((x-s,y-s,x+s,y+s),fill=255) for x,y,s in ((1730,1690,13),(1767,1730,7),(690,1905,9))]; c=une(c,hexc('2B1A3A'),suave(np.asarray(q,np.float32)/255,1.5)*.85)
 
 # ---------- esquina levantada: el reves del papel y la sombra que echa
 P=[(x1+16,y1-E),(x1-E*.92,y1+6),(x1-E*.70,y1-E*.80)]; arco=lambda a,b,q:[tuple((1-t)**2*np.array(a)+2*t*(1-t)*np.array(q)+t*t*np.array(b)) for t in np.linspace(0,1,30,endpoint=False)]

@@ -116,18 +116,30 @@ sequenceDiagram
 - **Gestos del trackpad:** al simularlos, Godot 4.8 entrega cada uno dos veces (la rueda no). Se compensa con la sensibilidad en `AjustesCamara`.
 - El fondo del bosque y el horizonte aguantan bien con la cámara baja.
 
-## Llave entre las rocas
+## La llave
 
 Intención: [0013](intenciones/0013-llave-entre-las-rocas.md). Estado: implementado y aprobado por el usuario.
 
-En uno de los montones de rocas del patio brilla algo. Al cogerlo, el juego se oscurece y aparece la imagen de una llave antigua, como en
+Con el primer castañazo, de la pelota sale un brillo que se posa en el suelo. Al cogerlo, el juego se oscurece y aparece la imagen de una llave antigua, como en
 los juegos clásicos de misterio.
 
 ### Decisiones
 
-**D8. La llave está en el montón del sureste**, entre las dos rocas juntas de abajo a la derecha, desde el principio de la partida.
-- Porqué: queda lejos de la casa y del buzón, así que hay que explorar. Quien la encuentre antes de leer el buzón no se salta nada.
-- Descartado: el montón del oeste, más cerca; que aparezca solo tras leer el mensaje.
+**D8. La llave está dentro de la pelota y sale con el primer castañazo.** Solo se ve su destello amarillo: salta de la pelota y se posa en el
+suelo 1,3 m más allá, o menos si hay algo en medio, para que siempre se pueda coger. En el aire todavía no se tiene a mano.
+- Porqué: lo pidió el usuario. Descubrir el castañazo tiene premio, y la pelota la hizo Norma (D30).
+- Descartado, tras probarlo: entre las rocas del sureste, desde el principio.
+- Descartado: que se vea caer el dibujo de la llave.
+
+**D78. Al tocar el suelo suena un «clin clin» de metal**, cada bote más flojo, y el destello bota a la vez que el primero.
+- Porqué: lo pidió el usuario. Sin ver la llave, el sonido dice qué ha caído. Sale de `fuentes/sonidos/llave.py`.
+
+**D76. Lo esconde un nodo, `Escondido`, que cuelga del interactuable, como `Recogible`.** Mueve el sitio de su destello, así que no hay ningún
+dibujo aparte.
+- Porqué: cualquier cosa que se coja se podrá esconder dentro de otra sin código nuevo.
+
+**D77. El destello de la llave gana a los demás.** Solo hay un destello en pantalla, y cerca de la puerta lo tapaba el de la carta o el del pomo.
+Lo que se tiene a mano sigue yendo primero.
 
 **D9. El destello se ve desde unos metros**, más suave que a mano. La tecla Espacio solo sale al llegar a su lado.
 - Porqué: es una pista, y sin ella habría que ir probando rocas a ciegas.
@@ -188,6 +200,7 @@ classDiagram
     class Interactuable {
         <<Area3D>>
         +float se_ve_desde
+        +bool destaca
         +Color color_del_destello
         usado()
     }
@@ -197,7 +210,15 @@ classDiagram
     }
     Jugador *-- Mochila
     Mochila o-- Objeto
+    class Escondido {
+        <<Node>>
+        +Node3D dentro_de
+        +salir(impulso)
+        toca_el_suelo()
+    }
     Interactuable *-- Recogible : hijo
+    Interactuable *-- Escondido : hijo
+    Golpeable --> Escondido : castanazo
     Recogible --> Objeto
     EscenaDeHallazgo ..> Objeto
     EscenaDeHallazgo --> CuadroDeDialogo : texto
@@ -215,7 +236,7 @@ sequenceDiagram
     participant J as Jugador
     participant H as EscenaDeHallazgo
     participant C as CuadroDeDialogo
-    P->>I: Espacio junto a las rocas
+    P->>I: Espacio junto al destello
     I->>R: usado
     R->>J: recogido(llave)
     J->>J: la guarda en la mochila
@@ -247,6 +268,16 @@ buzón se queda de adorno, sin destello.
 mano en el papel. El cuadro de texto lo repite.
 - Porqué: es el mismo lenguaje que la llave, y el mensaje se lee bien aunque la letra sea manuscrita.
 - Descartado: garabatos en vez de letras; solo el cuadro de texto. Lo que se pierde: cambiar o traducir el mensaje obliga a rehacer la imagen.
+
+**D69. La carta va firmada por Norma**, en el papel, junto a la hoja de arce, y también en el cuadro de texto.
+- Porqué: lo pidió el usuario el 2026-12-24. Es la primera vez que el juego la nombra.
+- Descartado: dejarla sin firma, solo con la hoja.
+
+**D75. La carta avisa también de no pasarse corriendo.** Dice: «He tenido que marcharme. Las llaves andarán por aquí. Mientras no estoy, no te
+pases corriendo, ¡que te fatigas!». El aviso va en un segundo párrafo del papel y en una segunda página del cuadro de texto. Al cerrarla sale el mensaje de correr (D72).
+- Porqué: lo pidió el usuario. Norma habla del aguante antes de que se corra por primera vez, y el mensaje cuenta después cómo se corre.
+- «He tenido que marcharme» deja caer que no se fue por gusto, sin contarlo.
+- Descartado: «Me he marchado, tiene que haber unas llaves por aquí», que juntaba dos ideas y sonaba a desconocida.
 
 **D18. Al usar el pomo suenan tres golpes rápidos y el personaje se queda quieto hasta que terminan**, menos de medio segundo. No sale texto.
 - Porqué: lo pidió el usuario tras probarlo. Llamar se nota como un gesto, y es tan corto que no molesta repetirlo.
@@ -418,6 +449,43 @@ chutado es el que pisa delante, así que al chutar sin parar también se alterna
 - La patada izquierda es la derecha en espejo. Las dos salen de `fuentes/encapuchado/esqueleto.py`.
 - Descartado: siempre la derecha.
 
+**D70. La primera vez que te acercas a la pelota sale al lado la tecla J, hasta que le das tres patadas.** Aparece a 2 m, la sigue por la
+pantalla y se va si te alejas. Cuentan las patadas que dan a la pelota, no las del aire. Con un diálogo abierto se esconde.
+- Porqué: lo pidió el usuario. Enseña la tecla sin texto, y contar las que aciertan enseña también a colocarse.
+- No lleva destello, porque el destello es de lo que se usa o se coge con Espacio.
+- Como aún no se guarda la partida, vuelve a salir cada vez que se abre el juego.
+- Descartado: contar cada pulsación, que podría gastarlo sin haber dado ni una vez.
+
+**D71. Lo pone una pieza aparte, `AvisoDePatada`, que solo está en el claro.** Escucha los golpes de la pelota y, cuando ya no hace falta, se borra.
+- Porqué: ni la pelota ni la patada saben que existe, y puede señalar cualquier `Golpeable`.
+- La tecla es una escena, `tecla_letra.tscn`, que con otra letra servirá para K, L y Ñ. Comparte el dibujo con la de Espacio.
+- Descartado: ampliar `AvisoDeAccion`, que enseña lo que se tiene a mano en cada momento y no se acaba nunca.
+
+**D72. Dos mensajes misteriosos cuentan que se puede correr y combinarlo.** Intención:
+[0021](intenciones/0021-mensaje-de-correr-y-combinar.md). Ninguno para el juego, salen una sola vez y nunca a la vez. Mientras se lee otra cosa se
+esconden, y ese rato no cuenta. Si nada los quita antes, se van a los 12 s.
+
+| Mensaje | Sale | Se va |
+|---|---|---|
+| «Mantén [Espacio] y el viento correrá contigo.» | tras leer la carta, 1 s después de apartarse de la puerta | al esprintar |
+| «Prueba a patear mientras corres.» | 30 s después de irse la tecla J (D70), si no se ha dado un castañazo a la pelota | al dar el castañazo |
+
+- Porqué: lo pidió el usuario, y la segunda frase es suya. El castañazo, que solo suena corriendo, se descubre probando; si
+  se tarda, la pista ya lo dice claro.
+- El primero solo sale cuando no hay nada a mano que usar. Delante de la puerta, Espacio llama con los nudillos en vez de correr, y confundía.
+- Descartado, tras probarlo: las dos frases en un solo mensaje, al irse la tecla J o después de la carta.
+- Descartado, tras probarlo: «Igual puedes probar a combinarlo a ver qué pasa» a los 20 s. Pasado tanto rato, ya no se sabía a qué se refería.
+- Descartado: «Dicen que, con él a la espalda, un golpe de [J] despierta al bosque», que daba la tecla.
+
+**D73. El mensaje va sobre una franja oscura con trama de cómic**: rayas a tinta que engordan hacia abajo hasta casi cerrarse. Es
+semitransparente entera, también abajo, y deja ver al personaje y la pelota. Al salir, crecen las rayas y después asoma el texto.
+- Porqué: el usuario no quería un cuadro de interfaz como el de la carta. La eligió entre tres pruebas y la pidió más transparente.
+- Descartado: una franja de puntos; una mancha de puntos en el centro.
+
+**D74. Los pone `Susurro`, una escena por mensaje, y no sabe por qué sale ni por qué se va.** Se lo dicen señales unidas en la escena del claro:
+`recogido` de la carta, `esprinta` del jugador, `aprendido` del aviso de la J y `castanazo` de la pelota.
+- Porqué: otro mensaje será otra escena con su frase y sus señales, sin código nuevo.
+
 ### Clases
 
 ```mermaid
@@ -444,10 +512,22 @@ classDiagram
         <<Area3D>>
         +golpear(impulso, fuerte)
         golpeado(impulso, fuerte)
+        castanazo(impulso)
     }
     class Pelota {
         <<RigidBody3D>>
         +recibir(impulso, fuerte)
+    }
+    class AvisoDePatada {
+        <<Control>>
+        distancia y veces
+        aprendido()
+    }
+    class Susurro {
+        <<Control>>
+        +mostrar()
+        +irse()
+        +acabar()
     }
     class Castanazo {
         <<AudioStreamPlayer3D>>
@@ -462,6 +542,12 @@ classDiagram
     Patada ..> Golpeable : busca el más cercano
     Pelota *-- Golpeable : hijo
     Golpeable --> Pelota : golpeado
+    AvisoDePatada --> Golpeable : cuenta los golpes
+    AvisoDePatada --> Jugador : mira si está cerca
+    Recogible --> Susurro : recogido, el de la carta
+    Jugador --> Susurro : esprinta
+    AvisoDePatada --> Susurro : aprendido
+    Golpeable --> Susurro : castanazo
     Patada --> Castanazo : acertada
     Patada --> CamaraSeguimiento : acertada
 ```

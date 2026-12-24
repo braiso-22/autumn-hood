@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro.tscn" id="1_susurro"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_espacio.tscn" id="2_espacio"]
+
+[node name="SusurroDeCorrer" instance=ExtResource("1_susurro")]
+con_las_manos_libres = true
+
+[node name="Fila" type="HBoxContainer" parent="Texto" index="0"]
+mouse_filter = 2
+theme_override_constants/separation = 9
+alignment = 1
+
+[node name="Antes" type="Label" parent="Texto/Fila"]
+size_flags_vertical = 4
+text = "Mantén"
+
+[node name="Espacio" parent="Texto/Fila" instance=ExtResource("2_espacio")]
+
+[node name="Despues" type="Label" parent="Texto/Fila"]
+size_flags_vertical = 4
+text = "y el viento correrá contigo."

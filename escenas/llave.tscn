@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/recogible.tscn" id="1_recogible"]
+[ext_resource type="Resource" path="res://objetos/llave_antigua.tres" id="2_llave"]
+[ext_resource type="Script" path="res://scripts/escondido.gd" id="3_escondido"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/llave.wav" id="4_clin"]
+
+[node name="Llave" instance=ExtResource("1_recogible")]
+se_ve_desde = 12.0
+destaca = true
+
+[node name="Recogible" parent="." index="1"]
+objeto = ExtResource("2_llave")
+
+[node name="Escondido" type="Node" parent="." index="2"]
+script = ExtResource("3_escondido")
+
+[node name="Clin" type="AudioStreamPlayer3D" parent="." index="3"]
+stream = ExtResource("4_clin")
+volume_db = -4.0
+unit_size = 14.0
+
+[connection signal="toca_el_suelo" from="Escondido" to="Clin" method="play"]

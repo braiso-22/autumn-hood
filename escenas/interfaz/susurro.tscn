@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/susurro.gd" id="1_susurro"]
+[ext_resource type="Shader" path="res://shaders/trama.gdshader" id="2_trama"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_trama"]
+shader = ExtResource("2_trama")
+
+[sub_resource type="FontVariation" id="FontVariation_susurro"]
+variation_embolden = 0.35
+variation_transform = Transform2D(1, 0.18, 0, 1, 0, 0)
+
+[sub_resource type="Theme" id="Theme_susurro"]
+default_font = SubResource("FontVariation_susurro")
+default_font_size = 18
+Label/colors/font_color = Color(0.937, 0.902, 0.824, 1)
+Label/colors/font_shadow_color = Color(0.02, 0.02, 0.05, 0.8)
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 2
+
+[node name="Susurro" type="Control"]
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -118.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("1_susurro")
+
+[node name="Trama" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_trama")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Texto" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -44.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = SubResource("Theme_susurro")
+alignment = 1

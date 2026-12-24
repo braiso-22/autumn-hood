@@ -15,6 +15,8 @@ const GRUPO := &"interactuables"
 @export var color_del_destello := Color.WHITE
 ## Distancia a la que ya se ve el destello, más suave, como pista. A cero, solo se ve al tenerlo a mano.
 @export_range(0.0, 30.0, 0.1, "suffix:m") var se_ve_desde := 0.0
+## Mientras se vea, su destello sale antes que el de los demás, salvo el de lo que se tenga a mano.
+@export var destaca := false
 
 
 func _ready() -> void:

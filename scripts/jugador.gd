@@ -3,6 +3,9 @@ extends CharacterBody3D
 ## Personaje que camina con WASD, corre si lleva un rato caminando, y mira hacia donde va.
 ## Da patadas sin dejar de andar, con la pierna que va más atrás, y si le dan cae de culo. La acción principal usa lo que tenga a mano; si no hay nada, esprinta mientras se mantenga pulsada y quede aguante.
 
+## Echa a esprintar.
+signal esprinta
+
 ## Por debajo de esta velocidad se considera parado.
 const QUIETO := 0.1
 ## Para que lo encuentre quien lo busque sin conocer la escena.
@@ -47,7 +50,10 @@ func _physics_process(delta: float) -> void:
 	_derribo.avanzar(delta)
 	var entrada := Vector2.ZERO if _no_puede_nada() else Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_arriba", &"mover_abajo")
 	_pulsa_para_esprintar = _pulsa_para_esprintar and Input.is_action_pressed(&"accion_principal")
+	var ya_esprintaba := aguante.esprintando()
 	aguante.avanzar(delta, _pulsa_para_esprintar and not entrada.is_zero_approx())
+	if aguante.esprintando() and not ya_esprintaba:
+		esprinta.emit()
 	_contar_tiempo_caminando(entrada, delta)
 	var plano := _velocidad_en_el_suelo(entrada, delta)
 	velocity = Vector3(plano.x, velocity.y, plano.y)
@@ -128,6 +134,10 @@ func ocupar() -> void:
 
 func liberar() -> void:
 	_ocupado = false
+
+
+func ocupado() -> bool:
+	return _ocupado
 
 
 ## Sale despedido y cae de culo, mirando a quien le ha dado. También si ya estaba en el suelo. No le pasa nada si está a otra cosa.

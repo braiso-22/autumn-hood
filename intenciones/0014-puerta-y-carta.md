@@ -20,3 +20,8 @@
 - Cambio pedido tras probarlo:
   > los golpes de la puerta que sean más rápidos y que no te puedas mover hasta que terminen de sonar
 - El audio de los golpes se corta al acabar el último, sin silencio, para recuperar el control al instante.
+- El 2026-12-24 el usuario pide que la carta vaya firmada por Norma, la hermana (0016). Hecho (D69) y aprobado por el usuario.
+- El 2026-12-24 el usuario pide que la carta avise también de no pasarse corriendo, y que al cerrarla salga el mensaje de correr (0021).
+- Carta con el aviso nuevo y mensaje al cerrarla: hecho el 2026-12-24 (D72 y D75). El usuario pidió ordenar mejor el texto y eligió la versión
+  que empieza por «He tenido que marcharme».
+- Aprobado por el usuario el 2026-12-24.

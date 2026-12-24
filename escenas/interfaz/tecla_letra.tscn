@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="1_tema"]
+[ext_resource type="StyleBox" path="res://configuracion/tecla.tres" id="2_tecla"]
+
+[node name="TeclaLetra" type="Label"]
+custom_minimum_size = Vector2(28, 28)
+offset_right = 28.0
+offset_bottom = 28.0
+size_flags_vertical = 4
+theme = ExtResource("1_tema")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("2_tecla")
+text = "J"
+horizontal_alignment = 1
+vertical_alignment = 1
