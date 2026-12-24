@@ -78,8 +78,11 @@ nuevo que merece la pena ver y el usuario lo aprueba, su captura o GIF entra en 
   los demás push solo guardan el histórico.
 - Antes de cada push hay que saber cuál de los dos es. Si el usuario no lo ha dicho, preguntárselo. Un hook para el push que no lo diga:
   - Solo histórico: `SUBIDA=historial git push`.
-  - Versión nueva: `.claude/hooks/subir-version.sh patch|minor|major "notas"` y, en otra orden, `SUBIDA=version git push`. `patch` para arreglos,
-    `minor` para algo nuevo en el juego y `major` solo si lo dice el usuario. Las notas las lee quien juega: breves y sin destripar.
+  - Versión nueva: escribir su changelog, `.claude/hooks/subir-version.sh patch|minor|major` y, en otra orden, `SUBIDA=version git push`. `patch`
+    para arreglos, `minor` para algo nuevo en el juego y `major` solo si lo dice el usuario.
+- El changelog es `versiones/X.Y.Z.md`, y GitHub lo pone de descripción de la release. Lo lee quien juega: qué hay de nuevo desde la release anterior,
+  bonito, breve y sin destripar, con el tono y los apartados del de la 0.1.1. Cada párrafo va en una sola línea, porque GitHub respeta los saltos, y
+  las imágenes, con la dirección completa y la etiqueta de su versión (`.../autumn-hood/vX.Y.Z/capturas/...`), para que no se rompan si se borran.
 
 ## Comandos
 

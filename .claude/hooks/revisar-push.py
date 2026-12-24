@@ -4,7 +4,7 @@
 Claude lo dice delante del comando, y aquí se comprueba que la versión de project.godot le da la razón:
 
     SUBIDA=historial git push    la misma versión que en main: GitHub no compila nada
-    SUBIDA=version git push      una versión mayor: GitHub la compila y publica la release
+    SUBIDA=version git push      una versión mayor, con su changelog en versiones/: GitHub la compila y publica la release
 """
 import json
 import os
@@ -20,8 +20,8 @@ PREGUNTA = """Antes de subir hay que saber si sale una versión nueva del juego 
 - Si el usuario ya lo ha dicho en esta petición, no se lo preguntes otra vez.
 - Si no, pregúntaselo con AskUserQuestion: guardar solo el histórico, o versión nueva (patch, minor o major), con tu recomendación.
 Solo histórico: repite el comando con SUBIDA=historial delante de git push.
-Versión nueva: haz antes, en otra orden, .claude/hooks/subir-version.sh patch|minor|major "notas de la release", y luego SUBIDA=version git push.
-Las notas las lee quien juega: qué hay de nuevo, breve y sin destripar."""
+Versión nueva: escribe versiones/X.Y.Z.md con los cambios, haz .claude/hooks/subir-version.sh patch|minor|major y, en otra orden, SUBIDA=version git push.
+El changelog lo lee quien juega: qué hay de nuevo desde la release anterior, como los de las otras versiones y sin destripar."""
 
 
 def parar(motivo: str) -> None:
@@ -62,5 +62,7 @@ if subidas == {"historial"}:
         parar(f"No es solo histórico: en main está la versión {escrita(en_main)}, en el último commit la {escrita(local)} y en project.godot la "
               f"{escrita(en_disco)}. Si se sube, GitHub publicará una release. Pregunta al usuario si quiere esa versión o dejarla como en main.")
 elif not local > en_main:
-    parar(f"No hay versión nueva: el último commit tiene la {escrita(local)} y en main está la {escrita(en_main)}. Haz antes, en otra orden, "
-          '.claude/hooks/subir-version.sh patch|minor|major "notas de la release".')
+    parar(f"No hay versión nueva: el último commit tiene la {escrita(local)} y en main está la {escrita(en_main)}. Escribe antes "
+          "versiones/X.Y.Z.md y haz, en otra orden, .claude/hooks/subir-version.sh patch|minor|major.")
+elif subprocess.run(["git", "cat-file", "-e", f"HEAD:versiones/{escrita(local)}.md"], capture_output=True).returncode:
+    parar(f"La {escrita(local)} no tiene changelog: falta versiones/{escrita(local)}.md en el último commit.")

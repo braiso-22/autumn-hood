@@ -1,6 +1,6 @@
 # Compilar y publicar una release al cambiar la versión
 
-- Estado: en curso
+- Estado: hecha
 - Fecha: 2026-12-24
 
 ## Qué se pidió

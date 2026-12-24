@@ -1346,8 +1346,9 @@ Compatibility, que trata los colores y las luces de otra forma. Los shaders calc
 `project.godot`; las tres compilaciones la toman de ahí. Si llega a `main` una que aún no tiene release, `.github/workflows/compilar.yml` publica
 `vX.Y.Z` con un zip de cada una, que también quedan en los artifacts. Los demás push solo guardan el histórico y no compilan nada.
 - Porqué: lo pidió el usuario, para subir commits cuando quiera sin llenar GitHub de compilaciones y releases.
-- Las notas son el cuerpo del commit «Versión X.Y.Z», que crea `.claude/hooks/subir-version.sh`. No salen de los títulos de los commits, porque
-  ahora los hay de paso.
+- La descripción de la release es su changelog, `versiones/X.Y.Z.md`, uno por versión. `.claude/hooks/subir-version.sh` lo mete en el commit de la
+  versión, y sin él no se sube ni se compila. Lo pidió el usuario.
+- Descartado: sacar las notas de los títulos de los commits, porque los hay de paso; escribirlas en el commit de la versión.
 - Descartado: una release en cada push, que es como empezó.
 
 **D111. Antes de cada push, Claude tiene que saber si sale una versión nueva o solo se guarda el histórico.** El hook `.claude/hooks/revisar-push.py`
