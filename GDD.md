@@ -96,7 +96,8 @@ Fabricar sirve para avanzar: lo que se hace en casa abre zonas nuevas y acerca a
   castañazos a la carrera, y si se estampa queda a tiro.
 - **Para qué está:** el bosque impone, y volver al claro da alivio. Ayuda al primer pilar.
 - **Cómo responde el juego:** si te dan, te empujan y te quedas aturdido un momento. Nada más: no se pierde vida ni objetos.
-- **Límites:** nunca entran en el claro ni salen de su zona. No sueltan nada; a los pocos segundos sale otro.
+- **Límites:** nunca entran en el claro ni salen de su zona. A los pocos segundos de morir sale otro.
+- **Qué dan:** resina para alimentar la luz, con cada parry, cada vez que se estampan y al morir. En diseño, todavía no está en el juego.
 - **Prioridad:** imprescindible.
 - **Por decidir:** qué otros bichos hay.
 - **Diseño detallado:** «Bichos del bosque: el castañito» en [DESIGN.md](DESIGN.md).
@@ -106,7 +107,8 @@ Fabricar sirve para avanzar: lo que se hace en casa abre zonas nuevas y acerca a
 - **Qué se puede hacer:** recoger cosas y convertirlas en otras. Lo primero que se podrá fabricar es una luz.
 - **Para qué está:** abre zonas nuevas, y así ayuda al tercer pilar: siempre queda algo por descubrir.
 - **Prioridad:** imprescindible.
-- **Por decidir:** qué se recoge, dónde se fabrica y qué permite hacer la luz.
+- **Decidido:** la resina de los castañitos alimenta la luz, que solo se gasta en lo oscuro.
+- **Por decidir:** qué más se recoge, dónde se fabrica y qué permite hacer la luz.
 
 ## 3. Progreso
 

@@ -794,7 +794,8 @@ levantarte, vuelves a caer.
 personaje esté al lado.
 - Porqué: el bosque no se queda vacío y siempre hay con quién pelear. Se pelea por gusto, no para conseguir materiales.
 - Descartado, tras probarlo: que esperase 30 s y a que el personaje estuviera lejos y sin mirar.
-- Descartado: que suelte algo para fabricar; que solo vuelva al irse de la zona.
+- Descartado: que solo vuelva al irse de la zona.
+- Cambia con la D99, todavía sin implementar: el usuario pidió el 2026-12-24 que suelten resina.
 
 **D66. Entre las hojas saltan trocitos del castañito**: cuernos, patas y alas en miniatura, de uno a tres de cada, al azar. Las hojas son
 de tonos marrones, como él, y no de los colores del suelo.
@@ -963,13 +964,15 @@ bosque a los dos lados.
 - Porqué: hay sitio para esquivar y contra qué estampar al castañito.
 - Descartado: un pasillo cerrado; un bosque ancho por el que andar del todo.
 
-**D52. Hay tres guaridas, repartidas por los lados.** Primero un castañito solo, para aprender; más arriba, dos cerca uno del otro.
+**D52. Hay cuatro guaridas, repartidas por los lados.** Primero un castañito solo, para aprender; pasada la piedra, otro escondido detrás de un
+árbol, a la derecha; más arriba, dos cerca uno del otro.
+- La cuarta la pidió el usuario después, detrás de ese árbol. En la escena es `Guarida4`, aunque sea la segunda que se encuentra.
 - Descartado: una sola; cinco o seis.
 
 **D53. Se empieza en un sitio seguro**, a la entrada, con un farolillo. Los castañitos no llegan hasta allí.
 - Porqué: prueba el primer pilar del [GDD](GDD.md), el refugio frente al bosque.
 
-**D54. El camino acaba cortado por un montón de rocas**, como si continuara detrás.
+**D54. El camino acaba cortado por un montón de rocas**, como si continuara detrás. Sustituida por D95.
 - Porqué: deja intriga y no hay que inventar todavía qué hay más allá.
 - Descartado: un claro con el encuentro grande; un árbol enorme.
 
@@ -989,13 +992,14 @@ derecha hay un hueco estrecho, más lejos del castañito.
 
 ```text
         bosque cerrado
-  ♠♠♠♠♠♠▲▲▲▲▲▲▲♠♠♠♠♠♠   45 m   rocas que cortan el camino
+  ♠♠♠♠♠♠♠ : : ♠♠♠♠♠♠♠   54 m   hasta aquí se atreve a llegar sin luz
+  ♠♠♠♠♠♠♠ : : ♠♠♠♠♠♠♠   47 m   el bosque se cierra y se queda a oscuras
   ♠♠  ●   : :   ♠  ♠♠
   ♠♠ (3)  : :  ●   ♠♠   37 m   guarida 3, a la izquierda
   ♠♠   ♠  : :      ♠♠
   ♠♠ ●    : :  (2) ♠♠   32 m   guarida 2, a la derecha
   ♠♠      : :   ♠  ♠♠
-  ♠♠  ♠   : : ●    ♠♠   25 m   tramo tranquilo
+  ♠♠  ♠   : : ●(4) ♠♠   25 m   guarida 4, a la derecha, detrás del árbol
   ♠♠      : :   ♠  ♠♠
   ♠♠ (1)  ●●●  ●   ♠♠   17 m   guarida 1, a la izquierda, y la piedra que corta el camino
   ♠♠  ●   : :  ♠   ♠♠
@@ -1044,7 +1048,7 @@ flowchart TD
     C[pueblo_de_noche.tscn<br/>casita, pelota, llave, rocas, bosque] --> E
     B[camino_del_bosque.tscn<br/>camino, farolillo, árboles, rocas] --> E
     B --> T[Terreno<br/>suena a tierra]
-    B --> G[Guarida x3]
+    B --> G[Guarida x4]
     G --> S[escarabajo.tscn]
 ```
 
@@ -1055,9 +1059,93 @@ flowchart TD
 - **`Terreno` es un `Area3D`** en una capa de física propia, `terrenos`, y su forma marca hasta dónde llega. La hierba no lleva ninguno: es lo que
   suena fuera de todos.
 - **La entrada la cierran los mismos arbustos que los lados.** Se ve poco, porque la cámara mira hacia arriba.
-- `Sotobosque` tiene una lista de rectángulos despejados, para que el camino siga limpio detrás del derrumbe.
+- `Sotobosque` tiene una lista de rectángulos despejados, para que el camino siga limpio donde se cierra el bosque.
 - Las hojas secas las reparte `Hojarasca`. Son un dibujo, no se mueven al pisarlas.
 - Los árboles y las rocas están sueltos en la escena, para poder moverlos en el editor.
+
+## El final del camino, a oscuras
+
+Intención: [0025](intenciones/0025-final-del-bosque-oscuro.md). Estado: implementado y aprobado por el usuario.
+
+Al final del camino el bosque se cierra y se queda a oscuras. Parece que se puede pasar, pero sin luz el personaje no se atreve.
+
+### Decisiones
+
+**D95. En vez de rocas, los árboles se juntan a los lados y el camino sigue entre ellos hasta perderse en lo negro.**
+- Porqué: lo pidió el usuario. Tiene que parecer que se puede pasar, y da un motivo para fabricar la luz (0018).
+- Sustituye al montón de rocas (D54).
+
+**D96. Se para él solo.** Entra unos pasos, cada vez más despacio, hasta que no se atreve a seguir. De lado y hacia atrás se mueve como siempre. Si
+entra esprintando, el sprint se corta en cuanto ya no le dejan ni correr.
+- Porqué: se entiende que es él quien no quiere seguir.
+- Descartado: un tope invisible, que se nota como una pared; que todo se ponga negro y aparezca de nuevo a la entrada.
+
+**D97. Al pararse sale el susurro «Necesito algo de luz para avanzar.»**, cada vez que lo intenta. Se va al echarse atrás, o a los 12 s como los demás.
+- Porqué: la frase es del usuario. Repitiéndolo siempre se entiende por qué no se pasa.
+- Descartado: que saliera solo la primera vez.
+
+**D98. Lo hace `Reparo`, un nodo que marca dónde empieza y hasta dónde se atreve.** Le pone un tope de velocidad al personaje hacia ese lado y avisa
+de cuándo duda y cuándo desiste. No sabe nada de la luz ni del susurro: se unen con señales en la escena.
+- Porqué: sirve para otros sitios que den reparo, y cuando exista la luz bastará con quitarlo.
+- `Susurro` gana la opción `repetible`; los del claro siguen saliendo una sola vez.
+
+```mermaid
+sequenceDiagram
+    actor P as Quien juega
+    participant R as Reparo
+    participant J as Jugador
+    participant S as Susurro
+    P->>J: anda hacia lo oscuro
+    loop mientras está dentro
+        R->>J: frenar_hacia(dirección, tope), cada vez menor
+    end
+    R->>S: duda
+    S->>S: «Necesito algo de luz para avanzar.»
+    P->>J: se da la vuelta
+    Note over J: hacia atrás no lo frena nada
+    R->>S: desiste
+    S->>S: se va, y queda listo para la próxima
+```
+
+### Lo que hizo falta al implementarlo
+
+- La oscuridad son dos luces negativas, como la del principio del camino: `Oscuridad` y `OscuridadDelFondo`, en `BosqueCerrado`.
+- Donde ya no se llega, los árboles tapan también el camino. Sin ellos se veía el cielo al fondo.
+
+## Resina para la luz
+
+Intención: [0026](intenciones/0026-resina-para-alimentar-la-luz.md). Estado: en diseño, sin implementar.
+
+Los castañitos sueltan gotas de resina al pelear con ellos. Con ella se alimenta la luz que hará falta para entrar en lo oscuro, que se diseñará
+con la intención [0018](intenciones/0018-recolectar-y-fabricar.md).
+
+### Decisiones
+
+**D99. Los castañitos sueltan resina**, en gotas de ámbar que brillan un poco en el suelo.
+- Porqué: el usuario pidió algo con lo que alimentar la luz. La resina arde, es del bosque y se ve bien de noche.
+- Cambia la D44, que decía que no soltaban nada.
+- Descartado: aceite de castaña, que en el suelo se ve peor; cera.
+
+**D100. Sueltan una gota por cada parry, otra cada vez que se estampan y otra al morir, y se suman.** Rematarlo con un parry da dos. Estamparse
+es lo mismo que en la D39: embistiendo, contra un árbol, una roca o cualquier cosa sólida.
+- Porqué: lo pidió el usuario. Premia esperar la embestida, tanto si se acierta la patada como si se esquiva.
+- Descartado: que el parry que lo remata dé solo una; que al morir suelte más.
+
+**D101. Se coge con Espacio**, como la llave.
+- Porqué: lo decidió el usuario. Usa lo que ya hay, `Interactuable` y `Recogible`.
+- Descartado: cogerla al pasar por encima; que vaya directa al personaje.
+
+**D102. La luz solo se gasta en lo oscuro**, como el final del camino, y la resina la rellena.
+- Porqué: en el resto del bosque no hay prisa, y va con la calma del juego.
+- Descartado: que se gaste siempre; que no se gaste y crezca con la resina.
+
+### Por decidir
+
+- Si la escena de hallazgo sale con cada gota o solo con la primera.
+- Si las gotas desaparecen al rato, y si hay un tope de las que se pueden llevar.
+- Si un mismo castañito da resina sin límite al estamparse. Los choques no lo debilitan, así que esquivándolo se puede sacar toda la que se quiera.
+- Cómo se rellena la luz, y qué pasa si se apaga dentro de lo oscuro. La D98 cuenta con quitar el `Reparo` cuando exista la luz. Si la luz se
+  puede gastar, tendrá que volver.
 
 ## Pasar de una zona a otra
 

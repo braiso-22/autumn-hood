@@ -38,6 +38,10 @@ var _con_la_pierna := PATADA_IZQUIERDA
 var _impetu := Vector3.ZERO
 ## Por dónde empezó la animación del derribo, de 0 a 1.
 var _derribo_desde := 0.0
+## Hacia dónde lo frenan en este paso, por el suelo. Cero si no lo frena nada.
+var _freno := Vector2.ZERO
+## Lo más rápido que puede ir hacia ahí.
+var _tope := 0.0
 
 @onready var aguante := Aguante.new(ajustes)
 @onready var _derribo := Derribo.new(ajustes)
@@ -57,13 +61,14 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_derribo.avanzar(delta)
 	var entrada := Vector2.ZERO if _no_puede_nada() else Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_arriba", &"mover_abajo")
-	_pulsa_para_esprintar = _pulsa_para_esprintar and Input.is_action_pressed(&"accion_principal")
+	_pulsa_para_esprintar = _pulsa_para_esprintar and Input.is_action_pressed(&"accion_principal") and not _lo_frenan(entrada)
 	var ya_esprintaba := aguante.esprintando()
 	aguante.avanzar(delta, _pulsa_para_esprintar and not entrada.is_zero_approx())
 	if aguante.esprintando() and not ya_esprintaba:
 		esprinta.emit()
 	_contar_tiempo_caminando(entrada, delta)
-	var plano := _velocidad_en_el_suelo(entrada, delta)
+	var plano := _frenar(_velocidad_en_el_suelo(entrada, delta))
+	_freno = Vector2.ZERO
 	velocity = Vector3(plano.x, velocity.y, plano.y)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -164,6 +169,12 @@ func colocar(donde: Vector3, giro: float) -> void:
 	reset_physics_interpolation()
 
 
+## En el próximo paso no irá hacia ahí más rápido que el tope. Para frenarlo de seguido hay que pedirlo en cada paso.
+func frenar_hacia(direccion: Vector3, tope: float) -> void:
+	_freno = Vector2(direccion.x, direccion.z).normalized()
+	_tope = tope
+
+
 func ocupado() -> bool:
 	return _ocupado
 
@@ -228,6 +239,15 @@ func _velocidad_en_el_suelo(entrada: Vector2, delta: float) -> Vector2:
 	var de_lado := actual - rumbo * de_frente
 	var empuje := ajustes.agarre if de_frente < 0.0 else ajustes.aceleracion
 	return rumbo * move_toward(de_frente, entrada.length() * maxima, empuje * delta) + de_lado.move_toward(Vector2.ZERO, ajustes.agarre * delta)
+
+
+func _frenar(plano: Vector2) -> Vector2:
+	return plano - _freno * maxf(plano.dot(_freno) - _tope, 0.0)
+
+
+## Quiere ir hacia donde lo frenan, y ya no le dejan ni correr: esprintando movería los pies sin avanzar.
+func _lo_frenan(entrada: Vector2) -> bool:
+	return entrada.dot(_freno) > 0.0 and _tope < ajustes.velocidad * ajustes.aumento_al_correr
 
 
 func _girar(entrada: Vector2, delta: float) -> void:

@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://scripts/seto.gd" id="s_seto"]
 [ext_resource type="Script" path="res://scripts/sotobosque.gd" id="s_sotobosque"]
 [ext_resource type="Script" path="res://scripts/salida.gd" id="s_salida"]
+[ext_resource type="Script" path="res://scripts/reparo.gd" id="s_reparo"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_la_luz.tscn" id="susurro_luz"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/pasos_arena.tres" id="pasos_arena"]
 [ext_resource type="PackedScene" path="res://escenas/arboles/abeto.tscn" id="abeto"]
 [ext_resource type="PackedScene" path="res://escenas/arboles/abeto_viejo.tscn" id="abeto_viejo"]
@@ -28,8 +30,6 @@
 [ext_resource type="PackedScene" path="res://escenas/rocas/roca_a.tscn" id="roca_a"]
 [ext_resource type="PackedScene" path="res://escenas/rocas/roca_b.tscn" id="roca_b"]
 [ext_resource type="PackedScene" path="res://escenas/rocas/roca_c.tscn" id="roca_c"]
-[ext_resource type="PackedScene" path="res://escenas/rocas/penasco_a.tscn" id="penasco_a"]
-[ext_resource type="PackedScene" path="res://escenas/rocas/penasco_b.tscn" id="penasco_b"]
 
 [sub_resource type="BoxShape3D" id="suelo"]
 size = Vector3(60, 1, 100)
@@ -45,10 +45,10 @@ size = Vector3(3, 4, 94)
 
 [sub_resource type="Curve3D" id="contorno"]
 _data = {
-"points": PackedVector3Array(-1.2, 0, 0, 1.2, 0, 0, -5, 0, 2.2, -0.6, 0, 0, 0.4, 0, 0.3, -2.6, 0, 2.5, 0, 0, -0.6, 0, 0, 0.6, -2, 0, 4, 0, 0, -0.6, 0, 0, 0, -2, 0, 13, 0, 0, 0, 0, 0, -0.6, 2, 0, 13, 0, 0, 0.6, 0, 0, -0.6, 2, 0, 4, -0.4, 0, 0.3, 0.6, 0, 0, 2.6, 0, 2.5, -1.2, 0, 0, 1.2, 0, 0, 5, 0, 2.2, 0, 0, 1.2, 0, 0, -1.2, 7.5, 0, -0.3, 0, 0, 6, 0, 0, -6, 7.5, 0, -22, 0, 0, 1.2, 0, 0, -1.2, 7.5, 0, -43.1, 1.2, 0, 0, -1.2, 0, 0, 5, 0, -45.6, 1.2, 0, 0, -1.2, 0, 0, -5, 0, -45.6, 0, 0, -1.2, 0, 0, 1.2, -7.5, 0, -43.1, 0, 0, -6, 0, 0, 6, -7.5, 0, -22, 0, 0, -1.2, 0, 0, 1.2, -7.5, 0, -0.3, -1.2, 0, 0, 1.2, 0, 0, -5, 0, 2.2),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(-1.2, 0, 0, 1.2, 0, 0, -5, 0, 2.2, -0.6, 0, 0, 0.4, 0, 0.3, -2.6, 0, 2.5, 0, 0, -0.6, 0, 0, 0.6, -2, 0, 4, 0, 0, -0.6, 0, 0, 0, -2, 0, 13, 0, 0, 0, 0, 0, -0.6, 2, 0, 13, 0, 0, 0.6, 0, 0, -0.6, 2, 0, 4, -0.4, 0, 0.3, 0.6, 0, 0, 2.6, 0, 2.5, -1.2, 0, 0, 1.2, 0, 0, 5, 0, 2.2, 0, 0, 1.2, 0, 0, -1.2, 7.5, 0, -0.3, 0, 0, 6, 0, 0, -6, 7.5, 0, -22, 0, 0, 1.2, 0, 0, -1.2, 7.5, 0, -41, 1.4, 0, 0.9, -1.4, 0, -0.9, 4, 0, -44.6, 0, 0, 1.4, 0, 0, -1.4, 1.6, 0, -48.5, 0, 0, 0, 0, 0, 0, 1.6, 0, -62, 0, 0, 0, 0, 0, 0, -1.6, 0, -62, 0, 0, -1.4, 0, 0, 1.4, -1.6, 0, -48.5, -1.4, 0, -0.9, 1.4, 0, 0.9, -4, 0, -44.6, 0, 0, -1.2, 0, 0, 1.2, -7.5, 0, -41, 0, 0, -6, 0, 0, 6, -7.5, 0, -22, 0, 0, -1.2, 0, 0, 1.2, -7.5, 0, -0.3, -1.2, 0, 0, 1.2, 0, 0, -5, 0, 2.2),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
-point_count = 17
+point_count = 21
 
 [sub_resource type="BoxShape3D" id="paso_al_claro"]
 size = Vector3(5, 4, 4)
@@ -152,35 +152,6 @@ transform = Transform3D(1.1, 0, 0.022, 0, 1.1, 0, -0.022, 0, 1.1, 5.6, -0.198, -
 
 [node name="RocaA5" parent="Rocas" instance=ExtResource("roca_a")]
 transform = Transform3D(-0.689, 0, 0.724, 0, 1, 0, -0.724, 0, -0.689, -5.6, -0.18, -41.6)
-
-[node name="Derrumbe" type="Node3D" parent="."]
-
-[node name="PenascoB1" parent="Derrumbe" instance=ExtResource("penasco_b")]
-transform = Transform3D(0.592, 0, 0.183, 0, 0.62, 0, -0.183, 0, 0.592, -3.6, -0.124, -46.2)
-
-[node name="PenascoA1" parent="Derrumbe" instance=ExtResource("penasco_a")]
-transform = Transform3D(-0.58, 0, -0.153, 0, 0.6, 0, 0.153, 0, -0.58, 3.3, -0.12, -46.5)
-
-[node name="RocaA1" parent="Derrumbe" instance=ExtResource("roca_a")]
-transform = Transform3D(1.336, 0, 0.565, 0, 1.45, 0, -0.565, 0, 1.336, -0.9, -0.29, -45.3)
-
-[node name="RocaB1" parent="Derrumbe" instance=ExtResource("roca_b")]
-transform = Transform3D(-1.319, 0, 0.469, 0, 1.4, 0, -0.469, 0, -1.319, 1.3, -0.28, -45.4)
-
-[node name="RocaC1" parent="Derrumbe" instance=ExtResource("roca_c")]
-transform = Transform3D(0.616, 0, 1.584, 0, 1.7, 0, -1.584, 0, 0.616, 0.3, -0.34, -46.6)
-
-[node name="RocaB2" parent="Derrumbe" instance=ExtResource("roca_b")]
-transform = Transform3D(0.486, 0, 0.757, 0, 0.9, 0, -0.757, 0, 0.486, -2.2, -0.18, -44.6)
-
-[node name="RocaC2" parent="Derrumbe" instance=ExtResource("roca_c")]
-transform = Transform3D(-0.395, 0, 0.864, 0, 0.95, 0, -0.864, 0, -0.395, 2.5, -0.19, -44.7)
-
-[node name="RocaA2" parent="Derrumbe" instance=ExtResource("roca_a")]
-transform = Transform3D(0.594, 0, 0.926, 0, 1.1, 0, -0.926, 0, 0.594, 5.6, -0.22, -45.6)
-
-[node name="RocaB3" parent="Derrumbe" instance=ExtResource("roca_b")]
-transform = Transform3D(-0.677, 0, 0.93, 0, 1.15, 0, -0.93, 0, -0.677, -6, -0.23, -45.7)
 
 [node name="Arboles" type="Node3D" parent="."]
 
@@ -1137,6 +1108,9 @@ transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 5.18
 [node name="Guarida3" parent="Guaridas" instance=ExtResource("guarida")]
 transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -5.188, 0, -37.983)
 
+[node name="Guarida4" parent="Guaridas" instance=ExtResource("guarida")]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 5.9, 0, -24.6)
+
 [node name="BosqueOscuro" type="Node3D" parent="."]
 
 [node name="Redondo1" parent="BosqueOscuro" instance=ExtResource("redondo")]
@@ -1211,6 +1185,118 @@ franja = Vector2(1.3, 14)
 arboles = NodePath("../../Arboles")
 despejado = Array[Rect2]([Rect2(-2.2, 0, 4.4, 20)])
 
+[node name="BosqueCerrado" type="Node3D" parent="."]
+
+[node name="Abeto1" parent="BosqueCerrado" instance=ExtResource("abeto")]
+transform = Transform3D(0.682, 0, -1.025, 0, 1.232, 0, 1.025, 0, 0.682, -2.888, 0, -47.600)
+
+[node name="Alto1" parent="BosqueCerrado" instance=ExtResource("alto")]
+transform = Transform3D(1.118, 0, 0.305, 0, 1.159, 0, -0.305, 0, 1.118, -3.136, 0, -49.628)
+
+[node name="Abeto2" parent="BosqueCerrado" instance=ExtResource("abeto")]
+transform = Transform3D(-0.956, 0, 0.494, 0, 1.076, 0, -0.494, 0, -0.956, -2.828, 0, -52.100)
+
+[node name="Redondo1" parent="BosqueCerrado" instance=ExtResource("redondo")]
+transform = Transform3D(0.579, 0, -1.019, 0, 1.172, 0, 1.019, 0, 0.579, -2.762, 0, -54.353)
+
+[node name="Abeto3" parent="BosqueCerrado" instance=ExtResource("abeto")]
+transform = Transform3D(0.524, 0, -1.031, 0, 1.156, 0, 1.031, 0, 0.524, -3.097, 0, -56.561)
+
+[node name="Alto2" parent="BosqueCerrado" instance=ExtResource("alto")]
+transform = Transform3D(0.887, 0, 0.679, 0, 1.117, 0, -0.679, 0, 0.887, -2.879, 0, -58.569)
+
+[node name="Abeto4" parent="BosqueCerrado" instance=ExtResource("abeto")]
+transform = Transform3D(-0.889, 0, -0.509, 0, 1.025, 0, 0.509, 0, -0.889, -3.018, 0, -61.053)
+
+[node name="Redondo2" parent="BosqueCerrado" instance=ExtResource("redondo")]
+transform = Transform3D(-1.009, 0, 0.254, 0, 1.040, 0, -0.254, 0, -1.009, -2.795, 0, -63.202)
+
+[node name="Abeto5" parent="BosqueCerrado" instance=ExtResource("abeto")]
+transform = Transform3D(0.788, 0, 0.808, 0, 1.129, 0, -0.808, 0, 0.788, -2.982, 0, -65.144)
+
+[node name="Alto3" parent="BosqueCerrado" instance=ExtResource("alto")]
+transform = Transform3D(0.427, 0, -0.951, 0, 1.043, 0, 0.951, 0, 0.427, -2.720, 0, -67.569)
+
+[node name="Alto4" parent="BosqueCerrado" instance=ExtResource("alto")]
+transform = Transform3D(-1.048, 0, 0.449, 0, 1.140, 0, -0.449, 0, -1.048, 2.912, 0, -48.400)
+
+[node name="Abeto6" parent="BosqueCerrado" instance=ExtResource("abeto")]
+transform = Transform3D(1.048, 0, 0.397, 0, 1.121, 0, -0.397, 0, 1.048, 2.952, 0, -50.596)
+
+[node name="Redondo3" parent="BosqueCerrado" instance=ExtResource("redondo")]
+transform = Transform3D(-0.849, 0, 0.551, 0, 1.012, 0, -0.551, 0, -0.849, 2.841, 0, -52.986)
+
+[node name="Abeto7" parent="BosqueCerrado" instance=ExtResource("abeto")]
+transform = Transform3D(-1.104, 0, 0.154, 0, 1.114, 0, -0.154, 0, -1.104, 3.014, 0, -55.375)
+
+[node name="Alto5" parent="BosqueCerrado" instance=ExtResource("alto")]
+transform = Transform3D(1.000, 0, 0.427, 0, 1.088, 0, -0.427, 0, 1.000, 3.009, 0, -57.407)
+
+[node name="Abeto8" parent="BosqueCerrado" instance=ExtResource("abeto")]
+transform = Transform3D(0.865, 0, -0.790, 0, 1.171, 0, 0.790, 0, 0.865, 2.746, 0, -59.385)
+
+[node name="Redondo4" parent="BosqueCerrado" instance=ExtResource("redondo")]
+transform = Transform3D(0.987, 0, -0.317, 0, 1.037, 0, 0.317, 0, 0.987, 2.810, 0, -61.738)
+
+[node name="Abeto9" parent="BosqueCerrado" instance=ExtResource("abeto")]
+transform = Transform3D(-0.839, 0, -0.776, 0, 1.143, 0, 0.776, 0, -0.839, 2.784, 0, -63.862)
+
+[node name="Alto6" parent="BosqueCerrado" instance=ExtResource("alto")]
+transform = Transform3D(-1.075, 0, 0.036, 0, 1.076, 0, -0.036, 0, -1.075, 2.926, 0, -66.087)
+
+[node name="Fondo1" parent="BosqueCerrado" instance=ExtResource("abeto")]
+transform = Transform3D(0.709, 0, 0.987, 0, 1.215, 0, -0.987, 0, 0.709, -1.300, 0, -64.000)
+
+[node name="Fondo2" parent="BosqueCerrado" instance=ExtResource("alto")]
+transform = Transform3D(1.150, 0, 0.563, 0, 1.280, 0, -0.563, 0, 1.150, 1.400, 0, -65.000)
+
+[node name="Fondo3" parent="BosqueCerrado" instance=ExtResource("redondo")]
+transform = Transform3D(-0.835, 0, 0.939, 0, 1.257, 0, -0.939, 0, -0.835, 0.000, 0, -67.200)
+
+[node name="Fondo4" parent="BosqueCerrado" instance=ExtResource("abeto")]
+transform = Transform3D(-1.160, 0, -0.054, 0, 1.162, 0, 0.054, 0, -1.160, -2.400, 0, -67.500)
+
+[node name="Fondo5" parent="BosqueCerrado" instance=ExtResource("alto")]
+transform = Transform3D(-1.058, 0, 0.469, 0, 1.157, 0, -0.469, 0, -1.058, 2.300, 0, -68.400)
+
+[node name="Fondo6" parent="BosqueCerrado" instance=ExtResource("redondo")]
+transform = Transform3D(0.980, 0, 0.628, 0, 1.164, 0, -0.628, 0, 0.980, -1.000, 0, -70.000)
+
+[node name="Fondo7" parent="BosqueCerrado" instance=ExtResource("abeto")]
+transform = Transform3D(0.573, 0, -1.094, 0, 1.235, 0, 1.094, 0, 0.573, 1.200, 0, -71.200)
+
+[node name="Fondo8" parent="BosqueCerrado" instance=ExtResource("alto")]
+transform = Transform3D(0.197, 0, 1.158, 0, 1.175, 0, -1.158, 0, 0.197, -2.600, 0, -72.500)
+
+[node name="Fondo9" parent="BosqueCerrado" instance=ExtResource("redondo")]
+transform = Transform3D(1.207, 0, -0.412, 0, 1.275, 0, 0.412, 0, 1.207, 0.000, 0, -74.000)
+
+[node name="Fondo10" parent="BosqueCerrado" instance=ExtResource("abeto")]
+transform = Transform3D(-1.008, 0, 0.765, 0, 1.265, 0, -0.765, 0, -1.008, 2.600, 0, -74.200)
+
+[node name="Oscuridad" type="OmniLight3D" parent="BosqueCerrado"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -60)
+light_color = Color(0.7, 0.8, 1, 1)
+light_energy = 2.6
+light_negative = true
+light_specular = 0.0
+omni_range = 17.0
+omni_attenuation = 0.6
+
+[node name="OscuridadDelFondo" type="OmniLight3D" parent="BosqueCerrado"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -74)
+light_color = Color(0.7, 0.8, 1, 1)
+light_energy = 4.0
+light_negative = true
+light_specular = 0.0
+omni_range = 24
+omni_attenuation = 0.5
+
+[node name="Reparo" type="Node3D" parent="BosqueCerrado" node_paths=PackedStringArray("jugador")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -47.5)
+script = ExtResource("s_reparo")
+jugador = NodePath("../../Exterior/Jugador")
+
 [node name="PasoAlClaro" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 8.5)
 collision_layer = 0
@@ -1234,7 +1320,14 @@ arbustos = Array[PackedScene]([ExtResource("matorral"), ExtResource("arbusto_anc
 zona = Rect2(-15, -62, 30, 67)
 franja = Vector2(1.3, 16)
 arboles = NodePath("../Arboles")
-rocas = [NodePath("../Rocas"), NodePath("../Derrumbe")]
+rocas = [NodePath("../Rocas")]
 despejado = Array[Rect2]([Rect2(-2.2, -80, 4.4, 90)])
 
+[node name="SusurroDeLaLuz" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("susurro_luz")]
+jugador = NodePath("../../Jugador")
+
+[connection signal="duda" from="BosqueCerrado/Reparo" to="Exterior/Interfaz/SusurroDeLaLuz" method="mostrar"]
+[connection signal="desiste" from="BosqueCerrado/Reparo" to="Exterior/Interfaz/SusurroDeLaLuz" method="acabar"]
 [connection signal="body_entered" from="PasoAlClaro" to="PasoAlClaro/Salida" method="al_entrar"]
+
+[editable path="Exterior"]
