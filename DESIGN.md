@@ -1342,11 +1342,12 @@ Compatibility, que trata los colores y las luces de otra forma. Los shaders calc
 - Porqué: las sombras eran más de dos tercios de lo que se dibuja, y con cuatro pasadas iba a 20.
 - Descartado: las sombras del farol en dos pasadas, porque Compatibility no las tiene y apaga la luz.
 
-**D110. Cada push a `main` lleva una versión nueva, y GitHub la compila.** La versión es semver y está solo en `config/version` de `project.godot`; las
+**D110. Cada push a `main` lleva una versión nueva, y GitHub la compila y la publica.** La versión es semver y está solo en `config/version` de `project.godot`; las
 tres compilaciones la toman de ahí. El gancho `.githooks/pre-push` compara la que se sube con la de `main`. Si es la misma, la sube en un commit
 propio y para el push, y hay que repetirlo; si es menor o no es semver, solo lo para. Después, `.github/workflows/compilar.yml` deja las tres en los
-artifacts de esa ejecución.
+artifacts de esa ejecución y publica la release `vX.Y.Z` con un zip de cada una. Las notas son los títulos de los commits.
 - Porqué: lo pidió el usuario. Hay que repetir el push porque, cuando salta el gancho, git ya ha elegido los commits que manda.
 - Sube el parche si no se dice otra cosa; `SEMVER=minor` o `SEMVER=major` delante de `git push` cambian cuál.
-- Descartado: que el gancho haga él mismo otro push, porque el primero acaba igualmente en error y confunde; cambiar la versión en GitHub, porque
+- La release la pidió el usuario después: los artifacts caducan a los 90 días y piden cuenta de GitHub.
+- Descartado: publicar solo las `minor` y `major`; que el gancho haga él mismo otro push, porque el primero acaba igualmente en error y confunde; cambiar la versión en GitHub, porque
   cada push dejaría el repositorio local un commit por detrás.

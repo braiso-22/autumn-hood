@@ -5,7 +5,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write # para publicar la release
 
 env:
   GODOT: 4.8-stable
@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0 # las notas de la release salen de los commits
 
       - name: Leer la versión del juego
         run: |
@@ -80,3 +81,16 @@ jobs:
           name: AutumnHood-${{ env.VERSION }}-web
           path: compilaciones/web/
           if-no-files-found: error
+
+      - name: Publicar la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTES: ${{ github.event.before }}
+        run: |
+          (cd compilaciones/windows && zip -q "../AutumnHood-$VERSION-windows.zip" AutumnHood.exe)
+          (cd compilaciones/web && zip -q "../AutumnHood-$VERSION-web.zip" index.*)
+          # Los títulos de los commits desde la release anterior; en la primera, los de este push.
+          desde=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo "$ANTES")
+          git log --reverse --format='- %s' "$desde..HEAD" | { grep -Ev '^- Versión [0-9.]+$' || true; } > "$RUNNER_TEMP/notas.md"
+          gh release create "v$VERSION" compilaciones/AutumnHood-$VERSION-*.zip \
+            --target "$GITHUB_SHA" --title "Autumn Hood $VERSION" --notes-file "$RUNNER_TEMP/notas.md"

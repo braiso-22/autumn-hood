@@ -74,7 +74,8 @@ nuevo que merece la pena ver y el usuario lo aprueba, su captura o GIF entra en 
 ## Git
 
 - Repositorio: `braiso-22/autumn-hood` en GitHub, privado. Trabajar directamente en `main`: sin worktrees, ramas ni pull requests.
-- Cada push a `main` lleva una versión nueva (semver), que está en `config/version` de `project.godot`, y GitHub la compila. Si no ha cambiado,
+- Cada push a `main` lleva una versión nueva (semver), que está en `config/version` de `project.godot`, y GitHub la compila y la
+  publica como release. Las notas son los títulos de los commits: que se entiendan y no destripen el juego. Si la versión no ha cambiado,
   el gancho `pre-push` la sube en un commit aparte y para el push: hay que repetirlo. Con `git push` sube el parche; si hay algo nuevo en el
   juego, `SEMVER=minor git push`; `SEMVER=major`, solo si lo dice el usuario. No saltárselo con `--no-verify`.
 - En un clon nuevo hay que activar los ganchos una vez: `git config core.hooksPath .githooks`.
