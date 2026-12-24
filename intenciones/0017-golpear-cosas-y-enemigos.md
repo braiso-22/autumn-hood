@@ -83,6 +83,9 @@
 
 > Quiero que la hermana se llame Norma y los escarabajos se llamen castañitos.
 
+> para la 0.2.1 vi que si haces 2 parrys uno después del otro al segundo el castañito muere, eso no me gusta ya había dejado como intención que el
+> castañito solo muere con golpes fuertes
+
 ## Notas
 
 - Salió al rellenar el GDD (0016), como una de las actividades principales del juego.
@@ -109,3 +112,4 @@
 - El 2026-12-24 el parry, la patada en plena embestida, cuenta como un castañazo aunque sea floja (D41). Aprobado por el usuario.
 - El 2026-12-24, panza arriba, un solo castañazo lo mata, también si se ha volcado al estamparse (D40). Aprobado por el usuario.
 - El 2026-12-24 los escarabajos pasan a llamarse castañitos (D68). Los archivos siguen llamándose `escarabajo`.
+- El 2026-12-24, para la 0.2.1: el parry sigue contando como uno de los dos golpes, pero solo remata si la patada es fuerte (D41).

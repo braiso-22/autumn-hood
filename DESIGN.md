@@ -775,9 +775,10 @@ volcado él solo al estamparse.
 - Descartado, tras probarlo: que muriera siempre de un castañazo, de tres patadas normales o de cualquiera panza arriba.
 - Descartado: que muera siempre de una; siempre de tres.
 
-**D41. El parry, una patada en plena embestida, lo despide panza arriba**, más lejos que una normal, y cuenta como un castañazo aunque sea
-floja: de los dos golpes que hacen falta es uno, y también puede ser el que lo remate.
-- Porqué: premia esperar y acertar. Que cuente como castañazo lo pidió el usuario el 2026-12-24.
+**D41. El parry, una patada en plena embestida, lo despide panza arriba**, más lejos que una normal, y debilita como un castañazo aunque sea
+floja: de los dos golpes que hacen falta es uno. Pero no lo remata: el último tiene que ser fuerte, también si es un parry.
+- Porqué: premia esperar y acertar. Que cuente como uno de los golpes lo pidió el usuario el 2026-12-24.
+- Descartado, tras probarlo: que un parry flojo también lo rematara. Con dos seguidos moría sin ningún golpe fuerte, y al usuario no le gustó.
 - Descartado: que cuente como cualquier otra; que de frente gane él.
 
 **D42. Tiene su zona.** Pasea por ella, ataca si te acercas y, si te alejas, lo deja y vuelve.
@@ -827,7 +828,7 @@ stateDiagram-v2
     Volcado --> Paseando : se da la vuelta
     Lanzado --> Muerto : castañazo final
     Volcado --> Muerto : castañazo final
-    Embistiendo --> Muerto : parry final
+    Embistiendo --> Muerto : parry final, si es fuerte
     Muerto --> [*] : hojas
 ```
 
@@ -844,7 +845,7 @@ otros ajustes.
 nodos, física ni animaciones. `Bicho` le cuenta lo que pasa y hace lo que toque.
 
 **D47. La patada dice si es un castañazo.** `Golpeable` pasa a dar el impulso y si el golpe es fuerte. Así, el
-golpe que remata al castañito es siempre uno de los que suenan a puñetazo, salvo un parry flojo (D41): es el mismo dato. La pelota deja de necesitar su propio límite para saber cuándo suena.
+golpe que remata al castañito es siempre uno de los que suenan a puñetazo: es el mismo dato. La pelota deja de necesitar su propio límite para saber cuándo suena.
 
 **D48. `Guarida` cuida de un solo bicho**: lo saca, marca el centro de su zona y, cuando muere, espera para sacar otro.
 
@@ -916,7 +917,7 @@ Números para empezar, que se afinan probando:
 | Aviso | 0,8 s |
 | Embestida | 7 m/s, hasta 6 m. Andando se va a 2,5 y esprintando a 9 |
 | Panza arriba | 3 s; otra patada vuelve a empezar la cuenta |
-| Aguanta | 2 castañazos, o uno panza arriba; un parry vale por uno, y 2 patadas normales debilitan como uno |
+| Aguanta | 2 castañazos, o uno panza arriba; un parry flojo o 2 patadas normales debilitan como uno, pero no lo rematan |
 | Lanzado por una patada normal | 1 s |
 | Empujón al personaje | 2 m |
 | En el suelo | 0,8 s; otro golpe vuelve a empezar la cuenta |
@@ -1128,7 +1129,7 @@ con la intención [0018](intenciones/0018-recolectar-y-fabricar.md).
 - Cambia la D44, que decía que no soltaban nada.
 - Descartado: aceite de castaña, que en el suelo se ve peor; cera.
 
-**D100. Sueltan una gota por cada parry, otra cada vez que se estampan y otra al morir, y se suman.** Rematarlo con un parry da dos. Estamparse
+**D100. Sueltan una gota por cada parry, otra cada vez que se estampan y otra al morir, y se suman.** Rematarlo con un parry fuerte da dos. Estamparse
 es lo mismo que en la D39: embistiendo, contra un árbol, una roca o cualquier cosa sólida.
 - Porqué: lo pidió el usuario. Premia esperar la embestida, tanto si se acierta la patada como si se esquiva.
 - Descartado: que el parry que lo remata dé solo una; que al morir suelte más.

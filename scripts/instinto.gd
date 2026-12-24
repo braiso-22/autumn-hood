@@ -70,16 +70,15 @@ func parar() -> void:
 		_recuperarse()
 
 
-## Las normales lo debilitan, pero solo lo remata un castañazo. En plena embestida, cualquiera cuenta como uno.
-## Panza arriba, un castañazo lo mata siempre, y las demás vuelven a empezar la cuenta.
+## Solo lo remata una patada fuerte. Las normales lo debilitan, y en plena embestida, cualquiera debilita como una fuerte.
+## Panza arriba, una fuerte lo mata siempre, y las demás vuelven a empezar la cuenta.
 func recibir_patada(fuerte: bool) -> void:
 	if _estado == Estado.MUERTO:
 		return
 	var parry := _estado == Estado.EMBISTIENDO
-	var castanazo := fuerte or parry
-	_encajado += _ajustes.patadas_por_castanazo if castanazo else 1
+	_encajado += _ajustes.patadas_por_castanazo if fuerte or parry else 1
 	var debil := _estado == Estado.VOLCADO or _encajado >= _ajustes.castanazos * _ajustes.patadas_por_castanazo
-	if castanazo and debil:
+	if fuerte and debil:
 		_pasar_a(Estado.MUERTO)
 		suelta.emit(2 if parry else 1)
 		return

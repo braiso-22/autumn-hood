@@ -27,8 +27,8 @@ extends Resource
 ## Más despacio que esto, chocar solo lo para.
 @export_range(0.0, 30.0, 0.1, "suffix:m/s") var embestida_minimo_para_volcar := 3.0
 @export_group("Al golpearse")
-## Los castañazos que lo matan. El último golpe tiene que ser siempre uno. Una patada en plena embestida cuenta como castañazo.
-## Panza arriba basta con uno.
+## Los castañazos que lo matan. El último golpe tiene que ser siempre uno. Una patada floja en plena embestida debilita como
+## uno, pero no lo remata. Panza arriba basta con uno.
 @export_range(1, 20) var castanazos := 2
 ## Las patadas normales que lo debilitan tanto como un castañazo.
 @export_range(1, 20) var patadas_por_castanazo := 2
