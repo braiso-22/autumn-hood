@@ -1,32 +1,61 @@
 name: Compilar
 
+# Solo cuando cambia la versión del juego. Los demás push no lanzan nada, o acaban en el primer trabajo si han tocado otra cosa de project.godot.
 on:
   push:
     branches: [main]
+    paths: [project.godot]
 
 permissions:
-  contents: write # para publicar la release
+  contents: read
 
 env:
   GODOT: 4.8-stable
   PLANTILLAS: 4.8.stable
 
 jobs:
-  compilar:
+  version:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.leer.outputs.version }}
+      nueva: ${{ steps.leer.outputs.nueva }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          fetch-depth: 0 # las notas de la release salen de los commits
 
-      - name: Leer la versión del juego
+      - name: Ver si la versión del juego tiene ya su release
+        id: leer
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(sed -n 's/^config\/version="\([0-9]*\.[0-9]*\.[0-9]*\)"$/\1/p' project.godot)
           test -n "$version"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-          echo "### Autumn Hood $version" >> "$GITHUB_STEP_SUMMARY"
+          gh release list --limit 1000 --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/releases.txt"
+          if grep -qxF "v$version" "$RUNNER_TEMP/releases.txt"; then
+            nueva=false
+          else
+            nueva=true
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "nueva=$nueva" >> "$GITHUB_OUTPUT"
+          echo "### Autumn Hood $version (nueva: $nueva)" >> "$GITHUB_STEP_SUMMARY"
+
+  compilar:
+    needs: version
+    if: needs.version.outputs.nueva == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # para publicar la release
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # las notas de la release están en el commit de la versión
 
       - name: Godot guardado de otras veces
         id: godot
@@ -85,12 +114,10 @@ jobs:
       - name: Publicar la release
         env:
           GH_TOKEN: ${{ github.token }}
-          ANTES: ${{ github.event.before }}
         run: |
           (cd compilaciones/windows && zip -q "../AutumnHood-$VERSION-windows.zip" AutumnHood.exe)
           (cd compilaciones/web && zip -q "../AutumnHood-$VERSION-web.zip" index.*)
-          # Los títulos de los commits desde la release anterior; en la primera, los de este push.
-          desde=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo "$ANTES")
-          git log --reverse --format='- %s' "$desde..HEAD" | { grep -Ev '^- Versión [0-9.]+$' || true; } > "$RUNNER_TEMP/notas.md"
+          # Las notas son el cuerpo del commit «Versión X.Y.Z».
+          git log -1 --format=%b --grep="^Versión ${VERSION//./\\.}$" | sed '/^Co-Authored-By:/d' > "$RUNNER_TEMP/notas.md"
           gh release create "v$VERSION" compilaciones/AutumnHood-$VERSION-*.zip \
             --target "$GITHUB_SHA" --title "Autumn Hood $VERSION" --notes-file "$RUNNER_TEMP/notas.md"
