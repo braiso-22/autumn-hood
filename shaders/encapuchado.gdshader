@@ -9,7 +9,7 @@ uniform vec3 brillo : source_color = vec3(1.0, 0.84, 0.52);
 uniform float fuerza = 1.25;
 instance uniform float abierto = 1.0;   // para parpadear, propio de cada personaje
 void fragment() {
-	vec3 c = COLOR.rgb * texture(dibujo, UV).rgb * (1.0 + (texture(ruido, UV * vec2(6.0, 3.0)).r - 0.5) * 0.10);
+	vec3 c = COLOR.rgb * a_lineal(texture(dibujo, UV).rgb) * (1.0 + (texture(ruido, UV * vec2(6.0, 3.0)).r - 0.5) * 0.10);
 	float el = (0.5 - UV.y) * PI, az = (UV.x - 0.5) * TAU * cos(el * 0.85);
 	float borde = el + (texture(ruido, vec2(UV.x * 2.0, 0.3)).r - 0.5) * 0.10;
 	float osc = capucha * smoothstep(-0.62, -0.36, borde);
@@ -17,7 +17,7 @@ void fragment() {
 	float d = length((vec2(abs(az), el) - centro) / vec2(radio.x, radio.y * max(abierto, 0.08)));
 	float aa = fwidth(d), ojo = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, d);
 	float dentro = 1.0 - 0.35 * smoothstep(0.2, 1.0, d);
-	ALBEDO = mix(c, mix(vec3(0.02, 0.02, 0.05), vec3(0.0), capucha), ojo); ROUGHNESS = 0.9; SPECULAR = 0.2 * (1.0 - osc);
-	EMISSION = capucha * fuerza * brillo * (ojo * dentro * 1.6 + 0.10 * exp(-max(d - 1.0, 0.0) * 1.9) * (1.0 - ojo) * smoothstep(-0.45, -0.1, el));
+	ALBEDO = a_salida(mix(c, mix(vec3(0.02, 0.02, 0.05), vec3(0.0), capucha), ojo)); ROUGHNESS = 0.9; SPECULAR = 0.2 * (1.0 - osc);
+	EMISSION = a_salida(capucha * fuerza * a_lineal(brillo) * (ojo * dentro * 1.6 + 0.10 * exp(-max(d - 1.0, 0.0) * 1.9) * (1.0 - ojo) * smoothstep(-0.45, -0.1, el)));
 }
 void light() { luz_suave(NORMAL, LIGHT, VIEW, ATTENUATION, LIGHT_COLOR, 0.35, 0.2, DIFFUSE_LIGHT, SPECULAR_LIGHT); }

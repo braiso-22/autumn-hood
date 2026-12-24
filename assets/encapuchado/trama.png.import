@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bscqo7cxcg4d3"
 path.s3tc="res://.godot/imported/trama.png-23ae4aea639a92768e60a845a31de870.s3tc.ctex"
+path.etc2="res://.godot/imported/trama.png-23ae4aea639a92768e60a845a31de870.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/encapuchado/trama.png"
-dest_files=["res://.godot/imported/trama.png-23ae4aea639a92768e60a845a31de870.s3tc.ctex"]
+dest_files=["res://.godot/imported/trama.png-23ae4aea639a92768e60a845a31de870.s3tc.ctex", "res://.godot/imported/trama.png-23ae4aea639a92768e60a845a31de870.etc2.ctex"]
 
 [params]
 

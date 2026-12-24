@@ -8,5 +8,5 @@ void vertex() {
 	mat3 giro = volteo(INSTANCE_CUSTOM.x);
 	VERTEX = giro * VERTEX; NORMAL = giro * NORMAL;
 }
-void fragment() { ALBEDO = COLOR.rgb * claridad; ROUGHNESS = rugosidad; SPECULAR = 0.35; }
+void fragment() { ALBEDO = a_salida(COLOR.rgb * claridad); ROUGHNESS = rugosidad; SPECULAR = 0.35; }
 void light() { luz_suave(NORMAL, LIGHT, VIEW, ATTENUATION, LIGHT_COLOR, 0.35, 0.5, DIFFUSE_LIGHT, SPECULAR_LIGHT); }

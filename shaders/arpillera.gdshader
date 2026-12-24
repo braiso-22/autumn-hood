@@ -17,6 +17,6 @@ void fragment() {
 	vec3 c = COLOR.rgb * mix(0.80, mix(0.34, 1.10, t.b), ver) * (1.0 + pelo * 0.55) * (1.0 + m * 0.55 * suciedad + g * 0.35 * suciedad);
 	c = mix(c, c * vec3(0.62, 0.56, 0.48), suciedad * smoothstep(0.05, 0.28, m));
 	NORMAL = normalize(n + marco(n, VERTEX, u) * vec3((t.rg * 2.0 - 1.0) * relieve * ver, 0.0));
-	ALBEDO = c * claridad; ROUGHNESS = 1.0; SPECULAR = 0.08;
+	ALBEDO = a_salida(c * claridad); ROUGHNESS = 1.0; SPECULAR = 0.08;
 }
 void light() { luz_suave(NORMAL, LIGHT, VIEW, ATTENUATION, LIGHT_COLOR, 0.22, 0.22, DIFFUSE_LIGHT, SPECULAR_LIGHT); }

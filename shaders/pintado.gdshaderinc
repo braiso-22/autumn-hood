@@ -34,6 +34,6 @@ void fragment() {
 	c *= mix(1.0, 0.62 + 0.38 * smoothstep(0.1, 1.3, wp.y + (g - 0.5) * 2.0), suciedad);
 	float mu = tri(wp * 0.55 + 0.11, wn) * 0.6 + b * 0.5 + 0.17 * max(wn.y, 0.0) + 0.22 * exp(-wp.y * 2.2);
 	c = mix(c, vec3(0.10, 0.17, 0.035) * (1.0 + b * 1.6), smoothstep(0.51, 0.66, mu + musgo_extendido) * musgo);
-	ALBEDO = c; ROUGHNESS = rugosidad; SPECULAR = 0.3; EMISSION = c * emision;
+	ALBEDO = a_salida(c); ROUGHNESS = rugosidad; SPECULAR = 0.3; EMISSION = a_salida(c * emision);
 }
 void light() { luz_suave(NORMAL, LIGHT, VIEW, ATTENUATION, LIGHT_COLOR, 0.25, rim, DIFFUSE_LIGHT, SPECULAR_LIGHT); }

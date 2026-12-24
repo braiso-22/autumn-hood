@@ -14,7 +14,7 @@ void fragment() {
 	if (oculto > 0.0 && !IN_SHADOW_PASS && en_hueco(FRAGCOORD.xy, VIEWPORT_SIZE.y, -VERTEX.z)) discard; // la sombra sigue entera
 #endif
 	if (!FRONT_FACING) NORMAL = -NORMAL; // la normal es la de la esfera, igual por las dos caras
-	ALBEDO = COLOR.rgb; ROUGHNESS = 0.85; SPECULAR = 0.15; BACKLIGHT = COLOR.rgb * 0.35;
+	ALBEDO = a_salida(COLOR.rgb); ROUGHNESS = 0.85; SPECULAR = 0.15; BACKLIGHT = COLOR.rgb * 0.35;
 }
 void light() {
 	luz_suave(NORMAL, LIGHT, VIEW, ATTENUATION, LIGHT_COLOR, 0.45, 0.10, DIFFUSE_LIGHT, SPECULAR_LIGHT);

@@ -1,0 +1,82 @@
+name: Compilar
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  GODOT: 4.8-stable
+  PLANTILLAS: 4.8.stable
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Leer la versión del juego
+        run: |
+          version=$(sed -n 's/^config\/version="\([0-9]*\.[0-9]*\.[0-9]*\)"$/\1/p' project.godot)
+          test -n "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "### Autumn Hood $version" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Godot guardado de otras veces
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT }}-${{ hashFiles('.github/godot.sha512') }}
+
+      - name: Descargar Godot y sus plantillas
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          sumas="$PWD/.github/godot.sha512"
+          mkdir -p "$RUNNER_TEMP/godot" ~/godot ~/.local/share/godot/export_templates/$PLANTILLAS
+          cd "$RUNNER_TEMP/godot"
+          for archivo in linux.x86_64.zip export_templates.tpz; do
+            curl -fsSLO --retry 3 "https://github.com/godotengine/godot/releases/download/$GODOT/Godot_v${GODOT}_$archivo"
+          done
+          sha512sum --check "$sumas"
+          unzip -q "Godot_v${GODOT}_linux.x86_64.zip"
+          mv "Godot_v${GODOT}_linux.x86_64" ~/godot/godot
+          unzip -q -j "Godot_v${GODOT}_export_templates.tpz" \
+            templates/version.txt templates/macos.zip 'templates/windows_*_x86_64*' 'templates/web_*' \
+            -d ~/.local/share/godot/export_templates/$PLANTILLAS
+
+      - name: Importar los recursos
+        run: ~/godot/godot --headless --path . --import
+
+      - name: Compilar
+        run: |
+          mkdir -p compilaciones/windows compilaciones/web
+          ~/godot/godot --headless --path . --export-release Windows compilaciones/windows/AutumnHood.exe
+          ~/godot/godot --headless --path . --export-release Mac "compilaciones/AutumnHood-$VERSION-mac.zip"
+          ~/godot/godot --headless --path . --export-release Web compilaciones/web/index.html
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: AutumnHood-${{ env.VERSION }}-windows
+          path: compilaciones/windows/
+          if-no-files-found: error
+
+      # Va tal cual: si GitHub volviera a comprimir la app, perdería el permiso de ejecución.
+      - uses: actions/upload-artifact@v7
+        with:
+          path: compilaciones/AutumnHood-${{ env.VERSION }}-mac.zip
+          archive: false
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: AutumnHood-${{ env.VERSION }}-web
+          path: compilaciones/web/
+          if-no-files-found: error

@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="Autumn Hood"
+config/version="0.1.0"
 run/main_scene="res://escenas/pueblo_de_noche.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
@@ -18,6 +19,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Viaje="*res://escenas/interfaz/viaje.tscn"
+LucesEnWeb="*res://scripts/luces_en_web.gd"
 
 [display]
 
@@ -176,8 +178,10 @@ common/physics_interpolation=true
 
 [rendering]
 
+textures/vram_compression/import_etc2_astc=true
 rendering_device/driver.windows="d3d12"
 lights_and_shadows/directional_shadow/size=8192
+lights_and_shadows/directional_shadow/size.web=4096
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
 lights_and_shadows/multi_bounce_occlusion/enabled=true
 anti_aliasing/quality/msaa_3d=2

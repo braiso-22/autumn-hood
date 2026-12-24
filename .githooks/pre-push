@@ -1,0 +1,43 @@
+#!/bin/sh
+# No deja subir a main si la versión del juego no es mayor que la que ya hay allí.
+# Si falta, la sube en un commit y para el push: git ya ha elegido qué commits manda, así que hay que repetirlo.
+#
+#   git push                 sube el parche
+#   SEMVER=minor git push    algo nuevo en el juego
+#   SEMVER=major git push    un cambio muy grande
+set -eu
+
+version_en() { git show "$1:project.godot" 2>/dev/null | sed -n 's/^config\/version="\(.*\)"$/\1/p'; }
+# Una sola línea, por si el archivo trajera dos versiones.
+es_semver() { [ "$(printf '%s\n' "$1" | grep -Ecx '(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)')" = 1 ] && [ "$(printf '%s\n' "$1" | wc -l)" -eq 1 ]; }
+es_mayor() {
+	printf '%s %s\n' "$1" "$2" | tr . ' ' | awk '{ for (i = 1; i <= 3; i++) if ($i != $(i + 3)) exit !($i > $(i + 3)); exit 1 }'
+}
+
+while read -r _ local remota_ref remota; do
+	[ "$remota_ref" = refs/heads/main ] || continue
+	case "$local" in *[!0]*) ;; *) continue ;; esac
+
+	nueva=$(version_en "$local")
+	if ! es_semver "$nueva"; then
+		echo "La versión de project.godot, «$nueva», no es semver (X.Y.Z). No se sube." >&2
+		exit 1
+	fi
+	case "$remota" in *[!0]*) ;; *) continue ;; esac
+	if ! git cat-file -e "$remota^{commit}" 2>/dev/null; then
+		echo "En main hay commits que aquí no están. Haz antes: git pull" >&2
+		exit 1
+	fi
+	subida=$(version_en "$remota")
+	if [ -z "$subida" ] || es_mayor "$nueva" "$subida"; then
+		continue
+	fi
+
+	if [ "$nueva" != "$subida" ] || [ "$local" != "$(git rev-parse HEAD)" ]; then
+		echo "La versión es la $nueva y en main ya está la $subida: tiene que ser mayor. No se sube." >&2
+		exit 1
+	fi
+	nueva=$("$(dirname "$0")/subir-version" "${SEMVER:-patch}")
+	echo "La versión no había cambiado: ahora es la $nueva, en un commit aparte. Repite el push para subirla." >&2
+	exit 1
+done

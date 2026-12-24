@@ -74,6 +74,10 @@ nuevo que merece la pena ver y el usuario lo aprueba, su captura o GIF entra en 
 ## Git
 
 - Repositorio: `braiso-22/autumn-hood` en GitHub, privado. Trabajar directamente en `main`: sin worktrees, ramas ni pull requests.
+- Cada push a `main` lleva una versión nueva (semver), que está en `config/version` de `project.godot`, y GitHub la compila. Si no ha cambiado,
+  el gancho `pre-push` la sube en un commit aparte y para el push: hay que repetirlo. Con `git push` sube el parche; si hay algo nuevo en el
+  juego, `SEMVER=minor git push`; `SEMVER=major`, solo si lo dice el usuario. No saltárselo con `--no-verify`.
+- En un clon nuevo hay que activar los ganchos una vez: `git config core.hooksPath .githooks`.
 
 ## Comandos
 
@@ -85,4 +89,12 @@ Godot está en `~/Applications/Godot.app` y no está en el `PATH`.
 
 # Importar los recursos sin abrir ventana y ver si hay errores
 ~/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
+
+# Compilar, con las plantillas de exportación de Godot 4.8 instaladas. Deja cada una en compilaciones/
+~/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-release Windows compilaciones/windows/AutumnHood.exe
+~/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-release Mac compilaciones/mac/AutumnHood.zip
+~/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-release Web compilaciones/web/index.html
+
+# Probar la web en http://localhost:8137 (abrir index.html con doble clic no funciona)
+python3 -m http.server 8137 --bind 127.0.0.1 --directory compilaciones/web
 ```
