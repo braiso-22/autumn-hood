@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/recogible.tscn" id="1_recogible"]
+[ext_resource type="Resource" path="res://objetos/resina.tres" id="2_resina"]
+[ext_resource type="Script" path="res://scripts/escondido.gd" id="3_escondido"]
+[ext_resource type="PackedScene" path="res://assets/resina/resina.glb" id="4_modelo"]
+[ext_resource type="Material" path="res://materiales/resina/ambar.tres" id="5_ambar"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/resina.wav" id="6_plop"]
+
+[node name="Resina" instance=ExtResource("1_recogible")]
+physics_interpolation_mode = 2
+sitio_del_aviso = Vector3(0, 0.22, 0)
+
+[node name="Recogible" parent="." index="1"]
+objeto = ExtResource("2_resina")
+
+[node name="Dibujo" type="Node3D" parent="." index="2"]
+
+[node name="Modelo" parent="Dibujo" instance=ExtResource("4_modelo")]
+
+[node name="resina" parent="Dibujo/Modelo" index="0"]
+layers = 3
+material_override = ExtResource("5_ambar")
+
+[node name="Escondido" type="Node" parent="." index="3" node_paths=PackedStringArray("dibujo")]
+script = ExtResource("3_escondido")
+dibujo = NodePath("../Dibujo")
+salto = 0.7
+duracion = 0.55
+alcance = 0.9
+rebote = 0.06
+
+[node name="Plop" type="AudioStreamPlayer3D" parent="." index="4"]
+stream = ExtResource("6_plop")
+volume_db = -5.0
+unit_size = 14.0
+
+[connection signal="toca_el_suelo" from="Escondido" to="Plop" method="play"]
+
+[editable path="Dibujo/Modelo"]

@@ -5,6 +5,8 @@ extends CharacterBody3D
 
 ## Echa a esprintar.
 signal esprinta
+## Guarda algo que aún no llevaba.
+signal encontrado(objeto: Objeto)
 ## Ha terminado la animación que le habían puesto. Las que se repiten no terminan.
 signal actuacion_acabada
 
@@ -49,6 +51,7 @@ var _tope := 0.0
 @onready var _alcance: Alcance = $Alcance
 @onready var _patada: Patada = $Patada
 @onready var _culetazo: AudioStreamPlayer3D = $Culetazo
+@onready var _recoger: AudioStreamPlayer = $Recoger
 @onready var _modelo: Node3D = $Modelo
 @onready var _animacion: AnimationPlayer = $Modelo/AnimationPlayer
 @onready var _esqueleto: Skeleton3D = $Modelo/Encapuchado/Skeleton3D
@@ -137,7 +140,12 @@ func atravesar() -> void:
 
 
 func guardar(objeto: Objeto) -> void:
+	var nuevo := not mochila.tiene(objeto)
 	mochila.guardar(objeto)
+	if nuevo:
+		encontrado.emit(objeto)
+	else:
+		_recoger.play()
 
 
 func ocupar() -> void:

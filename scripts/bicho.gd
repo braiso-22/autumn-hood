@@ -13,6 +13,9 @@ const INTENTOS_DE_PASEO := 8
 const DE_LLENO := 0.5
 ## Lo cerca que basta con llegar.
 const LLEGADA := 0.15
+## Lo que se separan entre sí las gotas que suelta a la vez, y lo que se desvía cada una, en radianes.
+const GOTAS_SEPARACION := 1.2
+const GOTAS_DESVIO := 0.35
 
 @export var ajustes: AjustesBicho
 ## No ataca fuera de su zona ni se sale al embestir. El centro es el sitio en el que empieza.
@@ -26,6 +29,8 @@ const LLEGADA := 0.15
 ## La última sacudida, más fuerte, justo antes de embestir.
 @export var sonajero_golpe: AudioStreamPlayer3D
 @export var hojas: EstallidoDeHojas
+## Lo que suelta al pelear: algo que se coge, con un Escondido y un Recogible. Vacío si no suelta nada.
+@export var gota: PackedScene
 
 var _giro := 0.0
 var _rumbo := Vector3.ZERO
@@ -40,6 +45,7 @@ var _pausa := 0.0
 
 func _ready() -> void:
 	_instinto.cambiado.connect(_al_cambiar)
+	_instinto.suelta.connect(_soltar)
 	_giro = randf() * TAU
 	modelo.rotation.y = _giro
 
@@ -138,6 +144,28 @@ func _deshacerse() -> void:
 	hojas.soltar(velocity)
 	await hojas.acabado
 	queue_free()
+
+
+## Salen hacia donde va él: por delante de quien le ha dado, o lejos de aquello contra lo que se ha estampado.
+func _soltar(gotas: int) -> void:
+	if gota == null:
+		return
+	var rumbo := _en_el_suelo(velocity)
+	for i in gotas:
+		var giro := (i - (gotas - 1) / 2.0) * GOTAS_SEPARACION + randf_range(-GOTAS_DESVIO, GOTAS_DESVIO)
+		# Se avisa desde un choque, así que lo físico se añade al acabar este paso.
+		_soltar_una.call_deferred(rumbo.rotated(Vector3.UP, giro))
+
+
+## Se queda en el mundo aunque el bicho muera.
+func _soltar_una(rumbo: Vector3) -> void:
+	var nueva: Interactuable = gota.instantiate()
+	var escondido: Escondido = nueva.get_node(^"Escondido")
+	var recogible: Recogible = nueva.get_node(^"Recogible")
+	escondido.dentro_de = hojas
+	recogible.recogido.connect(_jugador.guardar)
+	add_sibling(nueva)
+	escondido.salir(rumbo)
 
 
 ## Solo le importa quien entra en su zona. Una vez que avisa, hay que alejarse algo más para que lo deje.

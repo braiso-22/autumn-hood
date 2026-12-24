@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://scripts/cabizbajo.gd" id="20_cabizbajo"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/jadeos.tres" id="21_jadeos"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/ronquidos.tres" id="22_ronquidos"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/recoger.wav" id="24_recoger"]
 [ext_resource type="Script" path="res://scripts/ronquido.gd" id="23_ronquido"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wc8rx"]
@@ -133,6 +134,10 @@ unit_size = 14.0
 stream = ExtResource("19_culetazo")
 pitch_scale = 0.7
 unit_size = 14.0
+
+[node name="Recoger" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("24_recoger")
+volume_db = -10.0
 
 [node name="Pasos" type="AudioStreamPlayer3D" parent="." node_paths=PackedStringArray("animacion")]
 stream = ExtResource("11_hierba")

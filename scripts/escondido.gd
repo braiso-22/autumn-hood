@@ -8,6 +8,8 @@ signal toca_el_suelo
 const CAPA_DEL_MUNDO := 1
 
 @export var dentro_de: Node3D
+## Lo que se ve además del destello, y que se mueve con él. Vacío si solo hay destello.
+@export var dibujo: Node3D
 ## Lo que sube el destello antes de caer.
 @export_range(0.0, 5.0, 0.05, "suffix:m") var salto := 1.0
 @export_range(0.05, 3.0, 0.05, "suffix:s") var duracion := 1.1
@@ -30,6 +32,8 @@ func _ready() -> void:
 	_interactuable.encendido = false
 	# Hasta que no se pose no se tiene a mano, aunque ya destelle.
 	_interactuable.monitorable = false
+	if dibujo:
+		dibujo.hide()
 
 
 ## Solo la primera vez. Cae hacia donde va el impulso.
@@ -42,6 +46,8 @@ func salir(impulso: Vector3) -> void:
 	var dentro := _interactuable.to_local(desde)
 	_mover(0.0, dentro, salto)
 	_interactuable.encender()
+	if dibujo:
+		dibujo.show()
 	var caida := create_tween()
 	caida.tween_method(_mover.bind(dentro, salto), 0.0, 1.0, duracion)
 	caida.tween_callback(toca_el_suelo.emit)
@@ -53,6 +59,8 @@ func salir(impulso: Vector3) -> void:
 func _mover(avance: float, desde: Vector3, sube: float) -> void:
 	var arco := 4.0 * sube * avance * (1.0 - avance)
 	_interactuable.sitio_del_aviso = desde.lerp(_posado, avance) + Vector3.UP * arco
+	if dibujo:
+		dibujo.position = _interactuable.sitio_del_aviso - _posado
 
 
 func _hasta_donde_cabe(desde: Vector3, impulso: Vector3) -> Vector3:

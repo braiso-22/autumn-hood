@@ -4,6 +4,8 @@ extends RefCounted
 ## No sabe nada de nodos, de choques ni de animaciones.
 
 signal cambiado(estado: Estado)
+## Se le escapan gotas de resina: una por cada parry, otra la primera vez que se estampa y otra al morir.
+signal suelta(gotas: int)
 
 enum Estado { PASEANDO, AVISANDO, EMBISTIENDO, LANZADO, VOLCADO, MUERTO }
 
@@ -14,6 +16,7 @@ var _queda := 0.0
 var _descanso := 0.0
 ## Lo que ha encajado, contado en patadas normales.
 var _encajado := 0
+var _se_ha_estampado := false
 
 
 func _init(ajustes: AjustesBicho) -> void:
@@ -53,8 +56,12 @@ func avanzar(delta: float, ve_al_jugador: bool) -> void:
 
 ## Se ha estampado en plena embestida.
 func chocar() -> void:
-	if _estado == Estado.EMBISTIENDO:
-		_pasar_a(Estado.VOLCADO, _ajustes.volcado)
+	if _estado != Estado.EMBISTIENDO:
+		return
+	_pasar_a(Estado.VOLCADO, _ajustes.volcado)
+	if not _se_ha_estampado:
+		_se_ha_estampado = true
+		suelta.emit(1)
 
 
 ## La embestida se acaba, porque ha frenado o porque ha dado a alguien.
@@ -68,11 +75,13 @@ func parar() -> void:
 func recibir_patada(fuerte: bool) -> void:
 	if _estado == Estado.MUERTO:
 		return
-	var castanazo := fuerte or _estado == Estado.EMBISTIENDO
+	var parry := _estado == Estado.EMBISTIENDO
+	var castanazo := fuerte or parry
 	_encajado += _ajustes.patadas_por_castanazo if castanazo else 1
 	var debil := _estado == Estado.VOLCADO or _encajado >= _ajustes.castanazos * _ajustes.patadas_por_castanazo
 	if castanazo and debil:
 		_pasar_a(Estado.MUERTO)
+		suelta.emit(2 if parry else 1)
 		return
 	match _estado:
 		Estado.EMBISTIENDO:
@@ -81,6 +90,8 @@ func recibir_patada(fuerte: bool) -> void:
 			_pasar_a(Estado.LANZADO, _ajustes.lanzado)
 		Estado.VOLCADO:
 			_queda = _ajustes.volcado
+	if parry:
+		suelta.emit(1)
 
 
 func _recuperarse() -> void:

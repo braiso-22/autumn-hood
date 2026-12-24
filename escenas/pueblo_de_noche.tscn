@@ -699,7 +699,6 @@ despejado = Array[Rect2]([Rect2(-1.11, -4.40, 4.20, 0.8), Rect2(-0.74, -5.20, 4.
 
 [connection signal="despierta" from="Siesta" to="Exterior/Interfaz/AvisoDeMoverse" method="acabar"]
 [connection signal="recogido" from="Casita/Carta/Recogible" to="Exterior/Jugador" method="guardar"]
-[connection signal="recogido" from="Casita/Carta/Recogible" to="Exterior/Interfaz/EscenaDeHallazgo" method="mostrar"]
 [connection signal="recogido" from="Casita/Carta/Recogible" to="Casita/Pomo" method="encender" unbinds=1]
 [connection signal="recogido" from="Casita/Carta/Recogible" to="Exterior/Interfaz/SusurroDeCorrer" method="mostrar" unbinds=1]
 [connection signal="esprinta" from="Exterior/Jugador" to="Exterior/Interfaz/SusurroDeCorrer" method="acabar"]
@@ -713,7 +712,6 @@ despejado = Array[Rect2]([Rect2(-1.11, -4.40, 4.20, 0.8), Rect2(-0.74, -5.20, 4.
 [connection signal="abierta" from="Casita/Pomo/Cerradura" to="Casita/Pomo/Salida" method="salir"]
 [connection signal="finished" from="Casita/Pomo/Golpes" to="Exterior/Jugador" method="liberar"]
 [connection signal="recogido" from="Llave/Recogible" to="Exterior/Jugador" method="guardar"]
-[connection signal="recogido" from="Llave/Recogible" to="Exterior/Interfaz/EscenaDeHallazgo" method="mostrar"]
 
 [editable path="Casita/Carta"]
 [editable path="Llave"]

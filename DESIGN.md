@@ -240,7 +240,7 @@ sequenceDiagram
     I->>R: usado
     R->>J: recogido(llave)
     J->>J: la guarda en la mochila
-    R->>H: recogido(llave)
+    J->>H: encontrado(llave), porque aún no la llevaba
     R->>I: lo quita del mundo
     H->>H: oscurece, muestra la imagen y suena la melodía
     H->>C: abrir(texto del hallazgo)
@@ -795,7 +795,7 @@ personaje esté al lado.
 - Porqué: el bosque no se queda vacío y siempre hay con quién pelear. Se pelea por gusto, no para conseguir materiales.
 - Descartado, tras probarlo: que esperase 30 s y a que el personaje estuviera lejos y sin mirar.
 - Descartado: que solo vuelva al irse de la zona.
-- Cambia con la D99, todavía sin implementar: el usuario pidió el 2026-12-24 que suelten resina.
+- Cambia con la D99: el usuario pidió el 2026-12-24 que suelten resina.
 
 **D66. Entre las hojas saltan trocitos del castañito**: cuernos, patas y alas en miniatura, de uno a tres de cada, al azar. Las hojas son
 de tonos marrones, como él, y no de los colores del suelo.
@@ -1114,7 +1114,8 @@ sequenceDiagram
 
 ## Resina para la luz
 
-Intención: [0026](intenciones/0026-resina-para-alimentar-la-luz.md). Estado: en diseño, sin implementar.
+Intención: [0026](intenciones/0026-resina-para-alimentar-la-luz.md). Estado: soltar y coger la resina, implementado y aprobado por el
+usuario. Falta alimentar la luz, que se diseñará aparte.
 
 Los castañitos sueltan gotas de resina al pelear con ellos. Con ella se alimenta la luz que hará falta para entrar en lo oscuro, que se diseñará
 con la intención [0018](intenciones/0018-recolectar-y-fabricar.md).
@@ -1139,13 +1140,83 @@ es lo mismo que en la D39: embistiendo, contra un árbol, una roca o cualquier c
 - Porqué: en el resto del bosque no hay prisa, y va con la calma del juego.
 - Descartado: que se gaste siempre; que no se gaste y crezca con la resina.
 
+**D103. De cada castañito solo da resina el primer choque.** Los parrys y la muerte cuentan siempre.
+- Porqué: los choques no lo debilitan, y esquivándolo una y otra vez se sacaría resina sin fin y sin pelear.
+- Descartado: que cada choque dé una.
+
+**D104. La escena de hallazgo sale la primera vez que se coge algo, y a partir de ahí solo suena.** Lo decide `Jugador`, que avisa con `encontrado`
+cuando guarda algo que aún no llevaba. Vale para todo lo que se coge, también la llave y la carta.
+- Porqué: la primera gota se explica, y las demás no cortan la pelea.
+- Descartado: que cada recogible se conecte con la escena de hallazgo, porque las gotas no existen hasta que un bicho las suelta.
+
+**D105. Las gotas no desaparecen y no hay tope de las que se llevan.** Se quedan donde cayeron, también al volver de otra zona.
+- Porqué: no hay prisa por cogerlas en plena pelea. El tope se pensará con la luz.
+
+**D106. `Instinto` decide cuándo toca soltar gotas y cuántas, y `Bicho` las deja caer.** La gota es un `Recogible` escondido dentro del bicho,
+como la llave en la pelota (D76), pero con su propio dibujo, que `Escondido` mueve con el destello.
+- Porqué: es una regla de la pelea, como cuántos golpes aguanta. Solo hay un destello en pantalla (D77), y con varias gotas en el suelo no se
+  distinguirían.
+- Qué gota suelta va en la escena del bicho. Otro bicho puede soltar otra cosa, o nada.
+
+**D107. Es un trozo de ámbar con la máscara de un castañito dentro, pequeñita.** Es redondo y achatado por los polos, con unas caras rotas por arriba y
+tres bultos suaves a los lados. Brilla como si estuviera mojado, con remolinos como de miel. La imagen sale de un modelo 3D con el acabado a tinta de la
+llave (D11). El contorno oscuro es solo de la resina; la máscara no lleva. En el suelo se ve la misma forma en pequeño.
+- Porqué: lo dirigió el usuario, que pensaba en un fósil en ámbar. La máscara dice de quién sale.
+- Descartado, tras verlo en propuestas: la gota de la primera versión; el canto liso, el racimo y el trozo con corteza; los goterones y los chorreones,
+  que daban asco; más bultos; una hoja de arce dentro, como la de la llave.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Instinto {
+        <<RefCounted>>
+        +chocar()
+        +recibir_patada(fuerte)
+        suelta(gotas)
+    }
+    class Bicho {
+        <<CharacterBody3D>>
+        +PackedScene gota
+    }
+    class Escondido {
+        <<Node>>
+        +Node3D dentro_de
+        +Node3D dibujo
+        +salir(impulso)
+    }
+    class Recogible {
+        <<Node>>
+        +Objeto objeto
+        recogido(objeto)
+    }
+    class Jugador {
+        <<CharacterBody3D>>
+        +guardar(objeto)
+        encontrado(objeto)
+    }
+    Bicho *-- Instinto
+    Instinto --> Bicho : suelta
+    Bicho --> Escondido : crea la gota y la saca
+    Recogible --> Jugador : guardar
+    Jugador *-- Mochila
+    Jugador --> EscenaDeHallazgo : encontrado
+```
+
 ### Por decidir
 
-- Si la escena de hallazgo sale con cada gota o solo con la primera.
-- Si las gotas desaparecen al rato, y si hay un tope de las que se pueden llevar.
-- Si un mismo castañito da resina sin límite al estamparse. Los choques no lo debilitan, así que esquivándolo se puede sacar toda la que se quiera.
 - Cómo se rellena la luz, y qué pasa si se apaga dentro de lo oscuro. La D98 cuenta con quitar el `Reparo` cuando exista la luz. Si la luz se
   puede gastar, tendrá que volver.
+- Cuando la resina se gaste, la mochila tendrá que acordarse de que ya se conocía. Si no, la escena de hallazgo volvería a salir.
+
+### Lo que hizo falta al implementarlo
+
+- **Las gotas saltan hacia donde sale despedido el castañito**: por delante de quien le ha dado, o lejos de aquello contra lo que se ha estampado. Si
+  son dos, se separan.
+- El modelo, el de la imagen y el del suelo, sale de `fuentes/resina/ambar.py`; el dibujo a tinta, de `fuentes/resina/acabado.py`; y los sonidos de
+  caer y de coger, de `fuentes/sonidos/resina.py`.
+- La máscara sale del modelo del castañito, con su cuerno y sus ojos. Solo está en la imagen: en el suelo, de tan pequeña, no se vería.
+- Como se coge con Espacio, junto a una gota Espacio la coge en vez de esprintar.
 
 ## Pasar de una zona a otra
 

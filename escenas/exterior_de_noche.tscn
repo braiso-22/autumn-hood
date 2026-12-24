@@ -79,6 +79,7 @@ cuadro = NodePath("../CuadroDeDialogo")
 
 [node name="CuadroDeDialogo" parent="Interfaz" instance=ExtResource("38_cuadro")]
 
+[connection signal="encontrado" from="Jugador" to="Interfaz/EscenaDeHallazgo" method="mostrar"]
 [connection signal="acertada" from="Jugador/Patada" to="Camara" method="temblar"]
 [connection signal="abierto" from="Interfaz/CuadroDeDialogo" to="Jugador" method="ocupar"]
 [connection signal="cerrado" from="Interfaz/CuadroDeDialogo" to="Jugador" method="liberar"]
