@@ -21,6 +21,8 @@
 - Responde a la duda de la 0018 y la 0031: la resina (0026) se prende con el colmillo chasqueante.
 - El tronco cambia de sitio: ya no tapa el fondo, donde basta con no tener luz (0025), sino la vuelta a casa mientras dura el combate. Al terminar se
   rompe. El gigante sigue escapando al bosque oscuro.
+- El 2026-12-24, por petición del usuario, el susurro de lo oscuro con farolillo y resina avisa de que se podrá encender en la 0.3.0 (D122). Al hacerla hay
+  que quitarlo.
 - Por decidir:
   - Cómo aparece el tronco al empezar y qué lo rompe al terminar, si el gigante huye hacia el otro lado.
   - Cuántas veces salta de sitio antes de la última.

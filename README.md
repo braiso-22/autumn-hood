@@ -8,6 +8,6 @@ Es de noche, es otoño y en casa no contesta nadie.
 
 ![Algo con los ojos encendidos se agita entre la hierba](capturas/castanito.gif)
 
-![El mismo bicho, bocarriba y pataleando](capturas/castanito-bocarriba.gif)
+![La casita de noche, y un camino con farolillos que se pierde entre los árboles](capturas/camino.jpg)
 
 Hecho con [Godot 4.8](https://godotengine.org/download). En desarrollo.

@@ -40,6 +40,7 @@
 [ext_resource type="AudioStream" path="res://assets/sonidos/puerta.wav" id="63_puerta"]
 [ext_resource type="Material" path="res://materiales/suelo/tierra.tres" id="64_tierra"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/aviso_de_moverse.tscn" id="59_moverse"]
+[ext_resource type="PackedScene" path="res://escenas/farolillo.tscn" id="farolillo"]
 
 [sub_resource type="Curve3D" id="Curve3D_claro"]
 _data = {
@@ -82,6 +83,38 @@ transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 6.294, 0
 cast_shadow = 0
 material_override = ExtResource("64_tierra")
 mesh = SubResource("PlaneMesh_camino")
+
+[node name="Farolillos" type="Node3D" parent="."]
+
+[node name="Farolillo1" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(-0.966, 0, 0.259, 0, 1, 0, -0.259, 0, -0.966, 4.00, 0, -5.97)
+
+[node name="Luz" parent="Farolillos/Farolillo1" index="4"]
+shadow_enabled = false
+
+[node name="Farolillo2" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(0.839, 0, -0.545, 0, 1, 0, 0.545, 0, 0.839, 2.04, 0, -10.75)
+
+[node name="Luz" parent="Farolillos/Farolillo2" index="4"]
+shadow_enabled = false
+
+[node name="Farolillo3" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(-0.819, 0, 0.574, 0, 1, 0, -0.574, 0, -0.819, 7.17, 0, -12.77)
+
+[node name="Luz" parent="Farolillos/Farolillo3" index="4"]
+shadow_enabled = false
+
+[node name="Farolillo4" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(0.956, 0, -0.292, 0, 1, 0, 0.292, 0, 0.956, 5.63, 0, -18.45)
+
+[node name="Luz" parent="Farolillos/Farolillo4" index="4"]
+shadow_enabled = false
+
+[node name="Farolillo5" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(-0.906, 0, 0.423, 0, 1, 0, -0.423, 0, -0.906, 10.97, 0, -20.92)
+
+[node name="Luz" parent="Farolillos/Farolillo5" index="4"]
+shadow_enabled = false
 
 [node name="Casita" parent="." unique_id=472055602 instance=ExtResource("5_ps7b8")]
 
@@ -716,6 +749,11 @@ despejado = Array[Rect2]([Rect2(-1.11, -4.40, 4.20, 0.8), Rect2(-0.74, -5.20, 4.
 
 [editable path="Casita/Carta"]
 [editable path="Llave"]
+[editable path="Farolillos/Farolillo1"]
+[editable path="Farolillos/Farolillo2"]
+[editable path="Farolillos/Farolillo3"]
+[editable path="Farolillos/Farolillo4"]
+[editable path="Farolillos/Farolillo5"]
 [editable path="Exterior"]
 [editable path="Exterior/Jugador"]
 [editable path="Pelota"]

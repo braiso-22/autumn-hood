@@ -1235,6 +1235,10 @@ Desde la 0.2.0 la casa se cruza de verdad (D113).
 sigue cerrando el paso.
 - Porqué: lo pidió el usuario. Se entiende que la casa está entre el claro y el bosque, y adónde lleva la puerta.
 
+**D127. El camino que se ve detrás de la casa está alumbrado con farolillos.** Son cinco, a los dos lados.
+- Porqué: lo pidió el usuario. Si ese camino ya estaba a oscuras, no tenía sentido que luego el personaje no se atreviera a seguir por falta de luz.
+- Al fondo se sigue perdiendo en lo oscuro. No hacen sombra: ahí no se llega, y en la web costaría de más.
+
 **D91. Para volver se camina hacia el sur.** El seto del bosque se abre por ahí y el camino sigue hacia lo oscuro. Se aparece en el claro delante de la
 puerta, mirando hacia fuera.
 - Porqué: lo pidió el usuario. Deshace el mismo recorrido: por detrás de la casa y a través de ella.
@@ -1388,9 +1392,10 @@ susurro. Se pueden encadenar.
 |---|---|
 | Sin farolillo | «Necesito algo de luz para avanzar. En casa había un farolillo guardado.» |
 | Farolillo, sin resina | «El farolillo está vacío. Necesito algo que arda.» |
-| Farolillo y resina | «La resina ardería bien, pero no tengo con qué prenderla.» |
+| Farolillo y resina | «La resina ardería bien, pero no tengo con qué prenderla.» Debajo, más pequeño: «Podrás encender el farolillo en la versión 0.3.0.» |
 
 - Porqué: muchos llegarán ya con resina, y decirles que falta algo que arda parecería un fallo del juego. El tercero deja puesto el objetivo siguiente.
+- El aviso de la versión lo pidió el usuario: así no se busca algo que todavía no está. Se quita cuando se pueda encender.
 
 **D123. Lo que comparten todas las zonas está en `zona_jugable.tscn`**: personaje, cámara e interfaz. `exterior_de_noche.tscn` hereda de ella y añade el
 cielo, la luna y el ambiente; el interior la usa tal cual, con la cámara más cerca.
@@ -1469,7 +1474,7 @@ sequenceDiagram
 
 ## Inventario
 
-Intención: [0032](intenciones/0032-inventario.md). Estado: implementado para la versión 0.2.0, a falta de que el usuario lo apruebe.
+Intención: [0032](intenciones/0032-inventario.md). Estado: implementado para la versión 0.2.0.
 
 Con la H se ve lo que se lleva encima.
 

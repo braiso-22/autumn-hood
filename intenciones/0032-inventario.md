@@ -1,6 +1,6 @@
 # Inventario con la H
 
-- Estado: en curso
+- Estado: hecha
 - Fecha: 2026-12-24
 
 ## Qué se pidió
@@ -15,4 +15,4 @@
 - Cambia la D13 de `DESIGN.md`, que decía que lo que se lleva no se ve en pantalla.
 - Por ahora solo se mira: ni se usan ni se combinan las cosas desde ahí.
 - Decidido por el usuario el 2026-12-24: la resina en un solo cuadrado con su número, y la carta también sale. Está en `DESIGN.md` (D116 a D118).
-- Aprobado para implementarlo ese mismo día. Hecho el 2026-12-24 (D125), a falta de que el usuario apruebe cómo se ve.
+- Aprobado para implementarlo ese mismo día. Hecho el 2026-12-24 (D125). El usuario lo prueba y pide publicar la 0.2.0.

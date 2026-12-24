@@ -9,3 +9,9 @@ espera = 0.0
 [node name="Frase" type="Label" parent="Texto" index="0"]
 text = "La resina ardería bien, pero no tengo con qué prenderla."
 horizontal_alignment = 1
+
+[node name="Aviso" type="Label" parent="Texto" index="1"]
+modulate = Color(1, 1, 1, 0.65)
+theme_override_font_sizes/font_size = 18
+text = "Podrás encender el farolillo en la versión 0.3.0."
+horizontal_alignment = 1
