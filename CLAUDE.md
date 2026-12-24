@@ -1,6 +1,6 @@
 # Autumn Hood
 
-Juego 3D tipo Animal Crossing hecho con Godot 4.8 (edición estándar, GDScript). La carpeta local conserva el nombre
+Juego 3D de exploración, tranquilo y con misterio, hecho con Godot 4.8 (edición estándar, GDScript). La carpeta local conserva el nombre
 provisional que tuvo al principio, `cozy-village`.
 
 ## Cómo trabajamos
@@ -73,7 +73,7 @@ nuevo que merece la pena ver y el usuario lo aprueba, su captura o GIF entra en 
 
 ## Git
 
-- Repositorio: `braiso-22/autumn-hood` en GitHub, privado. Trabajar directamente en `main`: sin worktrees, ramas ni pull requests.
+- Repositorio: `braiso-22/autumn-hood` en GitHub, público: lo que se sube lo ve cualquiera. Trabajar directamente en `main`: sin worktrees, ramas ni pull requests.
 - La versión del juego (semver) está en `config/version` de `project.godot`. Al subir a `main` una nueva, GitHub la compila y publica la release;
   los demás push solo guardan el histórico.
 - Antes de cada push hay que saber cuál de los dos es. Si el usuario no lo ha dicho, preguntárselo. Un hook para el push que no lo diga:
