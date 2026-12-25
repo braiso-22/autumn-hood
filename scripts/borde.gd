@@ -4,6 +4,9 @@ extends Path3D
 ## Sigue la curva: para cambiar la forma del claro basta con mover sus puntos en el editor.
 ## Es macizo y crece hacia fuera: una lámina la atravesaría lo que alguien apretase contra ella.
 
+## Todo lo que cierra un escenario, también lo que no es un nodo de estos: las paredes de la casa por dentro, por ejemplo.
+const GRUPO := &"borde"
+
 @export_range(0.5, 20.0, 0.5, "suffix:m") var alto := 4.0
 @export_range(0.5, 5.0, 0.5, "suffix:m") var grosor := 1.0
 ## Separación entre los puntos del muro: más corta, más suave.
@@ -18,6 +21,7 @@ func _ready() -> void:
 		var choque := CollisionShape3D.new()
 		choque.shape = _bloque(puntos[i], puntos[i + 1], hacia_fuera)
 		cuerpo.add_child(choque)
+	cuerpo.add_to_group(GRUPO)
 	add_child(cuerpo)
 
 

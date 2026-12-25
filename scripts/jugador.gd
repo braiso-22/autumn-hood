@@ -15,6 +15,8 @@ signal actuacion_acabada
 
 ## Por debajo de esta velocidad se considera parado.
 const QUIETO := 0.1
+## Más despacio que esto, en metros por segundo, resbalando no se gira hacia donde va.
+const AL_RESBALAR := 0.5
 ## Para que lo encuentre quien lo busque sin conocer la escena.
 const GRUPO := &"jugador"
 const PATADA_DERECHA := &"patada_derecha"
@@ -55,6 +57,7 @@ var _tope := 0.0
 @onready var aguante := Aguante.new(ajustes)
 @onready var maldad := Maldad.new(ajustes_de_maldad)
 @onready var _derribo := Derribo.new(ajustes)
+@onready var _resbalon := Resbalon.new(self, ajustes)
 
 @onready var _alcance: Alcance = $Alcance
 @onready var _patada: Patada = $Patada
@@ -79,6 +82,10 @@ func _physics_process(delta: float) -> void:
 		esprinta.emit()
 	_contar_tiempo_caminando(entrada, delta)
 	var plano := _frenar(_velocidad_en_el_suelo(entrada, delta))
+	if entrada.is_zero_approx():
+		_resbalon.olvidar()
+	else:
+		plano = _frenar(_resbalon.desviar(plano, delta))
 	_freno = Vector2.ZERO
 	velocity = Vector3(plano.x, velocity.y, plano.y)
 	if not is_on_floor():
@@ -171,6 +178,7 @@ func parado() -> bool:
 func atravesar() -> void:
 	if _rapidez() < Vector2(_impetu.x, _impetu.z).length():
 		velocity = Vector3(_impetu.x, velocity.y, _impetu.z)
+		_resbalon.olvidar()
 
 
 func guardar(objeto: Objeto) -> void:
@@ -205,6 +213,7 @@ func liberar() -> void:
 func colocar(donde: Vector3, giro: float) -> void:
 	global_position = donde
 	velocity = Vector3.ZERO
+	_resbalon.olvidar()
 	_giro = giro
 	_modelo.rotation.y = giro
 	_patada.rotation.y = giro
@@ -234,6 +243,7 @@ func derribar(empujon: Vector3) -> void:
 	_patada.cancelar()
 	_pulsa_para_esprintar = false
 	velocity = empujon
+	_resbalon.olvidar()
 	_giro = atan2(-empujon.x, -empujon.z)
 	_culetazo.play()
 	if not ya_estaba:
@@ -265,7 +275,7 @@ func _contar_tiempo_caminando(entrada: Vector2, delta: float) -> void:
 
 
 func _velocidad_en_el_suelo(entrada: Vector2, delta: float) -> Vector2:
-	var actual := Vector2(velocity.x, velocity.z)
+	var actual := _resbalon.de_partida()
 	if _derribo.en_el_suelo():
 		return actual.move_toward(Vector2.ZERO, ajustes.derribo_roce * delta)
 	if aguante.esprintando():
@@ -297,7 +307,11 @@ func _lo_frenan(entrada: Vector2) -> bool:
 
 func _girar(entrada: Vector2, delta: float) -> void:
 	if not entrada.is_zero_approx():
-		_giro = atan2(entrada.x, entrada.y)
+		# Resbalando mira hacia donde va de verdad, para no andar de lado.
+		var hacia := entrada
+		if _resbalon.resbalando() and _rapidez() > AL_RESBALAR:
+			hacia = Vector2(get_real_velocity().x, get_real_velocity().z)
+		_giro = atan2(hacia.x, hacia.y)
 	_modelo.rotation.y = lerp_angle(_modelo.rotation.y, _giro, 1.0 - exp(-ajustes.giro * delta))
 	_patada.rotation.y = _modelo.rotation.y
 

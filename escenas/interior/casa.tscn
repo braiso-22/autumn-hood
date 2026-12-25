@@ -60,7 +60,7 @@ material_override = ExtResource("interior_pared")
 cast_shadow = 0
 material_override = ExtResource("interior_ventana")
 
-[node name="Cuerpo" type="StaticBody3D" parent="."]
+[node name="Cuerpo" type="StaticBody3D" parent="." groups=["borde"]]
 
 [node name="Suelo" type="CollisionShape3D" parent="Cuerpo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 1)

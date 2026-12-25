@@ -2434,6 +2434,90 @@ classDiagram
 - `Volumenes` no sabe qué categorías hay: usa los buses del proyecto. Así, para añadir una bastan un bus y una fila.
 - No hay una regla aparte, como `Teclas`, porque los volúmenes no dependen unos de otros.
 
+## Colisiones suaves
+
+Intención: [0041](intenciones/0041-colisiones-suaves.md). Estado: implementado y aprobado por el usuario.
+
+El personaje ya no se frena al rozar algo ni se atasca contra un árbol o una roca si no va derecho contra ellos.
+
+La causa era `Jugador`: cada paso partía de la velocidad que le había dejado el choque y volvía a quitarle lo que iba de lado. En diagonal
+contra un muro se quedaba en 0,4 m/s de los 3,8 que lleva corriendo.
+
+### Decisiones
+
+**D192. Al rozar algo se sigue por su costado sin perder rapidez.** Vale para todo lo que choca: bordes, árboles, rocas, la casita y los muebles.
+- Porqué: es lo que más le gustó al usuario al probarlo, y con 3,8 m/s en diagonal contra un muro no se nota ningún freno.
+- Descartado: dejarlo como estaba; quitar solo el freno, que resbala más despacio y sigue parando cerca de la esquina de un tronco.
+
+**D193. De frente, un árbol o una roca paran.** A menos de 7° de ir derecho no se mueve de lado, y de ahí a 37° va cogiendo rapidez.
+- Porqué: ir derecho contra algo es querer llegar a ello, no rodearlo.
+- Descartado: que también los rodee solo, porque el juego mueve al personaje hacia donde no se ha pulsado.
+
+**D194. En los bordes de los escenarios, además, busca la salida.** Si va de frente contra un borde y por un lado se pasa a menos de 2,4 m, va hacia
+ese lado. Si no hay por dónde, se para.
+- Porqué: en un borde curvo o con esquinas no hay nada que alcanzar, y pararse solo estorba.
+
+**D195. Es borde lo que está en el grupo `borde`.** Son el muro de `Borde`, las paredes de la casa por dentro y el árbol caído que cierra el camino.
+- Porqué: se marca en cada escena, sin que el jugador conozca cada tipo de pared.
+- Descartado: una capa de física propia, que obligaría a añadirla a la máscara de todo lo que ya choca con el mundo.
+
+**D196. En un rincón se para, sin temblar.** Mientras resbala, mira hacia donde va y no hacia la tecla.
+- Porqué: entre dos paredes que se contradicen iría de una a otra en cada paso; y mirando a la pared andaría de lado.
+
+### Clases
+
+`Resbalon` es una clase suelta, como `Aguante` o `Derribo`: recuerda qué lado ha elegido, para no dudar entre los dos.
+
+```mermaid
+classDiagram
+    class Jugador {
+        -resbalon: Resbalon
+    }
+    class Resbalon {
+        +de_partida() Vector2
+        +desviar(querida: Vector2, delta: float) Vector2
+        +resbalando() bool
+        +olvidar()
+    }
+    class AjustesJugador {
+        +resbalon_de_frente = 7°
+        +resbalon_del_todo = 37°
+        +resbalon_busca_salida = 2,4 m
+    }
+    class Borde {
+        +GRUPO = "borde"
+    }
+    Jugador --> Resbalon : antes de moverse
+    Resbalon --> AjustesJugador
+    Resbalon ..> Borde : mira el grupo
+```
+
+### Un paso contra algo
+
+```mermaid
+flowchart TD
+    A[Velocidad que quiere llevar] --> B{¿Toca algo?}
+    B -- no --> Z[Sigue igual]
+    B -- sí --> C{¿Va de frente?}
+    C -- no --> D[Sigue por el costado]
+    C -- sí --> E{¿Es un borde?}
+    E -- no --> P[Se para]
+    E -- sí --> F{¿Hay salida cerca?}
+    F -- no --> P
+    F -- sí --> D
+    D --> G{¿Otra pared le hace volver?}
+    G -- sí --> P
+    G -- no --> M[Se mueve]
+```
+
+La velocidad que quiere llevar se guarda de un paso a otro sin el choque: al dejar la pared atrás ya va a la rapidez de siempre. Un derribo,
+una patada que rompe algo o aparecer en otro sitio la borran (`olvidar`).
+
+### Lo que hizo falta al implementarlo
+
+- **La salida de un borde se busca sin atravesarlo:** un paso atrás, uno al lado y otro adelante. Mirando solo si más allá había sitio, contaba el de
+  detrás del muro, y de frente contra el fondo del camino el personaje se iba él solo a la esquina.
+
 ## Compilar para Windows, Mac y web
 
 Los tres ajustes de exportación están en `export_presets.cfg`, y lo compilado va a `compilaciones/`, que no se sube al repositorio.

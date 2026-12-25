@@ -43,7 +43,7 @@ material_override = ExtResource("interior")
 [node name="hojas" parent="Arbol/Modelo" index="2"]
 material_override = ExtResource("follaje")
 
-[node name="Muro" type="StaticBody3D" parent="."]
+[node name="Muro" type="StaticBody3D" parent="." groups=["borde"]]
 
 [node name="Choque" type="CollisionShape3D" parent="Muro"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 8, 0)

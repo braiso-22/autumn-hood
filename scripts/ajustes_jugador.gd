@@ -33,6 +33,13 @@ extends Resource
 @export_range(1.0, 30.0, 0.5) var sprint_pasos_por_segundo := 12.0
 ## Lo que tarda en tomar la postura del sprint.
 @export_range(0.0, 0.5, 0.01, "suffix:s") var sprint_mezcla := 0.05
+@export_group("Resbalón", "resbalon_")
+## Hasta cuánto se puede desviar de ir derecho contra algo y que aún lo pare del todo.
+@export_range(0.0, 90.0, 0.5, "radians_as_degrees") var resbalon_de_frente := deg_to_rad(7.0)
+## Desde qué desvío sigue por el costado sin perder nada de rapidez.
+@export_range(0.0, 90.0, 0.5, "radians_as_degrees") var resbalon_del_todo := deg_to_rad(37.0)
+## De frente contra un borde del escenario, hasta dónde busca a cada lado por dónde seguir.
+@export_range(0.0, 10.0, 0.1, "suffix:m") var resbalon_busca_salida := 2.4
 @export_group("Derribo", "derribo_")
 ## Lo que tarda en levantarse desde que le dan.
 @export_range(0.1, 5.0, 0.05, "suffix:s") var derribo_en_el_suelo := 0.8
