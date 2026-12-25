@@ -1686,7 +1686,7 @@ sequenceDiagram
 
 ## Inventario
 
-Intención: [0032](intenciones/0032-inventario.md). Estado: implementado para la versión 0.2.0.
+Intención: [0032](intenciones/0032-inventario.md). Estado: implementado para la versión 0.2.0. El susurro que lo enseña (D197), implementado y aprobado por el usuario.
 
 Con la H se ve lo que se lleva encima.
 
@@ -1708,6 +1708,36 @@ Con la H se ve lo que se lleva encima.
 con la rueda. Sin nada encima se lee «No llevas nada.».
 - El viento y los grillos siguen sonando con el juego parado.
 
+**D197. La primera vez que se consigue algo, un susurro cuenta cómo mirarlo: «Pulsa [H] y tus bolsillos te dirán qué guardan.»** Intención:
+[0042](intenciones/0042-susurro-del-inventario.md). Sale una sola vez, 1 s después de cerrar lo que se lee al coger la carta o la llave, lo que llegue
+antes. La tecla es la que esté puesta (D169).
+- Porqué: lo pidió el usuario. Nada decía que hubiera un inventario.
+- Se va al abrir el inventario, o a los 12 s como los demás (D72). Si ya se había abierto antes de coger nada, no sale: contaría algo que ya se sabe.
+- Descartado: «Pulsa [H] y verás lo que llevas encima.», más directa y con menos misterio.
+
+**D198. Si lo primero es la carta, sale antes que el de correr** (D72), que espera a que este se vaya.
+- Porqué: habla de lo que se acaba de coger. Si mientras tanto se echa a correr, el de correr ya no sale.
+
+**D199. Es otro `Susurro` del claro, unido a `encontrado` del jugador, y `Inventario` avisa con `abierto`.**
+- Porqué: `encontrado` ya avisa de cualquier cosa nueva, así que no hay que distinguir la carta de la llave.
+- Solo está en el claro: sin la llave no se sale de él, así que lo primero siempre se consigue allí.
+
+```mermaid
+sequenceDiagram
+    participant J as Jugador
+    participant S as SusurroDelInventario
+    participant I as Inventario
+    J->>S: encontrado (carta o llave)
+    Note over S: espera a que se acabe de leer, y 1 s más
+    S->>S: sale, con la tecla que esté puesta
+    alt abre el inventario
+        I->>S: abierto
+        S->>S: se va
+    else pasan 12 s
+        S->>S: se va solo
+    end
+```
+
 ### Clases
 
 ```mermaid
@@ -1723,6 +1753,7 @@ classDiagram
         <<Control>>
         +Jugador jugador
         +PackedScene casilla
+        abierto()
     }
     class Casilla {
         <<Control>>
@@ -1731,6 +1762,8 @@ classDiagram
     Inventario --> Jugador : su mochila
     Inventario ..> Mochila : lee
     Inventario *-- Casilla : una por objeto distinto
+    Jugador --> Susurro : encontrado
+    Inventario --> Susurro : abierto
 ```
 
 ## Maldad oculta

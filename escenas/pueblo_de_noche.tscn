@@ -35,6 +35,7 @@
 [ext_resource type="PackedScene" path="res://escenas/pelota.tscn" id="53_pelota"]
 [ext_resource type="PackedScene" path="res://escenas/exterior_de_noche.tscn" id="54_exterior"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/aviso_de_patada.tscn" id="55_aviso_patada"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_del_inventario.tscn" id="susurro_inventario"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_correr.tscn" id="56_correr"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_combinar.tscn" id="57_combinar"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_del_bailarin.tscn" id="susurro_bailarin"]
@@ -178,6 +179,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0, 3.7)
 camara = NodePath("../../Camara")
 jugador = NodePath("../../Jugador")
 objetivo = NodePath("../../../Pelota/Golpeable")
+
+[node name="SusurroDelInventario" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("susurro_inventario")]
+jugador = NodePath("../../Jugador")
 
 [node name="SusurroDeCorrer" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("56_correr")]
 jugador = NodePath("../../Jugador")
@@ -792,6 +796,8 @@ despejado = Array[Rect2]([Rect2(-1.11, -4.40, 4.20, 0.8), Rect2(-0.74, -5.20, 4.
 [connection signal="recogido" from="Casita/Carta/Recogible" to="Casita/Pomo" method="encender" unbinds=1]
 [connection signal="recogido" from="Casita/Carta/Recogible" to="Exterior/Interfaz/SusurroDeCorrer" method="mostrar" unbinds=1]
 [connection signal="esprinta" from="Exterior/Jugador" to="Exterior/Interfaz/SusurroDeCorrer" method="acabar"]
+[connection signal="encontrado" from="Exterior/Jugador" to="Exterior/Interfaz/SusurroDelInventario" method="mostrar" unbinds=1]
+[connection signal="abierto" from="Exterior/Interfaz/Inventario" to="Exterior/Interfaz/SusurroDelInventario" method="acabar"]
 [connection signal="aprendido" from="Exterior/Interfaz/AvisoDePatada" to="Exterior/Interfaz/SusurroDeCombinar" method="mostrar"]
 [connection signal="castanazo" from="Pelota/Golpeable" to="Exterior/Interfaz/SusurroDeCombinar" method="acabar" unbinds=1]
 [connection signal="castanazo" from="Pelota/Golpeable" to="Llave/Escondido" method="salir"]

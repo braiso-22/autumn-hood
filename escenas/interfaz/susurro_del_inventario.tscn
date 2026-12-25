@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro.tscn" id="1_susurro"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/tecla_de_accion.tscn" id="2_tecla"]
+
+[node name="SusurroDelInventario" instance=ExtResource("1_susurro")]
+
+[node name="Fila" type="HBoxContainer" parent="Texto" index="0"]
+mouse_filter = 2
+theme_override_constants/separation = 9
+alignment = 1
+
+[node name="Antes" type="Label" parent="Texto/Fila"]
+size_flags_vertical = 4
+text = "Pulsa"
+
+[node name="Inventario" parent="Texto/Fila" instance=ExtResource("2_tecla")]
+accion = &"inventario"
+
+[node name="Despues" type="Label" parent="Texto/Fila"]
+size_flags_vertical = 4
+text = "y tus bolsillos te dirán qué guardan."

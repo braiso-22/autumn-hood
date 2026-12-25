@@ -3,6 +3,8 @@ extends Control
 ## Para el juego, lo oscurece un poco y enseña en cuadrados lo que lleva el personaje. Solo se mira.
 ## Funciona con el juego parado, así que su modo de proceso en la escena es «Always».
 
+signal abierto
+
 const TECLA := &"inventario"
 
 @export var jugador: Jugador
@@ -44,6 +46,7 @@ func _abrir() -> void:
 	_rellenar()
 	show()
 	_fundir(1.0)
+	abierto.emit()
 
 
 func _cerrar() -> void:
