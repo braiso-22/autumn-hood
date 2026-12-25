@@ -6,6 +6,11 @@ extends Resource
 @export_range(0.1, 2.0, 0.01, "suffix:s") var duracion := 0.4
 ## En qué parte de la patada llega el pie: 0 al empezar y 1 al acabar. Es la de la animación, en fuentes/encapuchado/esqueleto.py.
 @export_range(0.0, 1.0, 0.01) var momento_del_golpe := 0.33
+@export_group("Carga")
+## Lo que tarda la pierna en llegar atrás del todo, quieto y manteniendo la tecla de correr.
+@export_range(0.05, 2.0, 0.01, "suffix:s") var tiempo_de_carga := 0.4
+## En qué parte de la patada tiene la pierna atrás: la cargada sigue desde ahí. Es la de la animación, como el momento del golpe.
+@export_range(0.0, 1.0, 0.01) var pierna_atras := 0.17
 @export_group("Golpe")
 ## Empujón hacia delante con el personaje parado.
 @export_range(0.0, 50.0, 0.1, "suffix:N·s") var impulso_parado := 1.2

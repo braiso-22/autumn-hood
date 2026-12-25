@@ -1,7 +1,8 @@
 class_name Jugador
 extends CharacterBody3D
 ## Personaje que camina con WASD, corre si lleva un rato caminando, y mira hacia donde va.
-## Da patadas sin dejar de andar, con la pierna que va más atrás, y si le dan cae de culo. La acción principal usa lo que tenga a mano. Esprinta mientras se mantenga su tecla y quede aguante.
+## Da patadas sin dejar de andar, con la pierna que va más atrás, y si le dan cae de culo. Quieto y manteniendo la
+## tecla de correr, echa una pierna atrás y carga la fuerte. La acción principal usa lo que tenga a mano. Esprinta mientras se mantenga su tecla y quede aguante.
 
 ## Echa a esprintar.
 signal esprinta
@@ -18,6 +19,8 @@ const QUIETO := 0.1
 const GRUPO := &"jugador"
 const PATADA_DERECHA := &"patada_derecha"
 const PATADA_IZQUIERDA := &"patada_izquierda"
+## La pierna atrás con la que se carga cada patada.
+const CARGAS: Dictionary[StringName, StringName] = {PATADA_DERECHA: &"carga_derecha", PATADA_IZQUIERDA: &"carga_izquierda"}
 ## Con menos separación que esta, en metros del modelo, ningún pie va detrás del otro.
 const PIES_JUNTOS := 0.03
 ## Por dónde va la animación del derribo, de 0 a 1, cuando está a punto de dar con el culo en el suelo.
@@ -38,7 +41,7 @@ var _ocupado := false
 var _actuacion := &""
 var _parado := true
 var _giro := 0.0
-## La animación de la última patada. Empieza en la izquierda para que la primera, parado, sea con la derecha.
+## La animación de la última patada, o de la que está cargando. Empieza en la izquierda para que la primera, parado, sea con la derecha.
 var _con_la_pierna := PATADA_IZQUIERDA
 ## La velocidad que traía al empezar la última patada.
 var _impetu := Vector3.ZERO
@@ -71,7 +74,7 @@ func _physics_process(delta: float) -> void:
 	var entrada := Vector2.ZERO if _no_puede_nada() else Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_arriba", &"mover_abajo")
 	_pulsa_para_esprintar = _pulsa_para_esprintar and Input.is_action_pressed(&"correr") and not _lo_frenan(entrada)
 	var ya_esprintaba := aguante.esprintando()
-	aguante.avanzar(delta, _pulsa_para_esprintar and not entrada.is_zero_approx())
+	aguante.avanzar(delta, _pulsa_para_esprintar and not entrada.is_zero_approx(), entrada.is_zero_approx() and _puede_cargar())
 	if aguante.esprintando() and not ya_esprintaba:
 		esprinta.emit()
 	_contar_tiempo_caminando(entrada, delta)
@@ -82,6 +85,8 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 	move_and_slide()
 	_parado = not _derribo.en_el_suelo() and entrada.is_zero_approx() and Vector2(velocity.x, velocity.z).length() < QUIETO
+
+	_cargar_patada(delta)
 
 	_girar(entrada, delta)
 	_animar()
@@ -114,9 +119,30 @@ func _usar() -> bool:
 func _dar_patada() -> void:
 	if _patada.dando():
 		return
-	_con_la_pierna = _pierna_de_atras()
+	if not _patada.cargando():
+		_con_la_pierna = _pierna_de_atras()
 	_impetu = velocity
 	_patada.dar(_rapidez() / ajustes.sprint_velocidad)
+
+
+## Si ya ha chutado, la patada sale aunque suelte la tecla; si echa a andar, sale como las de andar.
+func _cargar_patada(delta: float) -> void:
+	if _patada.dando():
+		return
+	if _puede_cargar() or (_patada.pendiente() and _parado and not _no_puede_nada()):
+		if not _patada.cargando():
+			_con_la_pierna = _pierna_de_atras()
+		_patada.cargar(delta)
+		return
+	var chutaba := _patada.pendiente()
+	_patada.descargar()
+	if chutaba and not _no_puede_nada():
+		_dar_patada()
+
+
+## Quieto y con la tecla de correr. Cansado no, como para esprintar.
+func _puede_cargar() -> bool:
+	return _pulsa_para_esprintar and _parado and not _no_puede_nada() and not _patada.dando() and not aguante.cansado()
 
 
 ## La que va más atrás en este momento. Con los pies juntos, la contraria a la de la última patada.
@@ -285,7 +311,14 @@ func _animar() -> void:
 		_animacion.play(_actuacion, ajustes.mezcla_de_animaciones)
 	elif _patada.dando():
 		var velocidad := _animacion.get_animation(_con_la_pierna).length / _patada.ajustes.duracion
+		var empieza := _animacion.current_animation != _con_la_pierna
 		_animacion.play(_con_la_pierna, ajustes.mezcla_de_la_patada, velocidad)
+		if empieza:
+			# La cargada sigue desde la pierna atrás, sin volver a coger impulso.
+			_animacion.seek(_animacion.get_animation(_con_la_pierna).length * _patada.recorrido())
+	elif _patada.cargando():
+		# La pierna llega atrás a la vez que la carga, y entonces tiembla.
+		_animacion.play(CARGAS[_con_la_pierna], _patada.ajustes.tiempo_de_carga, 1.0 if _patada.cargada() else 0.0)
 	elif rapidez <= QUIETO:
 		_animacion.play(&"quieto", ajustes.mezcla_de_animaciones)
 	elif aguante.esprintando():

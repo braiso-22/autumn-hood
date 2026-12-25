@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/personaje.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://materiales/ruido.tres" id="2_ruido"]
+[ext_resource type="Material" path="res://materiales/bailarin/tinta.tres" id="3_tinta"]
+
+[resource]
+next_pass = ExtResource("3_tinta")
+shader = ExtResource("1_shader")
+shader_parameter/ruido = ExtResource("2_ruido")
+shader_parameter/rugosidad = 0.6
+shader_parameter/pelusa = 0.3
+shader_parameter/grano = 0.03
+shader_parameter/claridad = 0.85

@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://escenas/rocas/penasco_b.tscn" id="44_penasco_b"]
 [ext_resource type="PackedScene" path="res://escenas/rocas/risco_a.tscn" id="45_risco_a"]
 [ext_resource type="PackedScene" path="res://escenas/rocas/risco_b.tscn" id="46_risco_b"]
+[ext_resource type="Script" path="res://scripts/porteria.gd" id="porteria"]
+[ext_resource type="PackedScene" path="res://escenas/bailarin.tscn" id="bailarin"]
 [ext_resource type="PackedScene" path="res://escenas/arboles/arbusto.tscn" id="21_arbusto"]
 [ext_resource type="PackedScene" path="res://escenas/arboles/arbusto_ancho.tscn" id="22_arbusto_ancho"]
 [ext_resource type="PackedScene" path="res://escenas/arboles/arbusto_rosa.tscn" id="23_arbusto_rosa"]
@@ -35,6 +37,7 @@
 [ext_resource type="PackedScene" path="res://escenas/interfaz/aviso_de_patada.tscn" id="55_aviso_patada"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_correr.tscn" id="56_correr"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_combinar.tscn" id="57_combinar"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_del_bailarin.tscn" id="susurro_bailarin"]
 [ext_resource type="Script" path="res://scripts/siesta.gd" id="58_siesta"]
 [ext_resource type="Script" path="res://scripts/requisito.gd" id="60_requisito"]
 [ext_resource type="Script" path="res://scripts/salida.gd" id="61_salida"]
@@ -43,6 +46,12 @@
 [ext_resource type="Material" path="res://materiales/suelo/tierra.tres" id="64_tierra"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/aviso_de_moverse.tscn" id="59_moverse"]
 [ext_resource type="PackedScene" path="res://escenas/farolillo.tscn" id="farolillo"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_porteria_izquierda"]
+size = Vector3(1.3, 0.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_porteria_derecha"]
+size = Vector3(1.3, 0.55, 0.5)
 
 [sub_resource type="Curve3D" id="Curve3D_claro"]
 _data = {
@@ -176,6 +185,9 @@ jugador = NodePath("../../Jugador")
 [node name="SusurroDeCombinar" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("57_combinar")]
 jugador = NodePath("../../Jugador")
 
+[node name="SusurroDelBailarin" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("susurro_bailarin")]
+jugador = NodePath("../../Jugador")
+
 [node name="AvisoDeMoverse" parent="Exterior/Interfaz" node_paths=PackedStringArray("camara", "jugador") instance=ExtResource("59_moverse")]
 camara = NodePath("../../Camara")
 jugador = NodePath("../../Jugador")
@@ -252,6 +264,34 @@ transform = Transform3D(0.799, 0, 0.357, 0, 0.875, 0, -0.357, 0, 0.799, 13.42, -
 
 [node name="RocaA5" parent="Rocas" instance=ExtResource("40_roca_a")]
 transform = Transform3D(0.478, 0, -0.808, 0, 0.939, 0, 0.808, 0, 0.478, -13.586, -0.113, -0.38)
+
+[node name="Porterias" type="Node3D" parent="."]
+
+[node name="Izquierda" type="Area3D" parent="Porterias"]
+transform = Transform3D(0.8064, 0, 0.5914, 0, 1, 0, -0.5914, 0, 0.8064, -9.35, 0.4, 8.15)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("porteria")
+
+[node name="Hueco" type="CollisionShape3D" parent="Porterias/Izquierda"]
+shape = SubResource("BoxShape3D_porteria_izquierda")
+
+[node name="BailarinIzquierda" parent="Porterias" instance=ExtResource("bailarin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 1.03, 7.7)
+
+[node name="Derecha" type="Area3D" parent="Porterias"]
+transform = Transform3D(0.8321, 0, -0.5547, 0, 1, 0, 0.5547, 0, 0.8321, 10.15, 0.275, 12.7)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("porteria")
+
+[node name="Hueco" type="CollisionShape3D" parent="Porterias/Derecha"]
+shape = SubResource("BoxShape3D_porteria_derecha")
+
+[node name="BailarinDerecha" parent="Porterias" instance=ExtResource("bailarin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 1.2, 12.2)
 
 [node name="Muralla" type="Node3D" parent="."]
 
@@ -762,6 +802,16 @@ despejado = Array[Rect2]([Rect2(-1.11, -4.40, 4.20, 0.8), Rect2(-0.74, -5.20, 4.
 [connection signal="se_cumple" from="Casita/Pomo/LlevarLaLlave" to="Casita/Pomo/Salida" method="salir"]
 [connection signal="finished" from="Casita/Pomo/Golpes" to="Exterior/Jugador" method="liberar"]
 [connection signal="recogido" from="Llave/Recogible" to="Exterior/Jugador" method="guardar"]
+[connection signal="gol" from="Porterias/Izquierda" to="Porterias/BailarinIzquierda" method="salir"]
+[connection signal="aparece" from="Porterias/BailarinIzquierda" to="Exterior/Interfaz/SusurroDelBailarin" method="mostrar"]
+[connection signal="baila" from="Porterias/BailarinIzquierda" to="Exterior/Jugador/Modelo/Encapuchado/Skeleton3D/Cabeceo" method="empezar"]
+[connection signal="se_va" from="Porterias/BailarinIzquierda" to="Exterior/Interfaz/SusurroDelBailarin" method="acabar"]
+[connection signal="se_va" from="Porterias/BailarinIzquierda" to="Exterior/Jugador/Modelo/Encapuchado/Skeleton3D/Cabeceo" method="parar"]
+[connection signal="gol" from="Porterias/Derecha" to="Porterias/BailarinDerecha" method="salir"]
+[connection signal="aparece" from="Porterias/BailarinDerecha" to="Exterior/Interfaz/SusurroDelBailarin" method="mostrar"]
+[connection signal="baila" from="Porterias/BailarinDerecha" to="Exterior/Jugador/Modelo/Encapuchado/Skeleton3D/Cabeceo" method="empezar"]
+[connection signal="se_va" from="Porterias/BailarinDerecha" to="Exterior/Interfaz/SusurroDelBailarin" method="acabar"]
+[connection signal="se_va" from="Porterias/BailarinDerecha" to="Exterior/Jugador/Modelo/Encapuchado/Skeleton3D/Cabeceo" method="parar"]
 
 [editable path="Casita/Carta"]
 [editable path="Llave"]

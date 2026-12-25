@@ -523,7 +523,7 @@ y la base de los que vengan, también contra los bichos.
 - Porqué: aprovecha el sprint y no hay nada nuevo que aprender.
 - Sin esprintar, la pelota sale alta y corta: unos 2 m parado, 3 andando y 5 a la carrera; esprintando, más de 17. Lo pidió el usuario, y
   así vuelve menos contra el personaje al chutar cerca de una pared.
-- Descartado: siempre la misma fuerza; cargarla manteniendo la tecla.
+- Descartado: siempre la misma fuerza; cargarla manteniendo la tecla de patear. Desde la D178 también se carga quieto, con la de correr.
 
 **D25. El golpe es exagerado.** Al acertar suena seco y fuerte, el juego se congela como mucho una décima de segundo, la cámara tiembla un
 poco y la pelota se aplasta. Todo crece con la fuerza, así que un toque parado casi no se nota.
@@ -610,9 +610,9 @@ esconden, y ese rato no cuenta. Si nada los quita antes, se van a los 12 s.
 | Mensaje | Sale | Se va |
 |---|---|---|
 | «Mantén [Mayús] y el viento correrá contigo.» | tras leer la carta, 1 s después de apartarse de la puerta, si no se ha corrido todavía | al esprintar |
-| «Prueba a patear mientras corres.» | 30 s después de que se haya ido la tecla J (D70) y se haya corrido alguna vez, en cualquier orden, si no se ha dado un castañazo a la pelota | al dar el castañazo |
+| «Mantén [Espacio] y patea, corriendo o quieto.» | 30 s después de que se haya ido la tecla J (D70) y se haya corrido alguna vez, en cualquier orden, si no se ha dado un castañazo a la pelota | al dar el castañazo |
 
-- Porqué: lo pidió el usuario, y la segunda frase es suya. El castañazo, que solo suena corriendo, se descubre probando; si
+- Porqué: lo pidió el usuario. El castañazo se descubre probando; si
   se tarda, la pista ya lo dice claro.
 - El segundo espera a que ya se haya corrido: si no, a quien juega con la pelota antes de leer la carta le hablaba de correr sin saber que se puede.
   Lo pidió el usuario tras probarlo.
@@ -621,6 +621,7 @@ esconden, y ese rato no cuenta. Si nada los quita antes, se van a los 12 s.
   Con la D167 ya no pasa, salvo que se ponga la misma tecla para las dos cosas.
 - Descartado, tras probarlo: las dos frases en un solo mensaje, al irse la tecla J o después de la carta.
 - Descartado, tras probarlo: «Igual puedes probar a combinarlo a ver qué pasa» a los 20 s. Pasado tanto rato, ya no se sabía a qué se refería.
+- Descartado, desde que se puede cargar quieto (D181): «Prueba a patear mientras corres.»
 - Descartado: «Dicen que, con él a la espalda, un golpe de [J] despierta al bosque», que daba la tecla.
 
 **D73. El mensaje va sobre una franja oscura con trama de cómic**: rayas a tinta que engordan hacia abajo hasta casi cerrarse. Es
@@ -735,12 +736,219 @@ sequenceDiagram
 - **Cada patada borra la velocidad que llevara la pelota**, para que la misma patada la mande siempre igual de lejos.
 - **Topes invisibles:** los choques de los arbustos, el buzón y la jardinera acababan en plano a 1,5 o 2 m, y la pelota podía quedarse encima.
   Ahora suben hasta 16 m, como los de D33.
-- **Detrás de la casita:** quedaba un pasillo de medio metro hasta el borde donde cabía la pelota, pero no el personaje. El choque de la casita
 - **El muro del borde es macizo.** Era una lámina, y al apretar la pelota contra ella la atravesaba: rodaba por fuera de los arbustos sin
   poder recuperarla. Ahora tiene un metro de grosor hacia fuera, y cada trozo se ensancha para que nada se quede encajado entre dos. Por
   dentro el límite no se ha movido. Vale también para el camino del bosque, que usa el mismo `Borde`.
+- **Detrás de la casita:** quedaba un pasillo de medio metro hasta el borde donde cabía la pelota, pero no el personaje. El choque de la casita
   llega ahora hasta más allá del borde. Revisados todos los sitios del claro, no queda ninguno donde no se pueda recuperar.
 - La pelota sale de `fuentes/pelota/pelota.py` y los sonidos de `fuentes/sonidos/patada.py`.
+
+## Patada cargada
+
+Intención: [0039](intenciones/0039-patada-cargada.md). Estado: implementado y aprobado por el usuario.
+
+Quieto y manteniendo la tecla de correr, el personaje echa una pierna atrás. Si entonces se patea, sale un castañazo sin haber corrido.
+
+### Decisiones
+
+**D178. El castañazo también se da quieto: se mantiene la tecla de correr y se patea.** Amplía la D24.
+- Porqué: lo pidió el usuario al ver jugar a su padre. Correr, apuntar y patear a la vez es difícil para quien no se maneja con WASD.
+- La regla es una sola, quieto o en marcha: correr y patear es un castañazo. Patear sin más responde al instante, como hasta ahora.
+- Son las teclas que haya puestas para esas dos acciones, sean las que sean (D164).
+- Descartado: mantener la de patear y chutar al soltarla, porque retrasaría la patada floja.
+
+**D179. Si se pulsa una dirección, baja la pierna y echa a andar o a correr**, y la carga se pierde.
+- Porqué: nunca se queda clavado delante de un castañito que embiste.
+- Descartado: girar en el sitio para apuntar.
+
+**D180. Una patada fuerte que no da a nada suena a viento rasposo y con más fuerza.** La floja sigue con su silbido suave (D29).
+- También al fallar esprintando.
+- Porqué: lo pidió el usuario. Se nota que era de las fuertes aunque no acierte.
+
+**D181. Lo enseña el susurro que ya hay para combinar** (D72), con una frase que vale para las dos formas: «Mantén [Espacio] y patea, corriendo o
+quieto.», con la tecla que haya puesta.
+- Descartado: otro susurro aparte; ninguna pista.
+
+**D182. Cargar gasta aguante, al mismo ritmo que esprintar.** Mientras se mantiene la pierna atrás el círculo baja. Si se agota, la baja, y con el
+círculo gris no se puede cargar.
+- Porqué: lo pidió el usuario. Mantener la tecla de correr cuesta siempre lo mismo, y no se puede esperar cargado sin fin.
+- Un castañazo recién cargado gasta un 10 % del círculo.
+- Descartado: que cargar fuera gratis.
+
+**D183. La carga tarda 0,4 s y da la misma fuerza que esprintando.** Vale para todo lo que pide un castañazo, también contra el gigante (D138). Si se patea
+antes de que la pierna llegue atrás, la patada espera y sale fuerte, aunque ya se hayan soltado las teclas.
+- Porqué: quien pulsa las dos teclas casi a la vez también quiere la fuerte.
+- Si en esa espera se echa a andar, sale como las de andar.
+- Si lo derriban, pierde la carga y hay que volver a pulsar.
+- Cuando está lista, la pierna tiembla un poco.
+
+### Cómo va la carga
+
+```mermaid
+stateDiagram-v2
+    [*] --> Normal
+    Normal --> Cargando : quieto y manteniendo correr
+    Cargando --> Lista : la pierna llega atrás
+    Cargando --> Normal : suelta correr, se mueve, se cansa o lo derriban
+    Lista --> Normal : suelta correr, se mueve, se cansa o lo derriban
+    Cargando --> Pateando : ya había pateado y la pierna llega atrás
+    Lista --> Pateando : patear
+    Pateando --> Normal : acaba la patada
+```
+
+### Clases
+
+```mermaid
+classDiagram
+    class Jugador {
+        <<CharacterBody3D>>
+        decide si puede cargar
+    }
+    class Patada {
+        <<Area3D>>
+        +cargar(delta)
+        +descargar()
+        +cargando() bool
+        +cargada() bool
+        +pendiente() bool
+        +dar(fuerza)
+        acertada(fuerza)
+        fallada(fuerza)
+    }
+    class AjustesPatada {
+        <<Resource>>
+        tiempo de carga
+    }
+    class Aguante {
+        <<RefCounted>>
+        +avanzar(delta, esprintar, cargar)
+    }
+    class Silbido {
+        <<AudioStreamPlayer3D>>
+        +sonar(fuerza)
+    }
+    Jugador *-- Patada
+    Patada --> AjustesPatada
+    Patada --> Silbido : fallada
+    Jugador *-- Aguante
+```
+
+- `Jugador` sabe si está quieto y qué teclas se pulsan; `Patada`, cuánto lleva cargado. Lo golpeable no se entera de nada: le llega un castañazo como los demás.
+- `fallada` pasa a decir la fuerza, como `acertada`, y `Silbido` elige el sonido.
+- Animación nueva para cada pierna, en `fuentes/encapuchado/esqueleto.py`. La patada sigue desde la pierna ya atrás, sin volver a coger impulso.
+- El viento rasposo sale de `fuentes/sonidos/patada.py`, como el silbido.
+
+### Lo que hizo falta al implementarlo
+
+- **La capa tapaba la pierna.** Al cargar, el faldón de atrás se recoge hacia el lado de la pierna de apoyo, y el pie se ve desde la cámara del juego.
+
+## Gol entre las piedras
+
+Intención: [0040](intenciones/0040-gol-entre-las-piedras.md). Estado: implementado y aprobado por el usuario.
+
+Un secreto del claro: si la pelota pasa entre dos piedras juntas, suena un «siuu» y un bicho rojo sale a bailar encima.
+
+### Decisiones
+
+**D184. Es gol cuando la pelota cruza de un lado al otro entre las dos piedras de una pareja.** En el claro hay dos parejas, una a cada lado, y valen las
+dos.
+- Porqué: lo pidió el usuario.
+- Si asoma y vuelve por donde ha venido, no cuenta. Si pasa por encima, tampoco.
+- Vale cualquier patada, y también empujarla andando.
+- Se repite con cada gol, pero si se marca otro mientras baila no pasa nada.
+
+**D185. Las piedras se quedan donde están.** Los huecos son de 63 y 72 cm, y la pelota mide 40.
+- Porqué: lo decidió el usuario. Es un secreto, y nada delata que sean porterías.
+- Descartado: separarlas a 1 m para que fuera más fácil.
+
+**D186. El bicho es el del dibujo que dio el usuario, en 3D**: rojo, con dos pinzas dentadas en la cabeza, ojos y caparazón morados, cuatro patas y dos brazos
+en alto. Lleva un contorno negro fino, como de tinta.
+- Porqué: lo decidió el usuario. Si no le convence, dará el GIF del que sale.
+- Descartado: adaptarlo al estilo de los castañitos; un recorte plano de papel.
+
+**D187. Después del «siuu» baila con música electrónica marchosa**, house a unos 128 golpes por minuto, durante cuatro compases: 7,5 segundos. Al acabar se
+esconde detrás de las piedras.
+- Manda un bajo machacón en 3-3-2, siempre en la misma nota, que se va abriendo y ensuciando. Solo cambia de nota al final, para rematar. El bombo va a
+  negras, que es lo que sigue el baile. No hay melodía, solo un acorde seco cada dos compases.
+- Con cada golpe menea el culo hacia un lado y barre con los dos brazos hacia el mismo, uno estirado y el otro doblado por el codo. En la segunda mitad menea el
+  culo al doble de velocidad.
+- Porqué: lo pidió el usuario.
+- Descartado, tras probarlo: una musiquilla de maracas, palmas y marimba, que sonaba a niños; la primera electrónica, con más melodía y
+  un bajo que cambiaba de nota en cada compás. Que bailara en silencio.
+
+**D188. El «siuu» es propio, hecho por ordenador**, con la forma del meme: la ese, un tono que sube de golpe y una u larga que cae, con un coro detrás.
+- Porqué: el juego y sus releases son públicos.
+- Descartado: sacar de YouTube el de Cristiano Ronaldo, que era lo que quería el usuario. Es una grabación ajena con la voz de una persona real.
+- Se puede cambiar por uno que grabe el usuario, poniéndolo en `assets/sonidos/siu.wav`.
+
+**D189. Sale de un salto desde detrás de la piedra más alta, gira en el aire y cae encima con los brazos abiertos**, justo con el «siuu».
+- Porqué: el guiño a la celebración se entiende por el gesto.
+- No se le puede patear, y ningún aviso cuenta que existe hasta que sale.
+
+**D190. Al caer sale el susurro «¡¡Ostras!! ¡Un bicho que baila!»**, y se va cuando el bicho se esconde. Sale con cada gol, como el baile.
+- Porqué: lo pidió el usuario.
+- Si hay otro susurro en pantalla, espera a que se vaya, como todos (D74). Por eso se repite: si no, el primero se podría perder.
+
+**D191. Mientras suena la música, el personaje mueve la cabeza al ritmo**: la baja en cada golpe del bombo y acompaña un poco con los hombros.
+- Porqué: lo pidió el usuario.
+- Lo hace `Cabeceo`, un nodo en el esqueleto como `Cabizbajo` (D85), por encima de la animación que haya. Así cabecea igual andando, chutando o cansado.
+- No sabe nada del bicho: empieza y para con señales. Si suenan las dos parejas a la vez, sigue hasta que acaba la última.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Porteria {
+        <<Area3D>>
+        gol()
+    }
+    class Bailarin {
+        <<Node3D>>
+        +salir()
+        aparece()
+        baila()
+        se_va()
+    }
+    class Pelota {
+        <<RigidBody3D>>
+    }
+    Porteria ..> Pelota : por qué lado entra y por cuál sale
+    Porteria --> Bailarin : gol
+    Bailarin --> Susurro : aparece, se_va
+    Bailarin --> Cabeceo : baila, se_va
+```
+
+- `Porteria` es una zona en el hueco de cada pareja. Solo sabe si la pelota ha cruzado, no lo que pasa después.
+- `Bailarin` es una escena con el modelo, sus animaciones, el «siuu» y la música. Hay uno por pareja, escondido hasta que lo llaman.
+
+### Un gol
+
+```mermaid
+sequenceDiagram
+    participant B as Pelota
+    participant P as Porteria
+    participant D as Bailarin
+    participant S as Susurro
+    participant C as Cabeceo
+    B->>P: entra por un lado
+    B->>P: sale por el otro
+    P->>D: gol
+    D->>D: salta a la piedra, «siuu»
+    D->>S: aparece
+    D->>C: baila
+    D->>D: baila 7,5 s con la música
+    D->>S: se va
+    D->>C: se va
+    D->>D: se esconde
+```
+
+### Lo que hizo falta al implementarlo
+
+- **El lado de entrada se mira por la dirección de la pelota, no por su sitio.** De un castañazo, cuando llega el aviso de que ha entrado ya ha pasado del medio,
+  y el gol no contaba.
+- La zona de cada portería no llega más arriba que la piedra más baja de la pareja.
+- El modelo sale de `fuentes/bailarin/bailarin.py` y los sonidos, de `fuentes/sonidos/gol.py`. Un golpe de la música son 14 fotogramas del baile.
+- El contorno de tinta es una segunda pasada del material, `materiales/bailarin/tinta.tres`.
 
 ## Bichos del bosque: el castañito
 

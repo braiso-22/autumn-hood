@@ -74,6 +74,12 @@ def anima(rig):
         pon(fr,'torso',[(X,g(k(0,12,-6,-2,0))),(Z,m*g(k(0,-14,20,14,0)))]); pon(fr,'cabeza',[(X,g(k(-9,-24,6,0,-9))),(Z,m*g(k(0,14,-24,-16,0)))])
         pon(fr,'capa_atras',[(X,g(k(0,-4,30,34,0)))]); pon(fr,'capa_cola',[(X,g(k(0,-8,26,36,0)))]); pon(fr,'cabo',[(X,g(k(0,12,-18,-10,0)))])
         for s,l in LADOS: q=-s*m; pon(fr,'brazo.'+l,[(X,g(k(0,-34,46,34,0)*q)),(Y,s*g(k(0,18,30,24,0)))]); pon(fr,'capa.'+l,[(X,g(k(0,0,14,16,0))),(Y,-s*g(k(0,6,16,12,0)))])
+    def carga(fr,t,L): # la pierna L atras del todo, lista para la patada fuerte y temblando un poco. Es el impulso de la patada (su fotograma 2, pierna_atras en ajustes_patada.gd) mas exagerado, y levanta la capa para que asome el pie
+        m,O=(1,'I') if L=='D' else (-1,'D'); v=math.sin(3*t); pon(fr,'cadera',[(X,g(14)),(Z,-m*g(16))],loc=(0,.01,-.018))
+        pon(fr,'pierna.'+L,[(X,g(78+3*v)),(Z,m*g(8))],loc=(0,.11,.015)); pon(fr,'pie.'+L,[(X,g(18+4*v))]); pon(fr,'pierna.'+O,[(X,-g(20))],loc=(0,0,0)); pon(fr,'pie.'+O,[(X,g(6))])
+        pon(fr,'torso',[(X,g(17+.7*v)),(Z,-m*g(17))]); pon(fr,'cabeza',[(X,-g(34+.6*v)),(Z,m*g(22))])
+        pon(fr,'capa_atras',[(X,g(58)+g(1.4)*math.sin(3*t-1)),(Z,-m*g(34))]); pon(fr,'capa_cola',[(X,g(16)+g(3)*math.sin(3*t-2)),(Z,-m*g(10))]); pon(fr,'cabo',[(X,g(12)+g(2)*math.sin(3*t-1))])
+        for s,l in LADOS: q=-s*m; pon(fr,'brazo.'+l,[(X,-g(40+1.5*v)*q),(Y,s*g(22))]); pon(fr,'capa.'+l,[(X,-g(16 if l==L else 4)),(Y,-s*g((2 if l==L else 8)+.8*v))])
     def derribo(fr,t): # sin bucle: cae de culo (4), rebota un poco (7), se queda sentado y mareado y se levanta (18 a 24). Lo que dura lo pone derribo_en_el_suelo en ajustes_jugador.tres
         T=(0,4,7,10,17,21,24)
         def k(*v): i=min(max(j for j in range(7) if T[j]<=fr),5); return v[i]+(v[i+1]-v[i])*ss(T[i],T[i+1],fr)
@@ -98,5 +104,6 @@ def anima(rig):
         for s,l in LADOS: pon(fr,'brazo.'+l,[(X,g(k(-26+1.2*math.sin(-.6),-24,-20,26,-14,0))),(Y,s*g(k(2,2,0,-18,-12,0)))]); pon(fr,'capa.'+l,[(X,g(k(10,10,10,12,8,0))),(Y,-s*g(k(20+1.2*math.sin(-.6),20,20,20,8,0)))])
     ATRAS=.08 # lo que se echa hacia atras para apoyarse: el choque del personaje no cabe mas cerca de la roca
     accion('patada_derecha',12,lambda fr,t:patada(fr,'D')); accion('patada_izquierda',12,lambda fr,t:patada(fr,'I'))
+    accion('carga_derecha-loop',12,lambda fr,t:carga(fr,t,'D')); accion('carga_izquierda-loop',12,lambda fr,t:carga(fr,t,'I'))
     accion('derribo',24,derribo); accion('despertar',42,despertar)
     accion('dash-loop',12,dash); accion('quieto-loop',90,quieto); accion('andar-loop',20,andar); accion('dormido-loop',80,dormido)

@@ -20,8 +20,11 @@
 [ext_resource type="Script" path="res://scripts/castanazo.gd" id="16_castanazo"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/punetazo.wav" id="17_punetazo"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/silbido.wav" id="18_silbido"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/ventolera.wav" id="18_ventolera"]
+[ext_resource type="Script" path="res://scripts/silbido.gd" id="18_script_silbido"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/bote_variado.tres" id="19_culetazo"]
 [ext_resource type="Script" path="res://scripts/cabizbajo.gd" id="20_cabizbajo"]
+[ext_resource type="Script" path="res://scripts/cabeceo.gd" id="cabeceo"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/jadeos.tres" id="21_jadeos"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/ronquidos.tres" id="22_ronquidos"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/recoger.wav" id="24_recoger"]
@@ -98,6 +101,9 @@ material_override = ExtResource("9_rowpg")
 [node name="Cabizbajo" type="SkeletonModifier3D" parent="Modelo/Encapuchado/Skeleton3D" node_paths=PackedStringArray("jugador")]
 script = ExtResource("20_cabizbajo")
 jugador = NodePath("../../../..")
+
+[node name="Cabeceo" type="SkeletonModifier3D" parent="Modelo/Encapuchado/Skeleton3D"]
+script = ExtResource("cabeceo")
 
 [node name="Farolillo" type="SkeletonModifier3D" parent="Modelo/Encapuchado/Skeleton3D" node_paths=PackedStringArray("manto", "jugador", "farol", "llama", "luz", "chasquido")]
 script = ExtResource("s_farolillo")
@@ -181,6 +187,10 @@ stream = ExtResource("18_silbido")
 volume_db = -4.0
 unit_size = 14.0
 bus = &"Golpes"
+script = ExtResource("18_script_silbido")
+ajustes = ExtResource("15_ajustes_patada")
+suave = ExtResource("18_silbido")
+rasposo = ExtResource("18_ventolera")
 
 [node name="Culetazo" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("19_culetazo")
@@ -224,6 +234,6 @@ cabeza = NodePath("../Modelo/Encapuchado/Skeleton3D/cabeza")
 
 [connection signal="acertada" from="Patada" to="Patada/Castanazo" method="sonar"]
 [connection signal="jadea" from="Modelo/Encapuchado/Skeleton3D/Cabizbajo" to="Jadeo" method="play"]
-[connection signal="fallada" from="Patada" to="Patada/Silbido" method="play"]
+[connection signal="fallada" from="Patada" to="Patada/Silbido" method="sonar"]
 
 [editable path="Modelo"]

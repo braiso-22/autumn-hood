@@ -45,8 +45,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	var suave := smoothstep(0.0, 1.0, _cuanto)
 	var jadeo := sin(_respiracion * TAU)
 	# Primero los hombros, que arrastran la cabeza.
-	_inclinar(TORSO, (hombros + jadeo_de_los_hombros * jadeo) * suave)
-	_inclinar(CABEZA, (cabeza + jadeo_de_la_cabeza * jadeo) * suave)
+	inclinar(get_skeleton(), TORSO, (hombros + jadeo_de_los_hombros * jadeo) * suave)
+	inclinar(get_skeleton(), CABEZA, (cabeza + jadeo_de_la_cabeza * jadeo) * suave)
 
 
 ## Empieza cada vez soltando el aire. Mientras se endereza ya no jadea, aunque la cabeza acabe el vaivén.
@@ -60,8 +60,7 @@ func _respirar(delta: float) -> void:
 
 
 ## Hacia delante, según mira el personaje.
-func _inclinar(hueso: StringName, angulo: float) -> void:
-	var esqueleto := get_skeleton()
+static func inclinar(esqueleto: Skeleton3D, hueso: StringName, angulo: float) -> void:
 	var cual := esqueleto.find_bone(hueso)
 	var pose := esqueleto.get_bone_global_pose(cual)
 	pose.basis = Basis(Vector3.RIGHT, angulo) * pose.basis

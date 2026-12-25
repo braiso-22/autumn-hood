@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bailarin.gd" id="1_bailarin"]
+[ext_resource type="PackedScene" path="res://assets/bailarin/bailarin.glb" id="2_modelo"]
+[ext_resource type="Material" path="res://materiales/bailarin/bicho.tres" id="3_bicho"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/siu.wav" id="4_siu"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/marcha.wav" id="5_musica"]
+
+[node name="Bailarin" type="Node3D" node_paths=PackedStringArray("animacion", "grito", "musica")]
+script = ExtResource("1_bailarin")
+animacion = NodePath("Modelo/AnimationPlayer")
+grito = NodePath("Grito")
+musica = NodePath("Musica")
+
+[node name="Modelo" parent="." instance=ExtResource("2_modelo")]
+
+[node name="bicho" parent="Modelo/Bailarin/Skeleton3D" index="0"]
+layers = 3
+material_override = ExtResource("3_bicho")
+
+[node name="LuzPropia" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.5, 1.6)
+light_color = Color(1, 0.9019608, 0.76862746, 1)
+light_energy = 1.7
+light_specular = 0.0
+light_cull_mask = 2
+omni_range = 3.5
+
+[node name="Grito" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+stream = ExtResource("4_siu")
+unit_size = 14.0
+bus = &"Efectos"
+
+[node name="Musica" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+stream = ExtResource("5_musica")
+volume_db = -8.0
+unit_size = 14.0
+bus = &"Efectos"
+
+[editable path="Modelo"]

@@ -1,7 +1,7 @@
 class_name Aguante
 extends RefCounted
-## Regla del sprint: se gasta mientras se esprinta y se recupera al dejarlo. Si se gasta del todo,
-## durante un rato no se puede esprintar aunque se esté recuperando. No sabe nada de teclas ni de nodos.
+## Regla del sprint y de cargar la patada: se gasta mientras se esprinta o se carga y se recupera al dejarlo. Si se gasta del todo,
+## durante un rato no se puede ninguna de las dos aunque se esté recuperando. No sabe nada de teclas ni de nodos.
 
 var _ajustes: AjustesJugador
 var _queda := 1.0
@@ -26,11 +26,11 @@ func cansado() -> bool:
 	return _descanso > 0.0
 
 
-func avanzar(delta: float, quiere_esprintar: bool) -> void:
+func avanzar(delta: float, quiere_esprintar: bool, quiere_cargar := false) -> void:
 	_descanso = maxf(_descanso - delta, 0.0)
 	_esprintando = quiere_esprintar and not cansado()
 	var gasto := delta / _ajustes.sprint_duracion
-	if not _esprintando:
+	if cansado() or not (quiere_esprintar or quiere_cargar):
 		_queda = minf(_queda + gasto / _ajustes.sprint_lentitud_al_recuperar, 1.0)
 		return
 	_queda = maxf(_queda - gasto, 0.0)
