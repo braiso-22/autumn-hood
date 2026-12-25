@@ -1,6 +1,7 @@
 class_name AvisoDeMoverse
 extends Control
-## Enseña a moverse: si al empezar pasa un rato sin que nadie haga nada, saca la cruceta WASD al lado del personaje.
+## Enseña a moverse: si al empezar pasa un rato sin que nadie haga nada, saca la cruceta WASD al lado del personaje, o un stick
+## si se juega con mando.
 ## Se va para siempre en cuanto ya no hace falta.
 
 @export var camara: Camera3D
@@ -16,6 +17,14 @@ extends Control
 var _tiempo := 0.0
 var _abierto := 0.0
 var _acabado := false
+
+@onready var _cruceta: Control = %Cruceta
+@onready var _stick: Control = %Stick
+
+
+func _ready() -> void:
+	Controles.cambiados.connect(_segun_con_que_se_juegue)
+	_segun_con_que_se_juegue()
 
 
 func acabar() -> void:
@@ -35,6 +44,11 @@ func _process(delta: float) -> void:
 	modulate.a = _abierto
 	scale = Vector2.ONE * lerpf(0.4, 1.0, ease(_abierto, 0.4))
 	position = camara.unproject_position(_sitio())
+
+
+func _segun_con_que_se_juegue() -> void:
+	_cruceta.visible = not Controles.con_mando()
+	_stick.visible = Controles.con_mando()
 
 
 func _sitio() -> Vector3:

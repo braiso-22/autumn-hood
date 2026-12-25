@@ -1,6 +1,7 @@
 class_name FilaDeControl
 extends Button
 ## Una acción y su tecla. Al pulsarla espera la siguiente tecla o botón del ratón y se lo pone. Escape la deja como estaba.
+## Jugando con mando enseña su botón, y no se cambia.
 
 @export var accion: StringName
 @export var nombre: String
@@ -13,7 +14,8 @@ extends Button
 func _ready() -> void:
 	_nombre.text = nombre
 	_tecla.accion = accion
-	pressed.connect(_escuchar.bind(true))
+	pressed.connect(func() -> void: _escuchar(not Controles.con_mando()))
+	Controles.cambiados.connect(_escuchar.bind(false))
 	_escuchar(false)
 
 

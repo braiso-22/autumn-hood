@@ -210,13 +210,14 @@ Por decidir
 
 | Acción | Teclado y ratón | Mando |
 |---|---|---|
-| Moverse | WASD | Por decidir |
-| Usar cosas | E | Por decidir |
-| Esprintar | Espacio | Por decidir |
-| Patada | Clic izquierdo | Por decidir |
+| Moverse | WASD | Stick izquierdo o cruceta |
+| Usar cosas | E | Derecho del rombo |
+| Esprintar | Espacio | Izquierdo del rombo |
+| Patada | Clic izquierdo | Abajo del rombo |
 | Acciones futuras | Por decidir | Por decidir |
-| Inventario | H | Por decidir |
-| Zoom | Rueda, trackpad, + y − | Por decidir |
+| Inventario | H | Arriba del rombo |
+| Zoom | Rueda, trackpad, + y − | Los de atrás |
+| Pausa | Escape | Start |
 
 - **Siempre en pantalla:**
 - **Solo cuando hace falta:**

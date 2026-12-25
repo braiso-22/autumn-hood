@@ -58,6 +58,7 @@ func temblar(fuerza: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_zoom.acercar(Input.get_axis(&"alejar", &"acercar") * ajustes.por_segundo * delta)
 	_zoom.avanzar(delta, objetivo.parado())
 	_colocarse(_sacudida(delta))
 
@@ -81,11 +82,6 @@ func _sacudida(delta: float) -> Vector3:
 
 ## Parte del recorrido del zoom que pide un gesto; en negativo, aleja. Cero si no es un gesto de zoom.
 func _lo_que_acerca(evento: InputEvent) -> float:
-	# Con la tecla mantenida se sigue moviendo.
-	if evento.is_action_pressed(&"acercar", true):
-		return ajustes.por_muesca
-	if evento.is_action_pressed(&"alejar", true):
-		return -ajustes.por_muesca
 	if evento is InputEventMouseButton and evento.is_pressed():
 		var boton: InputEventMouseButton = evento
 		match boton.button_index:

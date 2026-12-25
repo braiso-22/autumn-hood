@@ -2371,6 +2371,137 @@ sequenceDiagram
 - El desenfoque es `shaders/desenfoque.gdshader`. En la web sale menos borroso, y allí parte de una imagen más reducida.
 - En `controles.cfg` se guardan números y no eventos de Godot, porque un archivo con objetos podría traer código dentro.
 
+## Jugar con mando
+
+Intención: [0044](intenciones/0044-jugar-con-mando.md). Estado: implementado, a falta de probarlo con un mando de verdad.
+
+Todo el juego, menús incluidos, se puede jugar con un mando. El teclado y el ratón siguen funcionando, sin elegir nada en ningún sitio.
+
+### Decisiones
+
+**D204. Este es el reparto de botones.** Se nombran por su sitio, porque las letras cambian de un mando a otro.
+
+| Botón | En el juego | En los menús |
+|---|---|---|
+| Stick izquierdo | Andar | Moverse por las opciones |
+| Izquierdo | Correr, manteniéndolo | |
+| Abajo | Castañazo | Volver |
+| Derecho | Usar y hablar | Aceptar |
+| Arriba | Inventario | |
+| De atrás, a la derecha | Acercar | |
+| De atrás, a la izquierda | Alejar | |
+| Start | Pausa | Seguir, o volver de una lista |
+
+- Porqué: lo decidió el usuario. Correr y patear están juntos, y un solo pulgar mantiene uno y pulsa el otro para el castañazo cargado (D178).
+- Descartado: correr con los gatillos; el zoom en el stick derecho.
+
+**D205. En los menús acepta el botón derecho y vuelve el de abajo.**
+- Porqué: el botón que habla y usa cosas es también el que acepta, en todo el juego. Es como en Nintendo.
+- Descartado: aceptar con el de abajo, como en Xbox y PlayStation, porque los diálogos irían con un botón y los menús con otro.
+
+**D206. Los botones se dibujan por su posición: cuatro círculos en rombo con el que toca relleno.** Amplía la D169.
+- Porqué: vale para cualquier mando y no hay que saberse las letras. Es la misma idea que el ratón con su botón marcado.
+- Descartado: las letras de Xbox, que en un mando de Nintendo están cambiadas de sitio; dibujar los de cada marca, porque no todos los mandos se reconocen.
+
+**D207. Los botones del mando no se cambian, por ahora.** Con el mando en la mano, la lista de controles enseña los suyos y solo se mira.
+- Porqué: es más sencillo para quien empieza, y se puede ampliar después.
+- Las teclas se siguen cambiando como siempre (D164).
+- Descartado: una tecla y un botón por acción, los dos cambiables.
+
+**D208. Se dibuja la tecla o el botón de lo último que se ha tocado**, y cambia al momento.
+- Porqué: no hay nada que elegir, y se puede pasar del teclado al mando a media partida.
+- Mover el ratón no cuenta, ni un stick que se queda un poco torcido al soltarlo, porque puede ser sin querer.
+
+**D209. Los de atrás son los dos de cada lado, el botón y el gatillo, y la cruceta también sirve para andar.**
+- Porqué: no hay que distinguirlos ni saber cuál es cuál. Se dibuja solo el lado.
+
+**D210. Mantener acercar o alejar mueve la cámara de seguido, con el mando y con las teclas.** Cambia la D168: antes las teclas iban a saltos.
+- Porqué: un botón del mando no se repite solo al mantenerlo, y así la regla es la misma para los dos. La rueda y el trackpad siguen igual.
+- La rapidez es `por_segundo`, en `AjustesCamara`. Con el gatillo, según lo apretado que esté.
+
+**D211. Si se desconecta el mando con el que se juega, la partida se para** y sale el menú.
+- Porqué: suele ser que se ha quedado sin batería, y el personaje no se queda solo delante de un castañito.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Controles {
+        <<autoload>>
+        +con_mando() bool
+        +tecla_de(accion) InputEvent
+        +boton_de(accion) InputEvent
+        +cambiar(accion, tecla)
+        cambiados()
+        mando_perdido()
+    }
+    class Teclas {
+        <<RefCounted>>
+        solo teclado y ratón, como hasta ahora
+    }
+    class TeclaDeAccion {
+        <<Control>>
+        +StringName accion
+    }
+    class Raton {
+        <<Control>>
+    }
+    class BotonDeMando {
+        <<Control>>
+        el rombo, los de atrás o el stick
+    }
+    class FilaDeControl {
+        <<Control>>
+    }
+    class AvisoDeMoverse {
+        <<Control>>
+    }
+    class Pausa {
+        <<Node>>
+    }
+    Controles *-- Teclas
+    Controles --> InputMap : cambia la tecla y respeta el botón
+    TeclaDeAccion --> Controles : con_mando, cambiados
+    TeclaDeAccion *-- Raton
+    TeclaDeAccion *-- BotonDeMando
+    FilaDeControl *-- TeclaDeAccion
+    FilaDeControl --> Controles : con mando no se cambia
+    AvisoDeMoverse --> Controles : la cruceta o el stick
+    Pausa --> Controles : mando_perdido
+```
+
+- Los botones de serie van en las acciones de `project.godot`, junto a la tecla. El jugador, los diálogos y el inventario no cambian: ya preguntan por acciones.
+- Al poner una tecla, `Controles` quita solo la que había y respeta el botón.
+- `TeclaDeAccion` se redibuja con `cambiados`, que avisa también al pasar del teclado al mando. Los avisos y los susurros cambian solos.
+- La pausa tiene su acción, `pausa`, con Escape y Start. Con la de volver, `ui_cancel`, que en el mando es el botón de abajo, cada patada abriría el menú.
+- Godot no trae ningún botón de mando para aceptar ni para volver en los menús, así que `ui_accept` y `ui_cancel` están en `project.godot`. Moverse por
+  ellos con el stick sí viene hecho.
+
+### Del teclado al mando
+
+```mermaid
+sequenceDiagram
+    actor J as Quien juega
+    participant Controles
+    participant Tecla as TeclaDeAccion
+    participant Jugador
+    Note over Tecla: junto a la pelota se ve un ratón
+    J->>Controles: mueve el stick
+    Controles->>Controles: ahora se juega con mando
+    Controles-->>Tecla: cambiados
+    Note over Tecla: se ve el rombo con el de abajo relleno
+    J->>Jugador: botón de abajo
+    Jugador->>Jugador: patada
+```
+
+### Lo que hizo falta al implementarlo
+
+- **`Controles` mira lo que se toca en la ventana, antes que nadie.** Si no, no se enteraría de lo que se quedan el inventario o una fila que espera tecla.
+- **Una fila que espera tecla deja de esperar si se coge el mando.**
+- **Con el mando se esconden «Ajustes del creador» y «Como al principio»**, que solo cambian teclas.
+- `AvisoDeMoverse` cambia la cruceta WASD por un stick con cuatro flechas.
+- Con el stick a medias el personaje anda más despacio, sin haber tenido que hacer nada.
+
 ## Menú de sonido
 
 Intención: [0037](intenciones/0037-menu-de-sonido.md). Estado: implementado y aprobado por el usuario.

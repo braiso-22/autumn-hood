@@ -4,6 +4,7 @@
 [ext_resource type="StyleBox" path="res://configuracion/tecla.tres" id="2_estilo"]
 [ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="3_tema"]
 [ext_resource type="Script" path="res://scripts/raton.gd" id="4_raton"]
+[ext_resource type="Script" path="res://scripts/boton_de_mando.gd" id="5_mando"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra"]
 draw_center = false
@@ -63,3 +64,19 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("4_raton")
+
+[node name="DelMando" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_override_constants/margin_left = 3
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 3
+
+[node name="BotonDeMando" type="Control" parent="DelMando"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_mando")

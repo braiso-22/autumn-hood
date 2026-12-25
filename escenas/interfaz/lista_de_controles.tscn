@@ -69,6 +69,7 @@ accion = &"alejar"
 nombre = "Alejar"
 
 [node name="Botones" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
 theme_override_constants/separation = 14
 
 [node name="Creador" type="Button" parent="Botones"]

@@ -1,29 +1,51 @@
 extends Node
 ## Las teclas con las que se juega: las aplica al juego y las guarda para la próxima vez. Está siempre cargado, con el nombre «Controles».
-## Las de serie, y las acciones que hay, son las del proyecto.
+## Las de serie, y las acciones que hay, son las del proyecto. Los botones del mando también, y esos no se cambian.
+## Sabe si se está jugando con teclado o con mando: con lo último que se haya tocado.
 
+## Hay que volver a dibujar las teclas: porque son otras, o porque se ha pasado del teclado al mando o al revés.
 signal cambiados
+## Se ha desconectado el mando con el que se jugaba.
+signal mando_perdido
 
 const ARCHIVO := "user://controles.cfg"
 const SECCION := "teclas"
 ## Las acciones de Godot para moverse por los menús, que no se cambian.
 const DE_GODOT := "ui_"
+## Va siempre con Escape, que tampoco se cambia.
+const PAUSA := &"pausa"
+## Lo que hay que mover un stick o un gatillo para dar por hecho que se juega con él. Alguno, suelto, no se queda en el centro.
+const SIN_QUERER := 0.5
+const SIN_MANDO := -1
 ## La rueda no está: acerca y aleja siempre, y no se puede mantener pulsada.
 const BOTONES: Array[MouseButton] = [
 	MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2,
 ]
 
 var _teclas: Teclas
+## El mando con el que se está jugando.
+var _mando := SIN_MANDO
 
 
 func _ready() -> void:
 	var de_serie: Dictionary[StringName, InputEvent] = {}
 	for accion in InputMap.get_actions():
-		if not accion.begins_with(DE_GODOT):
-			de_serie[accion] = InputMap.action_get_events(accion)[0]
+		if not accion.begins_with(DE_GODOT) and accion != PAUSA:
+			de_serie[accion] = _la_primera(accion, false)
 	_teclas = Teclas.new(de_serie)
 	_leer()
 	_aplicar()
+	# Antes que nadie, para enterarse también de lo que otros se quedan.
+	get_window().window_input.connect(_mirar_con_que_se_juega)
+	Input.joy_connection_changed.connect(_al_conectar_o_desconectar)
+
+
+func con_mando() -> bool:
+	return _mando != SIN_MANDO
+
+
+func boton_de(accion: StringName) -> InputEvent:
+	return _la_primera(accion, true)
 
 
 func tecla_de(accion: StringName) -> InputEvent:
@@ -62,9 +84,44 @@ func elegida(evento: InputEvent) -> InputEvent:
 
 func _aplicar() -> void:
 	for accion in _teclas.acciones():
-		InputMap.action_erase_events(accion)
+		for evento in InputMap.action_get_events(accion):
+			if not _es_de_mando(evento):
+				InputMap.action_erase_event(accion, evento)
 		InputMap.action_add_event(accion, _teclas.de(accion))
 	cambiados.emit()
+
+
+## Mover el ratón no cuenta, que puede ser sin querer.
+func _mirar_con_que_se_juega(evento: InputEvent) -> void:
+	var movimiento := evento as InputEventJoypadMotion
+	if evento is InputEventJoypadButton or (movimiento and absf(movimiento.axis_value) > SIN_QUERER):
+		_jugar_con(evento.device)
+	elif evento is InputEventKey or evento is InputEventMouseButton:
+		_jugar_con(SIN_MANDO)
+
+
+func _jugar_con(mando: int) -> void:
+	var antes := con_mando()
+	_mando = mando
+	if con_mando() != antes:
+		cambiados.emit()
+
+
+func _al_conectar_o_desconectar(mando: int, conectado: bool) -> void:
+	if not conectado and mando == _mando:
+		mando_perdido.emit()
+
+
+## La primera que tenga una acción, del mando o de las demás.
+func _la_primera(accion: StringName, del_mando: bool) -> InputEvent:
+	for evento in InputMap.action_get_events(accion):
+		if _es_de_mando(evento) == del_mando:
+			return evento
+	return null
+
+
+func _es_de_mando(evento: InputEvent) -> bool:
+	return evento is InputEventJoypadButton or evento is InputEventJoypadMotion
 
 
 ## Con números y no con el evento entero, porque un archivo con objetos podría traer código dentro.

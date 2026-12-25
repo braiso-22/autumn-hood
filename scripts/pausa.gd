@@ -1,24 +1,35 @@
 class_name Pausa
 extends Node
-## Escape para el juego y abre el menú, y también sirve para volver.
+## Escape, o Start en el mando, para el juego y abre el menú, y también sirve para volver. Si el mando se desconecta, se abre solo.
 ## Funciona con el juego parado, así que su modo de proceso en la escena es «Always».
 
-const TECLA := &"ui_cancel"
+const TECLA := &"pausa"
+## Con el menú abierto también se vuelve con esta. En el mando es la de la patada, así que no puede abrirlo.
+const VOLVER := &"ui_cancel"
 
 @export var menu: Menu
 
 
+func _ready() -> void:
+	Controles.mando_perdido.connect(_al_perder_el_mando)
+
+
 func _unhandled_input(evento: InputEvent) -> void:
-	if not evento.is_action_pressed(TECLA):
-		return
-	if menu.visible:
+	var pausa := evento.is_action_pressed(TECLA)
+	if menu.visible and (pausa or evento.is_action_pressed(VOLVER)):
 		if not menu.volver():
 			menu.cerrar()
-	elif _se_puede_abrir():
+	elif pausa and _se_puede_abrir():
 		menu.abrir()
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## Las zonas guardadas también se enteran, pero no están en el árbol.
+func _al_perder_el_mando() -> void:
+	if is_inside_tree() and _se_puede_abrir():
+		menu.abrir()
 
 
 ## Ni con el juego ya parado por otra cosa, ni a medio cambiar de zona.

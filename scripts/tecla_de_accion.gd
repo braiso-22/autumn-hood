@@ -1,6 +1,7 @@
 class_name TeclaDeAccion
 extends PanelContainer
 ## Dibuja la tecla que tenga puesta una acción: su letra, la barra del espacio o un ratón con el botón marcado. Cambia con ella.
+## Jugando con mando dibuja su botón.
 
 ## Las que no son una letra y no se entienden con el nombre que les da Godot.
 const NOMBRES: Dictionary[Key, String] = {
@@ -23,6 +24,8 @@ const NOMBRES: Dictionary[Key, String] = {
 @onready var _barra: Control = %Barra
 @onready var _del_raton: Control = %DelRaton
 @onready var _raton: Raton = %Raton
+@onready var _del_mando: Control = %DelMando
+@onready var _boton_de_mando: BotonDeMando = %BotonDeMando
 @onready var _estilo := get_theme_stylebox(&"panel")
 
 
@@ -32,8 +35,9 @@ func _ready() -> void:
 
 
 func _dibujar() -> void:
-	var evento := Controles.tecla_de(accion)
-	if si_se_repite and Controles.repetida(accion):
+	var con_mando := Controles.con_mando()
+	var evento := Controles.boton_de(accion) if con_mando else Controles.tecla_de(accion)
+	if si_se_repite and not con_mando and Controles.repetida(accion):
 		add_theme_stylebox_override(&"panel", si_se_repite)
 	else:
 		add_theme_stylebox_override(&"panel", _estilo)
@@ -41,8 +45,11 @@ func _dibujar() -> void:
 	var boton := evento as InputEventMouseButton
 	_barra.visible = tecla != null and tecla.physical_keycode == KEY_SPACE
 	_del_raton.visible = boton != null
+	_del_mando.visible = con_mando
 	_letra.visible = tecla != null and not _barra.visible
-	if boton:
+	if con_mando:
+		_boton_de_mando.boton = evento
+	elif boton:
 		_raton.boton = boton.button_index
 	elif tecla:
 		_letra.text = _nombre(tecla)
