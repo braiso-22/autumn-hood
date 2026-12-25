@@ -736,6 +736,9 @@ sequenceDiagram
 - **Topes invisibles:** los choques de los arbustos, el buzón y la jardinera acababan en plano a 1,5 o 2 m, y la pelota podía quedarse encima.
   Ahora suben hasta 16 m, como los de D33.
 - **Detrás de la casita:** quedaba un pasillo de medio metro hasta el borde donde cabía la pelota, pero no el personaje. El choque de la casita
+- **El muro del borde es macizo.** Era una lámina, y al apretar la pelota contra ella la atravesaba: rodaba por fuera de los arbustos sin
+  poder recuperarla. Ahora tiene un metro de grosor hacia fuera, y cada trozo se ensancha para que nada se quede encajado entre dos. Por
+  dentro el límite no se ha movido. Vale también para el camino del bosque, que usa el mismo `Borde`.
   llega ahora hasta más allá del borde. Revisados todos los sitios del claro, no queda ninguno donde no se pueda recuperar.
 - La pelota sale de `fuentes/pelota/pelota.py` y los sonidos de `fuentes/sonidos/patada.py`.
 
