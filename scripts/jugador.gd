@@ -103,12 +103,12 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if _no_puede_nada():
 		return
 	# Con la misma tecla en varias acciones se hacen todas, pero si hay algo que usar, solo eso.
-	if evento.is_action_pressed(&"accion_principal") and _usar():
+	if Input.is_action_just_pressed_by_event(&"accion_principal", evento) and _usar():
 		get_viewport().set_input_as_handled()
 		return
-	if evento.is_action_pressed(&"correr"):
+	if Input.is_action_just_pressed_by_event(&"correr", evento):
 		_pulsa_para_esprintar = true
-	if evento.is_action_pressed(&"patada"):
+	if Input.is_action_just_pressed_by_event(&"patada", evento):
 		_dar_patada()
 
 

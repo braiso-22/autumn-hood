@@ -64,7 +64,7 @@ nuevo que merece la pena ver y el usuario lo aprueba, su captura o GIF entra en 
   puede ser otra si así se ve mejor.
 - Para un GIF, `--write-movie ruta/f.png --fixed-fps 50` saca todos los fotogramas, y `ffmpeg` los une con `palettegen` y `paletteuse`:
   640 px de ancho, 25 fps (50 si se mueve muy rápido), 2 o 3 segundos y menos de 8 MB. Las imágenes, en JPG de 1280 × 720.
-- La ventana del juego tiene que verse entera (`--always-on-top`): tapada, repite fotogramas; y al perder el foco se sueltan las teclas.
+- La ventana del juego tiene que verse entera (`--always-on-top`): tapada, repite fotogramas; y al perder el foco se para y sale el menú.
 
 ## Tests
 

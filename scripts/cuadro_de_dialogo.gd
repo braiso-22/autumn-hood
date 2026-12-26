@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if not visible or not evento.is_action_pressed(&"accion_principal"):
+	if not visible or not Input.is_action_just_pressed_by_event(&"accion_principal", evento):
 		return
 	get_viewport().set_input_as_handled()
 	if not _pagina_completa():

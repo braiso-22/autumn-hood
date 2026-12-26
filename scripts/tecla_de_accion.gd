@@ -37,7 +37,7 @@ func _ready() -> void:
 func _dibujar() -> void:
 	var con_mando := Controles.con_mando()
 	var evento := Controles.boton_de(accion) if con_mando else Controles.tecla_de(accion)
-	if si_se_repite and not con_mando and Controles.repetida(accion):
+	if si_se_repite and Controles.repetida(accion):
 		add_theme_stylebox_override(&"panel", si_se_repite)
 	else:
 		add_theme_stylebox_override(&"panel", _estilo)

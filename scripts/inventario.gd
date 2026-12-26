@@ -27,10 +27,10 @@ func _ready() -> void:
 func _input(evento: InputEvent) -> void:
 	if evento.is_echo():
 		return
-	if _abierto and (evento.is_action_pressed(TECLA) or evento.is_action_pressed(&"ui_cancel")):
+	if _abierto and (Input.is_action_just_pressed_by_event(TECLA, evento) or Input.is_action_just_pressed_by_event(&"ui_cancel", evento)):
 		get_viewport().set_input_as_handled()
 		_cerrar()
-	elif not _abierto and evento.is_action_pressed(TECLA) and _se_puede_abrir():
+	elif not _abierto and Input.is_action_just_pressed_by_event(TECLA, evento) and _se_puede_abrir():
 		get_viewport().set_input_as_handled()
 		_abrir()
 

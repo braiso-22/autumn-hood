@@ -21,6 +21,7 @@ theme_override_styles/normal = SubResource("StyleBoxEmpty_fila")
 theme_override_styles/hover = SubResource("StyleBoxFlat_encima")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_encima")
 theme_override_styles/focus = SubResource("StyleBoxFlat_encima")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_fila")
 script = ExtResource("1_fila")
 
 [node name="Fila" type="HBoxContainer" parent="."]

@@ -2677,7 +2677,8 @@ sequenceDiagram
 
 ## Jugar con mando
 
-Intención: [0044](intenciones/0044-jugar-con-mando.md). Estado: implementado, a falta de probarlo con un mando de verdad.
+Intención: [0044](intenciones/0044-jugar-con-mando.md). Estado: implementado, probado con un mando de verdad y aprobado por el usuario, con
+el cambio de botones (de la D230 a la D234) y la pausa al perder el foco (D235).
 
 Todo el juego, menús incluidos, se puede jugar con un mando. El teclado y el ratón siguen funcionando, sin elegir nada en ningún sitio.
 
@@ -2692,8 +2693,8 @@ Todo el juego, menús incluidos, se puede jugar con un mando. El teclado y el ra
 | Abajo | Castañazo | Volver |
 | Derecho | Usar y hablar | Aceptar |
 | Arriba | Inventario | |
-| De atrás, a la derecha | Acercar | |
-| De atrás, a la izquierda | Alejar | |
+| De atrás, a la derecha (R) | Acercar | |
+| De atrás, a la izquierda (L) | Alejar | |
 | Start | Pausa | Seguir, o volver de una lista |
 
 - Porqué: lo decidió el usuario. Correr y patear están juntos, y un solo pulgar mantiene uno y pulsa el otro para el castañazo cargado (D178).
@@ -2707,7 +2708,7 @@ Todo el juego, menús incluidos, se puede jugar con un mando. El teclado y el ra
 - Porqué: vale para cualquier mando y no hay que saberse las letras. Es la misma idea que el ratón con su botón marcado.
 - Descartado: las letras de Xbox, que en un mando de Nintendo están cambiadas de sitio; dibujar los de cada marca, porque no todos los mandos se reconocen.
 
-**D207. Los botones del mando no se cambian, por ahora.** Con el mando en la mano, la lista de controles enseña los suyos y solo se mira.
+**D207. Los botones del mando no se cambian, por ahora.** Desde la D230 sí se cambian. Con el mando en la mano, la lista de controles enseña los suyos.
 - Porqué: es más sencillo para quien empieza, y se puede ampliar después.
 - Las teclas se siguen cambiando como siempre (D164).
 - Descartado: una tecla y un botón por acción, los dos cambiables.
@@ -2716,7 +2717,8 @@ Todo el juego, menús incluidos, se puede jugar con un mando. El teclado y el ra
 - Porqué: no hay nada que elegir, y se puede pasar del teclado al mando a media partida.
 - Mover el ratón no cuenta, ni un stick que se queda un poco torcido al soltarlo, porque puede ser sin querer.
 
-**D209. Los de atrás son los dos de cada lado, el botón y el gatillo, y la cruceta también sirve para andar.**
+**D209. Los de atrás son los dos de cada lado, el botón y el gatillo, y la cruceta también sirve para andar.** Desde la D232, el botón y el gatillo
+van cada uno por su lado.
 - Porqué: no hay que distinguirlos ni saber cuál es cuál. Se dibuja solo el lado.
 
 **D210. Mantener acercar o alejar mueve la cámara de seguido, con el mando y con las teclas.** Cambia la D168: antes las teclas iban a saltos.
@@ -2725,6 +2727,33 @@ Todo el juego, menús incluidos, se puede jugar con un mando. El teclado y el ra
 
 **D211. Si se desconecta el mando con el que se juega, la partida se para** y sale el menú.
 - Porqué: suele ser que se ha quedado sin batería, y el personaje no se queda solo delante de un castañito.
+
+**D230. Con el mando en la mano, la lista de controles cambia sus botones, igual que las teclas.** Cambia la D207.
+- Porqué: lo pidió el usuario al probarlo con un mando de verdad.
+- Se elige la fila, sale «Pulsa un botón…» y vale el siguiente que se pulse. Si dos acciones llevan el mismo, salen con el borde rojo (D165).
+- Las teclas y los botones van cada uno por su lado: cambiar unos no toca los otros. Los dos se guardan.
+
+**D231. Andar va siempre con el stick y la cruceta.** Esas cuatro filas se ven apagadas y no se pueden elegir con el mando.
+- Porqué: el stick es una sola cosa y no cuatro, y así nadie se queda sin poder andar.
+
+**D232. Valen los cuatro del rombo, los cuatro de atrás y las cuatro direcciones del stick derecho.** Cambia la D209: L y ZL ya no son el mismo.
+- Porqué: lo pidió el usuario. Quería distinguirlos y poder llevar el zoom con el stick derecho.
+- De serie, los gatillos y el stick derecho no hacen nada: quedan libres para quien los quiera.
+- Los de atrás se dibujan con el mando de frente: arriba los gatillos, más altos, y debajo los botones. El stick derecho lleva al lado el izquierdo,
+  pequeño.
+- Un gatillo o un stick cuentan como una pulsación al pasar de su zona muerta, y no otra vez hasta que se sueltan.
+- Descartado: que los dos de cada lado fueran uno solo, que fue lo primero que se hizo; apretar los sticks, que casi nadie sabe que se puede.
+
+**D233. Start cancela la espera, y en los menús siempre acepta el derecho y vuelve el de abajo** (D205), se ponga donde se ponga usar.
+- Porqué: el de abajo tiene que poder elegirse, así que no sirve para cancelar. Con los menús fijos siempre se puede volver a la lista y arreglarlo.
+
+**D234. «Como al principio» deja como estaban solo los que se ven**: las teclas con el teclado y los botones con el mando.
+- «Ajustes del creador» solo tiene teclas, así que con el mando no sale.
+
+**D235. Si el juego deja de ser la ventana de delante, la partida se para** y sale el menú, como al desconectarse el mando (D211).
+- Porqué: lo decidió el usuario. Sin el foco el juego no hace caso al mando ni a las teclas, y parecía que se había estropeado.
+- Al volver sigue el menú, con «Seguir» elegido. Vale igual jugando con teclado, y en la web al cambiar de pestaña.
+- Descartado: hacer caso al mando también desde detrás, porque moverían el juego los botones que se pulsan para otra cosa.
 
 ### Clases
 
@@ -2735,13 +2764,15 @@ classDiagram
         +con_mando() bool
         +tecla_de(accion) InputEvent
         +boton_de(accion) InputEvent
-        +cambiar(accion, tecla)
+        +se_cambia(accion) bool
+        +cambiar(accion, evento)
+        +restaurar(salvo)
         cambiados()
         mando_perdido()
     }
     class Teclas {
         <<RefCounted>>
-        solo teclado y ratón, como hasta ahora
+        qué evento tiene cada acción
     }
     class TeclaDeAccion {
         <<Control>>
@@ -2752,7 +2783,7 @@ classDiagram
     }
     class BotonDeMando {
         <<Control>>
-        el rombo, los de atrás o el stick
+        el rombo, los de atrás o un stick
     }
     class FilaDeControl {
         <<Control>>
@@ -2763,19 +2794,22 @@ classDiagram
     class Pausa {
         <<Node>>
     }
-    Controles *-- Teclas
-    Controles --> InputMap : cambia la tecla y respeta el botón
+    Controles *-- Teclas : dos, las teclas y los botones
+    Controles --> InputMap : aplica los dos
     TeclaDeAccion --> Controles : con_mando, cambiados
     TeclaDeAccion *-- Raton
     TeclaDeAccion *-- BotonDeMando
     FilaDeControl *-- TeclaDeAccion
-    FilaDeControl --> Controles : con mando no se cambia
+    FilaDeControl --> Controles : se_cambia, cambiar
     AvisoDeMoverse --> Controles : la cruceta o el stick
     Pausa --> Controles : mando_perdido
+    Pausa --> Ventana : pierde el foco
 ```
 
 - Los botones de serie van en las acciones de `project.godot`, junto a la tecla. El jugador, los diálogos y el inventario no cambian: ya preguntan por acciones.
-- Al poner una tecla, `Controles` quita solo la que había y respeta el botón.
+- `Teclas` sirve igual para los botones, así que `Controles` tiene dos. Al poner una tecla respeta el botón, y al revés.
+- Un gatillo o un stick mandan muchos eventos seguidos mientras se mueven, y `is_action_pressed` diría que sí en todos. El jugador, los diálogos y el
+  inventario preguntan con `Input.is_action_just_pressed_by_event`, que solo dice que sí en el primero.
 - `TeclaDeAccion` se redibuja con `cambiados`, que avisa también al pasar del teclado al mando. Los avisos y los susurros cambian solos.
 - La pausa tiene su acción, `pausa`, con Escape y Start. Con la de volver, `ui_cancel`, que en el mando es el botón de abajo, cada patada abriría el menú.
 - Godot no trae ningún botón de mando para aceptar ni para volver en los menús, así que `ui_accept` y `ui_cancel` están en `project.godot`. Moverse por
@@ -2802,7 +2836,6 @@ sequenceDiagram
 
 - **`Controles` mira lo que se toca en la ventana, antes que nadie.** Si no, no se enteraría de lo que se quedan el inventario o una fila que espera tecla.
 - **Una fila que espera tecla deja de esperar si se coge el mando.**
-- **Con el mando se esconden «Ajustes del creador» y «Como al principio»**, que solo cambian teclas.
 - `AvisoDeMoverse` cambia la cruceta WASD por un stick con cuatro flechas.
 - Con el stick a medias el personaje anda más despacio, sin haber tenido que hacer nada.
 

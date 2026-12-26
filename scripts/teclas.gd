@@ -1,6 +1,7 @@
 class_name Teclas
 extends RefCounted
-## Regla de las teclas que se pueden cambiar: cada acción tiene siempre una. Varias pueden llevar la misma, y se sabe cuáles.
+## Regla de las teclas que se pueden cambiar, o de los botones del mando: cada acción tiene siempre una. Varias pueden llevar la misma, y se
+## sabe cuáles.
 ## No sabe nada de nodos, del InputMap ni del disco.
 
 var _de_serie: Dictionary[StringName, InputEvent]
