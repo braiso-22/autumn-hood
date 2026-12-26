@@ -1431,6 +1431,56 @@ classDiagram
   caer y de coger, de `fuentes/sonidos/resina.py`.
 - La máscara sale del modelo del castañito, con su cuerno y sus ojos. Solo está en la imagen: en el suelo, de tan pequeña, no se vería.
 
+## Tres resinas para volver a casa
+
+Intención: [0043](intenciones/0043-tres-resinas-para-volver-a-casa.md). Estado: implementado y aprobado por el usuario.
+
+La primera vez que se va al bosque no se puede volver a casa hasta haber conseguido tres resinas.
+
+### Decisiones
+
+**D200. Con menos de tres resinas, el personaje se para él solo antes de la salida del bosque**, como ante lo oscuro (D96). Con tres o más pasa sin frenarse.
+- Porqué: el tope lo pidió el usuario. Pararse así se nota menos que una pared, y usa el `Reparo` que ya hay (D98).
+- También se queda quien entre al bosque sin querer. No se atasca: siempre hay castañitos, y sueltan resina sin tener que matarlos (D100).
+
+**D201. Al pararse sale el susurro «Vamos a jugar un poco más con los castañitos.»**, cada vez que lo intenta. Se va al echarse atrás.
+- Porqué: la frase es del usuario.
+
+**D202. Cuentan las resinas conseguidas, no las que se lleven.** Una vez se han conseguido tres, siempre se puede volver.
+- Porqué: el gigante quita resina (D156) y, si se le mata, no quedan castañitos (D144). Contando las que se llevan, alguien se podría quedar encerrado.
+- Las que tira el gigante y se vuelven a coger cuentan otra vez. No importa: a esas alturas ya se tenían las tres.
+- Descartado: que haya que llevarlas encima.
+
+**D203. `Mochila` cuenta cuántas veces se ha conseguido cada cosa, y `Requisito` dice cuántas pide y si valen las que ya no se lleven.** El tres se
+cambia en el editor. `Reparo` avisa nada más entrar en él, para que quien ya las tenga no note el freno.
+- Descartado: apuntarlo en `Memoria`, que obligaría a vigilar la cuenta en otro sitio.
+
+El susurro del farolillo vacío (D122) casi no se verá, porque a por el farolillo ya se va con resina. Se queda para quien la pierda toda con el gigante.
+
+### Un intento de volver
+
+```mermaid
+sequenceDiagram
+    actor P as Quien juega
+    participant R as Reparo, antes de la salida
+    participant Q as Requisito, tres resinas
+    participant M as Mochila
+    participant S as Susurro
+    P->>R: anda hacia casa
+    R->>Q: duda, comprobar()
+    Q->>M: conseguidos(resina)
+    alt menos de tres
+        Q->>S: no_se_cumple
+        S->>S: «Vamos a jugar un poco más con los castañitos.»
+        R->>P: lo frena hasta pararlo
+        P->>R: se da la vuelta
+        R->>S: desiste, se va
+    else tres o más
+        Q->>R: se_cumple, atreverse()
+        P->>P: sigue hasta casa
+    end
+```
+
 ## Pasar de una zona a otra
 
 Intención: [0024](intenciones/0024-la-llave-abre-la-puerta.md). Estado: implementado y aprobado por el usuario.

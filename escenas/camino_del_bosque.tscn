@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_la_luz.tscn" id="susurro_luz"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_del_farolillo_vacio.tscn" id="susurro_vacio"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_prender.tscn" id="susurro_prender"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_los_castanitos.tscn" id="susurro_castanitos"]
 [ext_resource type="Script" path="res://scripts/requisito.gd" id="s_requisito"]
 [ext_resource type="Script" path="res://scripts/recuerdo.gd" id="s_recuerdo"]
 [ext_resource type="Script" path="res://scripts/testigo.gd" id="s_testigo"]
@@ -1452,6 +1453,20 @@ destino = "res://escenas/interior_de_la_casa.tscn"
 llegada = &"LlegadaDetras"
 al_irse = 0.5
 
+[node name="ReparoDeVolver" type="Node3D" parent="." node_paths=PackedStringArray("jugador")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 3.3)
+script = ExtResource("s_reparo")
+jugador = NodePath("../Exterior/Jugador")
+largo = 2.6
+le_queda_al_dudar = 2.6
+
+[node name="ConseguirResina" type="Node" parent="ReparoDeVolver" node_paths=PackedStringArray("jugador")]
+script = ExtResource("s_requisito")
+objeto = ExtResource("o_resina")
+cuantos = 3
+aunque_ya_no_los_lleve = true
+jugador = NodePath("../../Exterior/Jugador")
+
 [node name="Llegada" type="Marker3D" parent="." groups=["llegada"]]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 2.5)
 
@@ -1481,6 +1496,13 @@ jugador = NodePath("../../Jugador")
 [node name="SusurroDelFinal" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("susurro_final")]
 jugador = NodePath("../../Jugador")
 
+[node name="SusurroDeLosCastanitos" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("susurro_castanitos")]
+jugador = NodePath("../../Jugador")
+
+[connection signal="duda" from="ReparoDeVolver" to="ReparoDeVolver/ConseguirResina" method="comprobar"]
+[connection signal="se_cumple" from="ReparoDeVolver/ConseguirResina" to="ReparoDeVolver" method="atreverse"]
+[connection signal="no_se_cumple" from="ReparoDeVolver/ConseguirResina" to="Exterior/Interfaz/SusurroDeLosCastanitos" method="mostrar"]
+[connection signal="desiste" from="ReparoDeVolver" to="Exterior/Interfaz/SusurroDeLosCastanitos" method="acabar"]
 [connection signal="duda" from="BosqueCerrado/Reparo" to="BosqueCerrado/Reparo/LlevarElFarolillo" method="comprobar"]
 [connection signal="duda" from="BosqueCerrado/Reparo" to="BosqueCerrado/Reparo/VerLoOscuro" method="apuntar"]
 [connection signal="no_se_cumple" from="BosqueCerrado/Reparo/LlevarElFarolillo" to="Exterior/Interfaz/SusurroDeLaLuz" method="mostrar"]

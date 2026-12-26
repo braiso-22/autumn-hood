@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro.tscn" id="1_susurro"]
+
+[node name="SusurroDeLosCastanitos" instance=ExtResource("1_susurro")]
+repetible = true
+espera = 0.0
+
+[node name="Frase" type="Label" parent="Texto" index="0"]
+text = "Vamos a jugar un poco más con los castañitos."
+horizontal_alignment = 1
