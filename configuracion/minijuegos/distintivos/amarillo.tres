@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Distintivo" format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/distintivo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "amarillo"
+color = Color(1.0000, 0.8471, 0.2275, 1)
+forma = 2

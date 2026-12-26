@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AjustesPatada" format=3]
+
+[ext_resource type="Script" path="res://scripts/ajustes_patada.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+congelacion = 0.0
+impulso_parado = 1.4
+arriba_esprintando = 1.7

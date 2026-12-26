@@ -27,12 +27,12 @@ func cansa_mas() -> bool:
 	return duro or enemigo
 
 
-## De lo que hay en una zona, lo que tiene más cerca. Lo que es de fondo, solo si no hay nada más. Null si no hay nada.
-static func mas_cercano(zona: Area3D) -> Golpeable:
+## De lo que hay en una zona, lo que tiene más cerca, salvo lo que se diga. Lo que es de fondo, solo si no hay nada más. Null si no hay nada.
+static func mas_cercano(zona: Area3D, salvo: Array[Golpeable] = []) -> Golpeable:
 	var elegido: Golpeable = null
 	for area in zona.get_overlapping_areas():
 		var candidato := area as Golpeable
-		if candidato and (elegido == null or candidato._va_antes(elegido, zona.global_position)):
+		if candidato and not candidato in salvo and (elegido == null or candidato._va_antes(elegido, zona.global_position)):
 			elegido = candidato
 	return elegido
 

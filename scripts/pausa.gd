@@ -12,12 +12,12 @@ const VOLVER := &"ui_cancel"
 
 
 func _ready() -> void:
-	Controles.mando_perdido.connect(_parar)
+	Controles.mando_perdido.connect(parar)
 
 
 func _notification(que: int) -> void:
 	if que == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
-		_parar()
+		parar()
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -33,7 +33,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 
 ## Las zonas guardadas también se enteran, pero no están en el árbol.
-func _parar() -> void:
+func parar() -> void:
 	if is_inside_tree() and _se_puede_abrir():
 		menu.abrir()
 

@@ -51,23 +51,45 @@ custom_minimum_size = Vector2(280, 56)
 theme_override_font_sizes/font_size = 22
 text = "Seguir"
 
-[node name="AbrirControles" type="Button" parent="Centro/Botones"]
+[node name="Segundo" type="Button" parent="Centro/Botones"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 56)
 theme_override_font_sizes/font_size = 22
-text = "Controles"
 
-[node name="AbrirSonido" type="Button" parent="Centro/Botones"]
+[node name="AbrirAjustes" type="Button" parent="Centro/Botones"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 56)
 theme_override_font_sizes/font_size = 22
-text = "Sonido"
+text = "Ajustes"
 
 [node name="Salir" type="Button" parent="Centro/Botones"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 56)
 theme_override_font_sizes/font_size = 22
 text = "Salir"
+
+[node name="Ajustes" type="VBoxContainer" parent="Centro"]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/separation = 18
+
+[node name="AbrirControles" type="Button" parent="Centro/Ajustes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+theme_override_font_sizes/font_size = 22
+text = "Controles"
+
+[node name="AbrirSonido" type="Button" parent="Centro/Ajustes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+theme_override_font_sizes/font_size = 22
+text = "Sonido"
+
+[node name="VolverDeAjustes" type="Button" parent="Centro/Ajustes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+theme_override_font_sizes/font_size = 22
+text = "Volver"
 
 [node name="Controles" parent="Centro" instance=ExtResource("4_controles")]
 unique_name_in_owner = true

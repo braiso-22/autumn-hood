@@ -59,6 +59,11 @@ func con_mando() -> bool:
 	return _mando != SIN_MANDO
 
 
+## Con cuál se está jugando, o SIN_MANDO.
+func mando() -> int:
+	return _mando
+
+
 func boton_de(accion: StringName) -> InputEvent:
 	return _la_primera(accion, true)
 

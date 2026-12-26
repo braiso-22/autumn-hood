@@ -24,14 +24,24 @@ func _ready() -> void:
 
 ## Las zonas guardadas no están en el árbol, así que nadie más las borra al cerrar el juego.
 func _exit_tree() -> void:
+	_olvidar_zonas()
+
+
+func _olvidar_zonas() -> void:
 	for zona: Node in _zonas.values():
 		if is_instance_valid(zona) and zona.get_parent() == null:
 			zona.free()
+	_zonas.clear()
 
 
 ## A qué zona, en cuál de sus llegadas y lo que tarda en quedarse a negro.
 func ir(destino: String, llegada: StringName, al_irse: float) -> void:
 	a_oscuras(al_irse, _cambiar_de_zona.bind(ResourceUID.ensure_path(destino), llegada))
+
+
+## A una escena que no es una zona de la historia, y con ella se empieza de cero: de las zonas no se guarda nada.
+func empezar_en(escena: String, al_irse: float) -> void:
+	a_oscuras(al_irse, _cambiar_de_escena.bind(escena))
 
 
 ## Funde a negro, hace algo mientras no se ve y se aclara. Lo que se tarda en quedarse a negro.
@@ -66,6 +76,12 @@ func _cambiar_de_zona(ruta: String, llegada: StringName) -> void:
 	var sitio := _llegada(llegada)
 	jugador.colocar(sitio.global_position, sitio.global_rotation.y)
 	jugador.liberar()
+
+
+func _cambiar_de_escena(escena: String) -> void:
+	_olvidar_zonas()
+	get_tree().paused = false
+	get_tree().change_scene_to_file(escena)
 
 
 func _llegada(cual: StringName) -> Node3D:

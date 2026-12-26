@@ -91,7 +91,7 @@ func _al_chocar(con: Node) -> void:
 		_posarse.call_deferred()
 	elif con is Gigante and _castanazo:
 		(con as Gigante).recibir(self)
-		_romperse.call_deferred()
+		romper.call_deferred()
 
 
 func _caerle_encima(jugador: Jugador) -> void:
@@ -109,7 +109,14 @@ func _posarse() -> void:
 	bote.play()
 
 
-func _romperse() -> void:
+func en_el_suelo() -> bool:
+	return not _cayendo and not _roto
+
+
+## Estalla, o se parte. Si se pide desde un choque, hay que esperar a que acabe ese paso.
+func romper() -> void:
+	if _roto:
+		return
 	_retirar()
 	modelo.hide()
 	trozos.emitting = true

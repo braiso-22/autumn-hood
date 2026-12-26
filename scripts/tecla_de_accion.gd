@@ -52,10 +52,10 @@ func _dibujar() -> void:
 	elif boton:
 		_raton.boton = boton.button_index
 	elif tecla:
-		_letra.text = _nombre(tecla)
+		_letra.text = nombre_de(tecla)
 
 
-func _nombre(tecla: InputEventKey) -> String:
+static func nombre_de(tecla: InputEventKey) -> String:
 	var letra := _segun_el_teclado(tecla)
 	if letra in NOMBRES:
 		return NOMBRES[letra]
@@ -66,7 +66,7 @@ func _nombre(tecla: InputEventKey) -> String:
 
 
 ## La misma tecla escribe una letra u otra según el idioma del teclado. El navegador no lo dice, así que allí vale la que se vio al pulsarla.
-func _segun_el_teclado(tecla: InputEventKey) -> Key:
+static func _segun_el_teclado(tecla: InputEventKey) -> Key:
 	if OS.has_feature("web"):
 		return tecla.key_label if tecla.key_label != KEY_NONE else tecla.physical_keycode
 	return DisplayServer.keyboard_get_label_from_physical(tecla.physical_keycode)

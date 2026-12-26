@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AjustesNpc" format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/ajustes_npc.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Normales"
+reaccion = 0.26
+desvio = 0.17
+tolerancia = 0.42
+ganas = 0.95
+guarda_aguante = 0.4
+paciencia = 1.7
+esquiva = 0.45
+malas_pulgas = 0.35
+descanso = Vector2(0.35, 0.8)

@@ -1,0 +1,235 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/encuentro.gd" id="1"]
+[ext_resource type="PackedScene" path="res://escenas/minijuegos/concursante.tscn" id="concursante"]
+[ext_resource type="PackedScene" path="res://escenas/minijuegos/etiqueta.tscn" id="etiqueta"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/ajustes_minijuegos.tres" id="ajustes"]
+[ext_resource type="Script" path="res://scripts/minijuegos/panel_de_marcador.gd" id="panel"]
+[ext_resource type="Script" path="res://scripts/minijuegos/panel_final.gd" id="final"]
+[ext_resource type="Script" path="res://scripts/minijuegos/emblema.gd" id="emblema"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/menu.tscn" id="menu"]
+[ext_resource type="Script" path="res://scripts/pausa.gd" id="pausa"]
+[ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="tema"]
+[ext_resource type="AudioStream" path="res://configuracion/musica_bosque.tres" id="musica"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/tic.wav" id="tic"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/silbato.wav" id="silbato"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/tanto.wav" id="tanto"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/siu.wav" id="siu"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/marcha.wav" id="fiesta"]
+
+[sub_resource type="StyleBoxFlat" id="apagado"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.965, 0.914, 0.812, 0.45)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.353, 0.231, 0.165, 0.25)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="Encuentro" type="Node"]
+script = ExtResource("1")
+concursante = ExtResource("concursante")
+etiqueta = ExtResource("etiqueta")
+ajustes = ExtResource("ajustes")
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+
+[node name="Pantalla" type="Control" parent="Interfaz"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("tema")
+
+[node name="Etiquetas" type="Control" parent="Interfaz/Pantalla"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Arriba" type="VBoxContainer" parent="Interfaz/Pantalla"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 12.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Interfaz/Pantalla/Arriba"]
+unique_name_in_owner = true
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("panel")
+
+[node name="Fila" type="HBoxContainer" parent="Interfaz/Pantalla/Arriba/Panel"]
+unique_name_in_owner = true
+theme_override_constants/separation = 24
+
+[node name="Reloj" type="Label" parent="Interfaz/Pantalla/Arriba/Panel/Fila"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="Molde" type="HBoxContainer" parent="Interfaz/Pantalla/Arriba/Panel/Fila"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="Emblema" type="Control" parent="Interfaz/Pantalla/Arriba/Panel/Fila/Molde"]
+custom_minimum_size = Vector2(32, 32)
+size_flags_vertical = 4
+script = ExtResource("emblema")
+
+[node name="Puntos" type="Label" parent="Interfaz/Pantalla/Arriba/Panel/Fila/Molde"]
+custom_minimum_size = Vector2(24, 0)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="Noticia" type="Label" parent="Interfaz/Pantalla/Arriba"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.12, 0.95)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Aviso" type="Label" parent="Interfaz/Pantalla"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -110.0
+offset_bottom = 10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.11, 0.08, 1)
+theme_override_constants/outline_size = 18
+theme_override_font_sizes/font_size = 72
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Centro" type="CenterContainer" parent="Interfaz/Pantalla"]
+layout_mode = 1
+anchors_preset = 15
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Final" type="PanelContainer" parent="Interfaz/Pantalla/Centro"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 0)
+script = ExtResource("final")
+
+[node name="Todo" type="VBoxContainer" parent="Interfaz/Pantalla/Centro/Final"]
+theme_override_constants/separation = 12
+
+[node name="Cabecera" type="HBoxContainer" parent="Interfaz/Pantalla/Centro/Final/Todo"]
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Emblema" type="Control" parent="Interfaz/Pantalla/Centro/Final/Todo/Cabecera"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 52)
+script = ExtResource("emblema")
+
+[node name="Titulo" type="Label" parent="Interfaz/Pantalla/Centro/Final/Todo/Cabecera"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 30
+
+[node name="Filas" type="VBoxContainer" parent="Interfaz/Pantalla/Centro/Final/Todo"]
+unique_name_in_owner = true
+
+[node name="FilaMolde" type="HBoxContainer" parent="Interfaz/Pantalla/Centro/Final/Todo/Filas"]
+unique_name_in_owner = true
+theme_override_constants/separation = 12
+
+[node name="Emblema" type="Control" parent="Interfaz/Pantalla/Centro/Final/Todo/Filas/FilaMolde"]
+custom_minimum_size = Vector2(28, 28)
+size_flags_vertical = 4
+script = ExtResource("emblema")
+
+[node name="Nombres" type="Label" parent="Interfaz/Pantalla/Centro/Final/Todo/Filas/FilaMolde"]
+size_flags_horizontal = 3
+
+[node name="Puntos" type="Label" parent="Interfaz/Pantalla/Centro/Final/Todo/Filas/FilaMolde"]
+theme_override_font_sizes/font_size = 22
+
+[node name="Botones" type="HBoxContainer" parent="Interfaz/Pantalla/Centro/Final/Todo"]
+theme_override_constants/separation = 10
+
+[node name="Revancha" type="Button" parent="Interfaz/Pantalla/Centro/Final/Todo/Botones"]
+unique_name_in_owner = true
+theme_override_colors/font_disabled_color = Color(0.29, 0.184, 0.133, 0.5)
+theme_override_styles/disabled = SubResource("apagado")
+size_flags_horizontal = 3
+text = "Otra vez"
+
+[node name="Cambiar" type="Button" parent="Interfaz/Pantalla/Centro/Final/Todo/Botones"]
+unique_name_in_owner = true
+theme_override_colors/font_disabled_color = Color(0.29, 0.184, 0.133, 0.5)
+theme_override_styles/disabled = SubResource("apagado")
+size_flags_horizontal = 3
+text = "Cambiar la partida"
+
+[node name="AlMenu" type="Button" parent="Interfaz/Pantalla/Centro/Final/Todo/Botones"]
+unique_name_in_owner = true
+theme_override_colors/font_disabled_color = Color(0.29, 0.184, 0.133, 0.5)
+theme_override_styles/disabled = SubResource("apagado")
+size_flags_horizontal = 3
+text = "Volver al menú"
+
+[node name="Menu" parent="Interfaz" instance=ExtResource("menu")]
+unique_name_in_owner = true
+segundo = "Dejar la partida"
+
+[node name="Pausa" type="Node" parent="." node_paths=PackedStringArray("menu")]
+process_mode = 3
+script = ExtResource("pausa")
+menu = NodePath("../Interfaz/Menu")
+
+[node name="Musica" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("musica")
+volume_db = -9.0
+bus = &"Musica"
+
+[node name="Tic" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("tic")
+volume_db = -4.0
+bus = &"Efectos"
+
+[node name="Silbato" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("silbato")
+volume_db = -6.0
+bus = &"Efectos"
+
+[node name="Tanto" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("tanto")
+volume_db = -3.0
+bus = &"Efectos"
+
+[node name="Siu" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("siu")
+volume_db = -3.0
+bus = &"Efectos"
+
+[node name="Fiesta" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("fiesta")
+volume_db = -8.0
+bus = &"Musica"

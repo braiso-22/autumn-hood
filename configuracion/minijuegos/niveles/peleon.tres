@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AjustesNpc" format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/ajustes_npc.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Peleones"
+reaccion = 0.12
+desvio = 0.06
+tolerancia = 0.3
+ganas = 1.0
+guarda_aguante = 0.2
+paciencia = 1.1
+esquiva = 0.8
+malas_pulgas = 0.7
+descanso = Vector2(0.15, 0.35)

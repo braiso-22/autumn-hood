@@ -6,12 +6,17 @@ extends Area3D
 ## La fuerza va de 0, parado, a 1, esprintando.
 signal acertada(fuerza: float)
 signal fallada(fuerza: float)
+## A qué le ha dado, justo antes de que reaccione.
+signal da(objetivo: Golpeable)
 ## Un castañazo contra algo que duele.
 signal contra_algo_duro
 ## Un castañazo contra un enemigo o contra algo duro.
 signal contra_algo_que_cansa
 
 @export var ajustes: AjustesPatada
+
+## A lo que no le puede dar, como a sí mismo.
+var intocables: Array[Golpeable] = []
 
 var _fuerza := 0.0
 var _tiempo := 0.0
@@ -90,11 +95,12 @@ func recorrido() -> float:
 
 
 func _llegar() -> void:
-	var objetivo := Golpeable.mas_cercano(self)
+	var objetivo := Golpeable.mas_cercano(self, intocables)
 	if objetivo == null:
 		fallada.emit(_fuerza)
 		return
 	var fuerte := ajustes.es_castanazo(_fuerza)
+	da.emit(objetivo)
 	objetivo.golpear(_impulso_hacia(objetivo), fuerte)
 	acertada.emit(_fuerza)
 	if fuerte and objetivo.duro:

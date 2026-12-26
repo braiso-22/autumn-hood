@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/concursante.gd" id="1"]
+[ext_resource type="PackedScene" path="res://escenas/encapuchado.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/golpeable.gd" id="3"]
+
+[sub_resource type="CapsuleShape3D" id="cuerpo"]
+radius = 0.32
+height = 1.2
+
+[node name="Concursante" type="Node3D" node_paths=PackedStringArray("jugador", "golpeable", "marca", "telas", "con_ajustes_de_patada", "quejido", "cabeceo", "modelo")]
+script = ExtResource("1")
+jugador = NodePath("Jugador")
+golpeable = NodePath("Jugador/Golpeable")
+marca = NodePath("Jugador/Marca")
+telas = [NodePath("Jugador/Modelo/Encapuchado/Skeleton3D/bufanda"), NodePath("Jugador/Modelo/Encapuchado/Skeleton3D/capa"), NodePath("Jugador/Modelo/Encapuchado/Skeleton3D/capucha")]
+con_ajustes_de_patada = [NodePath("Jugador/Patada"), NodePath("Jugador/Patada/Castanazo"), NodePath("Jugador/Patada/Silbido")]
+quejido = NodePath("Jugador/Quejido")
+cabeceo = NodePath("Jugador/Modelo/Encapuchado/Skeleton3D/Cabeceo")
+modelo = NodePath("Jugador/Modelo")
+
+[node name="Jugador" parent="." instance=ExtResource("2")]
+
+[node name="LuzPropia" parent="Jugador" index="2"]
+visible = false
+
+[node name="Marca" type="MeshInstance3D" parent="Jugador"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+cast_shadow = 0
+
+[node name="Golpeable" type="Area3D" parent="Jugador"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("3")
+
+[node name="Zona" type="CollisionShape3D" parent="Jugador/Golpeable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("cuerpo")
+
+[editable path="Jugador"]

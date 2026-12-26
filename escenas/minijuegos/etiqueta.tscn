@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/etiqueta.gd" id="1"]
+[ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="2"]
+
+[node name="Etiqueta" type="Control"]
+mouse_filter = 2
+theme = ExtResource("2")
+script = ExtResource("1")

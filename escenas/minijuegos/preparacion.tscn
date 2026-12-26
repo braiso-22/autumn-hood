@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/preparacion.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/minijuegos/opcion.gd" id="opcion"]
+[ext_resource type="PackedScene" path="res://escenas/minijuegos/fila_de_participante.tscn" id="fila"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/ajustes_minijuegos.tres" id="ajustes"]
+[ext_resource type="Shader" path="res://shaders/desenfoque.gdshader" id="desenfoque"]
+[ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="tema"]
+
+[sub_resource type="ShaderMaterial" id="fondo"]
+shader = ExtResource("desenfoque")
+
+[sub_resource type="StyleBoxFlat" id="apagado"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.965, 0.914, 0.812, 0.45)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.353, 0.231, 0.165, 0.25)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="Preparacion" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("tema")
+script = ExtResource("1")
+fila = ExtResource("fila")
+ajustes = ExtResource("ajustes")
+
+[node name="Fondo" type="ColorRect" parent="."]
+material = SubResource("fondo")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Todo" type="VBoxContainer" parent="Centro"]
+theme_override_constants/separation = 14
+
+[node name="Columnas" type="HBoxContainer" parent="Centro/Todo"]
+theme_override_constants/separation = 16
+
+[node name="Partida" type="PanelContainer" parent="Centro/Todo/Columnas"]
+custom_minimum_size = Vector2(400, 0)
+
+[node name="Opciones" type="VBoxContainer" parent="Centro/Todo/Columnas/Partida"]
+theme_override_constants/separation = 8
+
+[node name="Juego" type="Button" parent="Centro/Todo/Columnas/Partida/Opciones"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+script = ExtResource("opcion")
+nombre = "Juego"
+
+[node name="Explicacion" type="Label" parent="Centro/Todo/Columnas/Partida/Opciones"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+vertical_alignment = 1
+
+[node name="Bandos" type="Button" parent="Centro/Todo/Columnas/Partida/Opciones"]
+unique_name_in_owner = true
+theme_override_colors/font_disabled_color = Color(0.29, 0.184, 0.133, 0.5)
+theme_override_styles/disabled = SubResource("apagado")
+custom_minimum_size = Vector2(0, 42)
+script = ExtResource("opcion")
+nombre = "Bandos"
+
+[node name="Minutos" type="Button" parent="Centro/Todo/Columnas/Partida/Opciones"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+script = ExtResource("opcion")
+nombre = "Tiempo"
+
+[node name="Npcs" type="Button" parent="Centro/Todo/Columnas/Partida/Opciones"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+script = ExtResource("opcion")
+nombre = "NPC"
+
+[node name="Nivel" type="Button" parent="Centro/Todo/Columnas/Partida/Opciones"]
+unique_name_in_owner = true
+theme_override_colors/font_disabled_color = Color(0.29, 0.184, 0.133, 0.5)
+theme_override_styles/disabled = SubResource("apagado")
+custom_minimum_size = Vector2(0, 42)
+script = ExtResource("opcion")
+nombre = "Nivel de los NPC"
+
+[node name="Gentio" type="PanelContainer" parent="Centro/Todo/Columnas"]
+custom_minimum_size = Vector2(600, 372)
+
+[node name="Lista" type="VBoxContainer" parent="Centro/Todo/Columnas/Gentio"]
+theme_override_constants/separation = 6
+
+[node name="Gente" type="VBoxContainer" parent="Centro/Todo/Columnas/Gentio/Lista"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="ComoUnirse" type="Label" parent="Centro/Todo/Columnas/Gentio/Lista"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Botones" type="HBoxContainer" parent="Centro/Todo"]
+theme_override_constants/separation = 16
+
+[node name="Volver" type="Button" parent="Centro/Todo/Botones"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 56)
+theme_override_font_sizes/font_size = 20
+text = "Volver al menú"
+
+[node name="Empezar" type="Button" parent="Centro/Todo/Botones"]
+unique_name_in_owner = true
+theme_override_colors/font_disabled_color = Color(0.29, 0.184, 0.133, 0.5)
+theme_override_styles/disabled = SubResource("apagado")
+custom_minimum_size = Vector2(0, 56)
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "¡A jugar!"

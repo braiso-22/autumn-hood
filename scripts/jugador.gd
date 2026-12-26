@@ -36,6 +36,8 @@ const CAYENDO := 0.125
 ## Al rozar algo sigue por su costado. Si no, se queda contra ello mirando hacia donde se pulsa, que es lo cómodo para patear entre muebles.
 @export var resbala := true
 
+## Quién lo lleva.
+var manejo: Manejo = ManejoDePersona.new()
 var mochila := Mochila.new()
 var memoria := Memoria.new()
 
@@ -85,8 +87,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_derribo.avanzar(delta)
-	var entrada := Vector2.ZERO if _no_puede_nada() else Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_arriba", &"mover_abajo")
-	_pulsa_para_esprintar = _pulsa_para_esprintar and Input.is_action_pressed(&"correr") and not _lo_frenan(entrada)
+	var entrada := Vector2.ZERO if _no_puede_nada() else manejo.rumbo()
+	_pulsa_para_esprintar = _pulsa_para_esprintar and manejo.mantiene_correr() and not _lo_frenan(entrada)
 	var ya_esprintaba := aguante.esprintando()
 	aguante.avanzar(delta, _pulsa_para_esprintar and not entrada.is_zero_approx() and not _topado)
 	if aguante.esprintando() and not ya_esprintaba:
@@ -115,13 +117,24 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if _ocupado:
 		return
 	# Con la misma tecla en varias acciones se hacen todas, pero si hay algo que usar, solo eso.
-	if Input.is_action_just_pressed_by_event(&"accion_principal", evento) and _usar():
+	if manejo.pulsa(&"accion_principal", evento) and _usar():
 		get_viewport().set_input_as_handled()
 		return
 	# También en el suelo: si se sigue manteniendo al levantarse, vale.
-	if Input.is_action_just_pressed_by_event(&"correr", evento):
+	if manejo.pulsa(&"correr", evento):
+		pulsar_correr()
+	if manejo.pulsa(&"patada", evento):
+		patear()
+
+
+## Esprinta, o apunta la fuerte si está quieto, mientras quien lo lleva la mantenga.
+func pulsar_correr() -> void:
+	if not _ocupado:
 		_pulsa_para_esprintar = true
-	if Input.is_action_just_pressed_by_event(&"patada", evento) and not _no_puede_nada():
+
+
+func patear() -> void:
+	if not _no_puede_nada():
 		_dar_patada()
 
 
@@ -154,6 +167,11 @@ func _dar_patada() -> void:
 ## Lo que falta por gastar cuando el castañazo da a algo que cansa más: lo de siempre ya se gastó al darlo.
 func cansarse_de_mas() -> void:
 	aguante.gastar(_patada.ajustes.aguante_por_castanazo * (_patada.ajustes.aguante_contra_lo_que_cansa - 1.0))
+
+
+## Se queda sin aguante de golpe, como si lo hubiera gastado todo.
+func cansar() -> void:
+	aguante.gastar(1.0)
 
 
 ## Va echando la pierna atrás mientras apunta la fuerte sin chutar.
@@ -361,7 +379,7 @@ func _girar(entrada: Vector2, delta: float) -> void:
 ## Lo golpeable que tiene muy cerca, o null. En marcha, solo lo que le quede delante, para no correr de espaldas; al patear, esté donde esté.
 ## Lo que es de fondo no cuenta: entre árboles se pasaría el rato girándose.
 func _lo_que_mira(entrada: Vector2) -> Golpeable:
-	var objetivo := null if _no_puede_nada() else Golpeable.mas_cercano(_cerca)
+	var objetivo := null if _no_puede_nada() else Golpeable.mas_cercano(_cerca, _patada.intocables)
 	if objetivo == null or objetivo.de_fondo:
 		return null
 	if entrada.is_zero_approx() or _patada.por_llegar():

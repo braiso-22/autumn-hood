@@ -5,6 +5,7 @@ extends Camera3D
 
 @export var menu: Menu
 @export var camara_del_juego: Camera3D
+@export_file("*.tscn") var minijuegos: String
 ## Lo que tarda en dar una vuelta entera.
 @export_range(5.0, 600.0, 1.0, "suffix:s") var vuelta := 120.0
 ## Lo que tarda en quedarse a negro.
@@ -14,6 +15,7 @@ extends Camera3D
 func _ready() -> void:
 	make_current()
 	menu.elegido.connect(Viaje.a_oscuras.bind(al_irse, _empezar))
+	menu.segundo_elegido.connect(Viaje.empezar_en.bind(minijuegos, al_irse))
 	# Cuando ya esté todo en su sitio, que el juego se para.
 	menu.abrir.call_deferred()
 

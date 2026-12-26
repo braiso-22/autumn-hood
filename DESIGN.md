@@ -2809,14 +2809,15 @@ sequenceDiagram
 
 ## Menú de inicio y controles
 
-Intención: [0036](intenciones/0036-menu-de-inicio-y-controles.md). Estado: implementado y aprobado por el usuario.
+Intenciones: [0036](intenciones/0036-menu-de-inicio-y-controles.md) y [0056](intenciones/0056-menu-de-ajustes.md). Estado: implementado y aprobado por
+el usuario.
 
 Antes de empezar se ve el claro girando, borroso, con tres botones encima. Las teclas se pueden cambiar, también con la partida empezada.
 
 ### Decisiones
 
 **D162. El juego se abre con un menú: empezar partida, controles y salir**, en ese orden de arriba abajo. De fondo, una panorámica que gira, borrosa.
-- Porqué: lo pidió el usuario. Después se añadió el sonido, entre controles y salir (D171).
+- Porqué: lo pidió el usuario. Después se añadieron el sonido (D171) y los minijuegos (D255), y los controles y el sonido pasaron a «Ajustes» (D267).
 - En la web no sale «Salir», porque una página no puede cerrarse sola.
 
 **D163. Al empezar, la pantalla se funde a negro** y se aclara con el personaje dormido junto a las rocas, como hasta ahora.
@@ -2866,6 +2867,10 @@ Las demás quedan como de serie.
 - Porqué: lo pidió el usuario. Son las que tuvo el juego hasta que se separaron usar y correr.
 - Usar y correr salen en rojo, como cualquier tecla repetida (D165).
 - Las teclas están puestas en la escena, en `del_creador` de `ListaDeControles`, y solo las que cambian respecto a las de serie.
+
+**D267. Los controles y el sonido están dentro de «Ajustes»**, en el menú de inicio y en el de pausa. Cambia la D162.
+- Porqué: lo pidió el usuario. Con los minijuegos, el primer menú ya tenía cinco botones.
+- Escape, el botón de volver del mando y «Volver» dan un solo paso atrás: de una lista a los ajustes, y de ahí al menú. Se queda elegido de donde se viene.
 
 ### Clases
 
@@ -3133,7 +3138,7 @@ sequenceDiagram
 
 Intención: [0037](intenciones/0037-menu-de-sonido.md). Estado: implementado y aprobado por el usuario.
 
-Un botón más del menú (D162), entre controles y salir, con cinco volúmenes. Se puede abrir también con la partida empezada (D166).
+Una opción de «Ajustes» (D267), junto a los controles, con cinco volúmenes. Se puede abrir también con la partida empezada (D166).
 
 ### Decisiones
 
@@ -3283,6 +3288,195 @@ una patada que rompe algo o aparecer en otro sitio la borran (`olvidar`).
 
 - **La salida de un borde se busca sin atravesarlo:** un paso atrás, uno al lado y otro adelante. Mirando solo si más allá había sitio, contaba el de
   detrás del muro, y de frente contra el fondo del camino el personaje se iba él solo a la esquina.
+
+## Minijuegos en local
+
+Intención: [0055](intenciones/0055-minijuegos-en-local.md). Estado: implementado y probado por el usuario, a quien le gusta. Se sigue iterando.
+Él pidió los dos juegos, que valgan para una a cuatro personas con NPC y que los equipos se distingan por color y forma. Todo lo demás lo eligió Claude,
+y no se ha repasado punto por punto.
+
+Desde el menú de inicio, «Minijuegos» lleva a una pantalla donde se elige a qué se juega y con quién. Hay fútbol y un pilla pilla con bombas.
+
+### Decisiones
+
+**D255. Los minijuegos van aparte de la historia, en su propia escena, y se abren desde el menú de inicio.**
+- Porqué: se puede jugar un rato con gente sin haber empezado la partida, y nada de lo que pase ahí la toca. El personaje es el mismo, con su patada, su
+  carrera y su aguante, así que quien sabe jugar a una cosa sabe jugar a la otra.
+- Descartado: encontrarlos dentro del pueblo, que obliga a llegar hasta ellos y destripa la historia a quien solo venga a jugar.
+
+**D256. Hasta cuatro personas y seis personajes en total.** Quien se une ocupa el sitio de un NPC, y los NPC van al equipo que tenga menos gente.
+- Porqué: cuatro lo pidió el usuario. Con más de seis no caben bien en la pantalla ni en el campo.
+
+**D257. Cada uno se une pulsando su propio botón**: F para el teclado, L para las flechas o un botón cualquiera de su mando.
+- Porqué: no hay que saber qué número de mando tiene cada uno, y así ya sabe cuál es su botón de patear.
+- Quien abre la pantalla ya está dentro, con lo que lleve en la mano.
+- Descartado: elegir el aparato de cada uno en una lista.
+
+**D258. En un teclado caben dos.** Uno lleva las teclas de siempre, y además patea con F. El otro anda con las flechas, corre con K y patea con L.
+- Porqué: con un solo mando, o sin ninguno, ya se puede jugar con alguien.
+- El teclado y los mandos usan los controles que se hayan elegido (D164, D230). Las flechas son fijas.
+
+**D259. Cada bando es un color y una forma, siempre juntos:** círculo azul, cuadrado rojo, triángulo amarillo, rombo verde, estrella rosa y cruz blanca.
+- Porqué: lo pidió el usuario, por quien no distinga los colores.
+- Van encima del personaje junto a su nombre, en la marca del suelo, en el marcador, en las porterías y en la bomba que alguien acaba de patear. La
+  ropa se tiñe del color, como ayuda y nunca sola.
+- Los nombres son J1, J2, J3 y J4, y se pueden cambiar. Los NPC se llaman como cosas del bosque.
+
+**D260. El fútbol va siempre por equipos y no tiene fueras ni faltas:** el seto devuelve el balón. Gana quien más goles meta.
+- Porqué: es el fútbol más sencillo que sigue siendo fútbol, y no se para nunca salvo en los goles.
+- Si el balón se queda olvidado nueve segundos, vuelve al centro. En propia puerta cuenta para el otro equipo, y se dice de quién ha sido.
+
+**D261. En las bombas, el punto es de quien la patea, si le da a un rival antes de que se frene.** Mientras va deprisa lleva encima su distintivo.
+- Porqué: se ve de quién es y de cuál hay que apartarse. Una bomba parada no hace nada, y se puede pasar por su lado.
+- A los de tu equipo no les hace nada.
+- Quien la recibe sale volando y está a salvo 2,2 segundos, el tiempo de levantarse.
+
+**D262. Una patada a un rival lo deja sin aguante, como si se hubiera cansado.** Si ya lo estaba, no vuelve a empezar.
+- Porqué: lo primero lo pidió el usuario. Lo segundo, para que nadie se quede atrapado a patadas.
+- En el fútbol no se puede patear a nadie.
+
+**D263. Se juega a tiempo, de uno a cinco minutos, y si hay empate decide el siguiente punto.** En los últimos treinta segundos la música se acelera.
+- Porqué: se sabe cuánto dura y siempre gana alguien.
+- Descartado: llegar a unos puntos, que con NPC flojos se hace eterno.
+
+**D264. Los NPC juegan con las mismas reglas que las personas.** Andan, corren, se cansan y patean igual. Los tres niveles cambian lo que tardan en
+reaccionar, lo que apuntan y las veces que esquivan.
+- Porqué: así perder contra ellos no parece trampa, y un nivel nuevo es solo un recurso más.
+
+**D265. Una sola cámara para todos, que se aleja lo que haga falta para que quepan.**
+- Porqué: se ve siempre a los demás, y en eso consisten los dos juegos.
+- Descartado: partir la pantalla, que con cuatro deja trozos pequeños y dibuja la escena cuatro veces.
+
+**D266. Se recuerda lo último que se eligió y los nombres**, en `user://minijuegos.cfg`. No se guardan resultados.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Minijuegos {
+        <<Node3D>>
+        la escena
+    }
+    class Preparacion {
+        <<Control>>
+        elegida()
+    }
+    class Partida {
+        <<RefCounted>>
+        +entrar(aparato, nombre) Participante
+        +salir(persona) bool
+        +todos() Array
+        +lo_que_falta() String
+    }
+    class Participante {
+        <<RefCounted>>
+        +nombre, bando
+    }
+    class Aparato {
+        <<RefCounted>>
+        teclado, flechas o un mando
+    }
+    class Distintivo {
+        <<Resource>>
+        color y forma
+    }
+    class Encuentro {
+        <<Node>>
+        reloj, saque y final
+    }
+    class Marcador {
+        <<RefCounted>>
+        +sumar(bando)
+        +gana() int
+    }
+    class Juego {
+        <<Node3D>>
+        punto(bando, autor, noticia)
+        +colocar()
+        +empezar()
+        +parar()
+    }
+    class Concursante {
+        <<Node3D>>
+        el personaje con su bando
+    }
+    class Manejo {
+        <<RefCounted>>
+        +rumbo() Vector2
+        +mantiene_correr() bool
+        +pulsa(accion, evento) bool
+    }
+    class Cerebro {
+        <<RefCounted>>
+        +avanzar(delta)
+    }
+    Minijuegos *-- Preparacion
+    Minijuegos *-- Juego : el que toque
+    Minijuegos *-- Encuentro
+    Preparacion *-- Partida
+    Partida *-- Participante
+    Participante --> Aparato : solo las personas
+    Participante --> Distintivo
+    Encuentro *-- Marcador
+    Encuentro --> Juego : oye punto
+    Encuentro *-- Concursante
+    Juego <|-- Futbol
+    Juego <|-- Bombas
+    Concursante --> Participante
+    Concursante *-- Jugador
+    Concursante --> Cerebro : solo los NPC
+    Jugador --> Manejo
+    Manejo <|-- ManejoDePersona
+    Manejo <|-- ManejoDeNpc
+    Aparato --> ManejoDePersona : lo crea
+    Cerebro --> ManejoDeNpc : dice qué pulsa
+    Cerebro <|-- CerebroDeFutbol
+    Cerebro <|-- CerebroDeBombas
+    Bombas o-- BombaConDueno
+    BombaConDueno --> Proyectil : la bomba del gigante
+```
+
+- **`Manejo` es lo único que cambia en el personaje.** Antes `Jugador` preguntaba a `Input`; ahora pregunta a quien lo lleve. En la historia es un
+  `ManejoDePersona` con las acciones de siempre.
+- `Aparato` copia las acciones del juego con su nombre detrás, como `correr@2_1`, cada una solo con los eventos de su mando. Se quitan al acabar.
+- `Juego` tiene una subclase por juego, y no datos, porque lo que cambia son las reglas. El reloj, el marcador y las pantallas son de `Encuentro`, así
+  que otro juego sería una escena con su campo, su `Juego` y su `Cerebro`.
+- `Partida` y `Marcador` no saben de nodos ni de pantallas.
+- Para la historia se añade poco: `Patada` avisa de a qué da y puede tener intocables, `Proyectil` se puede romper desde fuera, y `Menu` admite un
+  segundo botón, que la pausa usa para «Dejar la partida».
+
+### Un punto con una bomba
+
+```mermaid
+sequenceDiagram
+    actor A as J1
+    participant P as Patada
+    participant B as Bombas
+    participant D as BombaConDueno
+    participant V as Concursante rival
+    participant E as Encuentro
+    A->>P: patea
+    P-->>B: da(la bomba)
+    B->>D: poner(J1)
+    Note over D: lleva el círculo azul
+    D->>D: choca, y aún va deprisa
+    D-->>B: alcanza(rival, J1, rumbo)
+    B->>V: volar y ponerse a salvo
+    B-->>E: punto(azul, J1, «J1 ha cazado a…»)
+    E->>E: suma y lo cuenta
+```
+
+### Por decidir
+
+- Lo de arriba que no pidió el usuario y quiera cambiar.
+- Si el fútbol debe tener también castañazos a los rivales, o portero.
+
+### Lo que hizo falta al implementarlo
+
+- **El balón se queda congelado hasta el saque.** Al aparecer los personajes de golpe en su sitio, la física creía que venían corriendo y lo lanzaba.
+- **El aguante va en una barra crema debajo del nombre.** El círculo azul de la historia se confundía con el distintivo del equipo azul.
+- **En el resultado, la cámara deja a los que ganan por encima del cartel**, que si no los tapaba.
+- **Con el botón con el que alguien se une no se elige nada**, porque el de abajo del mando es también el de volver.
 
 ## Compilar para Windows, Mac y web
 

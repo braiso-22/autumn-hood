@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AjustesMinijuegos" format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/ajustes_minijuegos.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/minijuegos/distintivo.gd" id="d"]
+[ext_resource type="Script" path="res://scripts/minijuegos/ajustes_npc.gd" id="n"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/distintivos/azul.tres" id="azul"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/distintivos/rojo.tres" id="rojo"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/distintivos/amarillo.tres" id="amarillo"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/distintivos/verde.tres" id="verde"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/distintivos/rosa.tres" id="rosa"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/distintivos/blanco.tres" id="blanco"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/niveles/tranquilo.tres" id="tranquilo"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/niveles/normal.tres" id="normal"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/niveles/peleon.tres" id="peleon"]
+
+[resource]
+script = ExtResource("1")
+distintivos = Array[ExtResource("d")]([ExtResource("azul"), ExtResource("rojo"), ExtResource("amarillo"), ExtResource("verde"), ExtResource("rosa"), ExtResource("blanco")])
+niveles = Array[ExtResource("n")]([ExtResource("tranquilo"), ExtResource("normal"), ExtResource("peleon")])
+nombres = Array[String](["Castaña", "Bellota", "Níscalo", "Avellana", "Boniato", "Membrillo", "Piñón", "Calabaza", "Nuez", "Madroño"])
