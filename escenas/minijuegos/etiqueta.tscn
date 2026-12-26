@@ -2,8 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/minijuegos/etiqueta.gd" id="1"]
 [ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/interfaz/vida_hoja.png" id="3"]
 
 [node name="Etiqueta" type="Control"]
+texture_filter = 4
 mouse_filter = 2
 theme = ExtResource("2")
 script = ExtResource("1")
+hoja = ExtResource("3")

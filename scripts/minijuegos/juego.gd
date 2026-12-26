@@ -4,6 +4,8 @@ extends Node3D
 
 ## Quién se lo ha ganado, o null si no ha sido nadie, y lo que se cuenta.
 signal punto(bando: int, autor: Concursante, noticia: String)
+## Ha pasado algo que no es un punto, pero ha cambiado el marcador o quién sigue jugando. La noticia puede ir vacía.
+signal novedad(noticia: String)
 
 @export var ajustes_de_la_patada: AjustesPatada
 ## Tras cada punto se para, se celebra y se vuelve a colocar todo el mundo.
@@ -21,6 +23,16 @@ func preparar(quienes: Array[Concursante], nivel: AjustesNpc) -> void:
 	for cada in concursantes:
 		if not cada.datos.es_persona():
 			cada.cerebro = _nuevo_cerebro(cada, nivel)
+
+
+## Con cómo se cuenta y quién gana. Los concursantes ya están.
+func nuevo_marcador(bandos: int) -> Marcador:
+	return Marcador.new(bandos)
+
+
+## Si no va a tiempo, cuándo se pone la cosa seria.
+func apremia() -> bool:
+	return false
 
 
 ## Todos a su sitio, quietos hasta que empiece.

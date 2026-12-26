@@ -92,6 +92,8 @@ nombre = "Bandos"
 
 [node name="Minutos" type="Button" parent="Centro/Todo/Columnas/Partida/Opciones"]
 unique_name_in_owner = true
+theme_override_colors/font_disabled_color = Color(0.29, 0.184, 0.133, 0.5)
+theme_override_styles/disabled = SubResource("apagado")
 custom_minimum_size = Vector2(0, 42)
 script = ExtResource("opcion")
 nombre = "Tiempo"

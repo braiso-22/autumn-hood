@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/lluvia.gd" id="juego"]
+[ext_resource type="PackedScene" path="res://escenas/minijuegos/claro.tscn" id="claro"]
+[ext_resource type="PackedScene" path="res://escenas/minijuegos/bomba_corta.tscn" id="bomba"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/patada_bombas.tres" id="patada"]
+
+[node name="Lluvia" type="Node3D" node_paths=PackedStringArray("caen_en")]
+script = ExtResource("juego")
+ajustes_de_la_patada = ExtResource("patada")
+vista_general = Rect2(-10.6, -7, 21.2, 14)
+bomba = ExtResource("bomba")
+caen_en = NodePath("CaenEn")
+
+[node name="Claro" parent="." instance=ExtResource("claro")]
+
+[node name="CaenEn" type="Node3D" parent="."]

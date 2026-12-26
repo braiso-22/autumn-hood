@@ -40,6 +40,13 @@ func poner_tiempo(segundos: float, prorroga := "") -> void:
 		_reloj.add_theme_color_override(&"font_color", APRETANDO)
 
 
+## Lo que se lleva jugado, cuando no hay tope.
+func poner_lo_que_va(segundos: float) -> void:
+	var van := floori(segundos)
+	@warning_ignore("integer_division")
+	_reloj.text = "%d:%02d" % [van / 60, van % 60]
+
+
 func _contar() -> void:
 	for bando in _cifras.size():
 		var antes := _cifras[bando].text

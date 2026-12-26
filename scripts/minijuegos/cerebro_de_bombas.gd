@@ -1,13 +1,15 @@
 class_name CerebroDeBombas
 extends Cerebro
-## Elige a un rival y la bomba que mejor le venga, se pone detrás y se la manda. Se aparta de las que le vienen, y al que tiene al lado
-## le puede dar una patada.
+## Elige a un rival y la bomba que mejor le venga, se pone detrás y se la manda. Se aparta de las que le vienen y de las que van a
+## explotar, y al que tiene al lado le puede dar una patada.
 
 ## A más distancia que esta no acierta: primero acerca la bomba.
 const TIRO := 7.5
 const AL_LADO := 1.0
 ## Lo que mira hacia delante para ver si una bomba le va a dar, en segundos.
 const LA_VE_VENIR := 0.7
+## Lo lejos que se queda de una que va a explotar.
+const LEJOS := 3.0
 
 var _juego: Bombas
 var _bomba: BombaConDueno
@@ -25,6 +27,7 @@ func _init(yo: Concursante, nivel: AjustesNpc, juego: Bombas) -> void:
 
 func _pensar() -> void:
 	_mirar_si_le_viene_una()
+	_mirar_si_explota_una()
 	var rivales := _juego.concursantes.filter(func(c: Concursante) -> bool: return c.es_rival(_yo) and not c.a_salvo())
 	_patada_a = null
 	for rival: Concursante in rivales:
@@ -34,7 +37,7 @@ func _pensar() -> void:
 	_victima = null
 	var mejor := INF
 	for bomba in _juego.bombas():
-		if not bomba.lista():
+		if not bomba.lista() or bomba.a_punto() and _hace_caso(bomba, _nivel.esquiva):
 			continue
 		var donde := _plano(bomba.sitio())
 		for rival: Concursante in rivales:
@@ -88,6 +91,17 @@ func _mirar_si_le_viene_una() -> void:
 			_huye = lado if hacia.dot(lado) >= 0.0 else -lado
 			# Lo que tarda en pasar.
 			_para_pensar = 0.35
+
+
+## Lo mismo con las que van a explotar.
+func _mirar_si_explota_una() -> void:
+	if not _huye.is_zero_approx():
+		return
+	for bomba in _juego.bombas():
+		var hacia := _aqui() - _plano(bomba.sitio())
+		if bomba.a_punto() and hacia.length() < LEJOS and _hace_caso(bomba, _nivel.esquiva):
+			_huye = Vector2.RIGHT.rotated(randf() * TAU) if hacia.is_zero_approx() else hacia.normalized()
+			return
 
 
 func _hasta(quien: Concursante) -> float:

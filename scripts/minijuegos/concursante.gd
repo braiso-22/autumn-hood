@@ -7,6 +7,8 @@ const TINTE := &"tinte"
 const TENIDA := 0.8
 ## Cada cuánto parpadea mientras está a salvo, en segundos.
 const PARPADEO := 0.09
+## Lo que tarda en desaparecer quien se queda fuera: lo que se le ve volar.
+const SE_VA := 0.9
 
 @export var jugador: Jugador
 ## Por donde se le puede dar una patada. Apagado mientras el juego no lo permita.
@@ -23,8 +25,11 @@ const PARPADEO := 0.09
 var datos: Participante
 ## Null si lo lleva una persona.
 var cerebro: Cerebro
+## Las que se enseñan encima de él. Ninguna si en este juego no hay.
+var vidas := 0
 
 var _a_salvo := 0.0
+var _fuera := false
 
 
 ## Quién es ese personaje, o de quién es lo que se ha golpeado. Null si de nadie.
@@ -70,6 +75,25 @@ func a_salvo() -> bool:
 	return _a_salvo > 0.0
 
 
+func fuera() -> bool:
+	return _fuera
+
+
+## Se queda fuera de la partida: acaba de volar y desaparece.
+func retirarse() -> void:
+	_fuera = true
+	if cerebro:
+		cerebro.parar()
+		cerebro = null
+	golpeable.set_deferred(&"monitorable", false)
+	marca.hide()
+	var paso := create_tween()
+	paso.tween_interval(SE_VA)
+	paso.tween_callback(jugador.ocupar)
+	paso.tween_property(modelo, ^"scale", Vector3.ONE * 0.01, 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BACK)
+	paso.tween_callback(_desaparecer)
+
+
 ## Un rato en el que no le vuelven a dar.
 func ponerse_a_salvo(segundos: float) -> void:
 	_a_salvo = segundos
@@ -93,8 +117,15 @@ func volar(empujon: Vector3) -> void:
 		datos.aparato.vibrar(1.0, 0.45)
 
 
+## Sin cuerpo, para que nadie tropiece con él.
+func _desaparecer() -> void:
+	jugador.hide()
+	jugador.collision_layer = 0
+	jugador.process_mode = Node.PROCESS_MODE_DISABLED
+
+
 func _process(delta: float) -> void:
-	if _a_salvo <= 0.0:
+	if _a_salvo <= 0.0 or _fuera:
 		return
 	_a_salvo = maxf(_a_salvo - delta, 0.0)
 	modelo.visible = _a_salvo == 0.0 or fmod(_a_salvo, PARPADEO * 2.0) < PARPADEO

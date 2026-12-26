@@ -7,7 +7,7 @@ extends Node
 signal alcanza(victima: Concursante, autor: Concursante, rumbo: Vector3)
 
 @export var bomba: Proyectil
-@export var bola: MeshInstance3D
+@export var cuenta_atras: CuentaAtras
 ## Encima de ella, mirando siempre a la cámara.
 @export var distintivo: MeshInstance3D
 @export var luz: OmniLight3D
@@ -51,6 +51,26 @@ func velocidad() -> Vector3:
 ## En el suelo y sin estallar: se puede patear.
 func lista() -> bool:
 	return bomba.en_el_suelo()
+
+
+## Donde está, o donde va a caer.
+func cae_en() -> Vector3:
+	return bomba.sombra.global_position if bomba.cayendo() else sitio()
+
+
+## Cayendo o en el suelo, sin haber estallado.
+func viva() -> bool:
+	return bomba.cayendo() or lista()
+
+
+## Hasta dónde empuja si explota sola.
+func radio() -> float:
+	return cuenta_atras.radio
+
+
+## Está avisando de que va a explotar.
+func a_punto() -> bool:
+	return cuenta_atras.a_punto()
 
 
 func peligrosa_para(quien: Concursante) -> bool:

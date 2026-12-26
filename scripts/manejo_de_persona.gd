@@ -9,8 +9,17 @@ func _init(detras := "") -> void:
 	_detras = detras
 
 
+## Cada eje ignora por su cuenta lo que no llega al mínimo. Con «get_vector» solo, lo que marca un stick algo desviado se sumaría a las teclas y
+## torcería el rumbo.
 func rumbo() -> Vector2:
-	return Input.get_vector(_suya(&"mover_izquierda"), _suya(&"mover_derecha"), _suya(&"mover_arriba"), _suya(&"mover_abajo"))
+	var izquierda := _suya(&"mover_izquierda")
+	var derecha := _suya(&"mover_derecha")
+	var arriba := _suya(&"mover_arriba")
+	var abajo := _suya(&"mover_abajo")
+	var por_ejes := Vector2(Input.get_axis(izquierda, derecha), Input.get_axis(arriba, abajo))
+	# El largo, el del stick entero: por ejes, en diagonal se quedaría corto.
+	var largo := maxf(por_ejes.length(), Input.get_vector(izquierda, derecha, arriba, abajo).length())
+	return por_ejes.normalized() * minf(largo, 1.0)
 
 
 func mantiene_correr() -> bool:

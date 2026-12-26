@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://escenas/minijuegos/encuentro.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://escenas/minijuegos/futbol.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://escenas/minijuegos/bombas.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://escenas/minijuegos/lluvia.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://escenas/minijuegos/preparacion.tscn" id="6"]
 [ext_resource type="Environment" path="res://configuracion/noche.tres" id="7"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/viento.wav" id="8"]
@@ -13,7 +14,7 @@
 [node name="Minijuegos" type="Node3D"]
 script = ExtResource("1")
 encuentro = ExtResource("3")
-juegos = Array[PackedScene]([ExtResource("4"), ExtResource("5")])
+juegos = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("10")])
 
 [node name="Noche" type="WorldEnvironment" parent="."]
 environment = ExtResource("7")

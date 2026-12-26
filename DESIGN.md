@@ -3291,11 +3291,12 @@ una patada que rompe algo o aparecer en otro sitio la borran (`olvidar`).
 
 ## Minijuegos en local
 
-Intenciones: [0055](intenciones/0055-minijuegos-en-local.md) y [0057](intenciones/0057-ver-jugar-a-los-npc.md). Estado: implementado y probado por el usuario, a quien le gusta. Se sigue iterando.
+Intenciones: [0055](intenciones/0055-minijuegos-en-local.md), [0057](intenciones/0057-ver-jugar-a-los-npc.md),
+[0059](intenciones/0059-bombas-que-explotan-solas.md) y [0060](intenciones/0060-lluvia-de-bombas.md). Estado: implementado y probado por el usuario, a quien le gusta. Se sigue iterando.
 Él pidió los dos juegos, que valgan para una a cuatro personas con NPC y que los equipos se distingan por color y forma. Todo lo demás lo eligió Claude,
 y no se ha repasado punto por punto.
 
-Desde el menú de inicio, «Minijuegos» lleva a una pantalla donde se elige a qué se juega y con quién. Hay fútbol y un pilla pilla con bombas.
+Desde el menú de inicio, «Minijuegos» lleva a una pantalla donde se elige a qué se juega y con quién. Hay fútbol, un pilla pilla con bombas y una lluvia de bombas.
 
 ### Decisiones
 
@@ -3330,6 +3331,28 @@ Desde el menú de inicio, «Minijuegos» lleva a una pantalla donde se elige a q
 - Porqué: se ve de quién es y de cuál hay que apartarse. Una bomba parada no hace nada, y se puede pasar por su lado.
 - A los de tu equipo no les hace nada.
 - Quien la recibe sale volando y está a salvo 2,2 segundos, el tiempo de levantarse.
+
+**D273. Una bomba que a los 8 segundos de caer no le ha dado a nadie explota sola y empuja a quien esté a menos de 2,4 metros.** Los dos últimos
+segundos parpadea en rojo, y un aro en el suelo marca hasta dónde llega.
+- Porqué: lo pidió el usuario. Así una bomba olvidada también cuenta, y hay prisa por usarla. El aviso es para que dé tiempo a apartarse.
+- Patearla no reinicia la cuenta: se puede dejar junto a alguien cuando está a punto.
+- Empuja a todos, también a los de tu equipo y a quien la pateó, y más cuanto más cerca. No da puntos: el punto es por darle a alguien con ella.
+- Quien está a salvo no se entera, y a quien empuja queda a salvo como si le hubieran dado.
+- Los NPC se apartan las mismas veces que esquivan una bomba, según su nivel.
+- La cuenta es una pieza aparte, `CuentaAtras`, en la bomba de los minijuegos. La del gigante sigue sin explotar sola (D143).
+- Los segundos, el aviso, la distancia y el empujón son provisionales.
+
+**D274. En la lluvia de bombas, las bombas explotan a los 2 segundos de caer, cada uno tiene tres vidas y gana el último bando en pie.** Las vidas son
+las hojas que lleva encima del nombre.
+- Porqué: lo pidió el usuario. Es lo contrario del pilla pilla: aquí nadie las lanza, hay que esquivarlas.
+- No se pueden patear. Las patadas a los rivales sí valen, y los dejan sin aguante.
+- El aro sale en cuanto la bomba toca el suelo, y antes avisa la sombra. Algo más de la mitad cae cerca de alguien, para que no valga quedarse quieto.
+- No hay tiempo que elegir. Empieza cayendo una cada segundo y medio, y en 75 segundos llega a más de tres por segundo, para que se acabe.
+- Quien se queda sin vidas desaparece. Por equipos, un equipo sigue mientras le quede alguien.
+- Si la misma bomba fuera a dejar a todos fuera, esa no cuenta y se sigue. Descartado: el empate, porque siempre tiene que ganar alguien.
+- En el resultado, primero quien más aguantó.
+- Los NPC ven venir siete, ocho o casi todas de cada diez, según su nivel, y buscan el sitio seguro que tengan más a mano.
+- Las vidas, los ritmos y la puntería son provisionales.
 
 **D262. Una patada a un rival lo deja sin aguante, como si se hubiera cansado.** Si ya lo estaba, no vuelve a empezar.
 - Porqué: lo primero lo pidió el usuario. Lo segundo, para que nadie se quede atrapado a patadas.
@@ -3425,10 +3448,15 @@ classDiagram
     Participante --> Aparato : solo las personas
     Participante --> Distintivo
     Encuentro *-- Marcador
-    Encuentro --> Juego : oye punto
+    Encuentro --> Juego : oye punto y novedad
     Encuentro *-- Concursante
     Juego <|-- Futbol
-    Juego <|-- Bombas
+    Juego <|-- JuegoConBombas
+    JuegoConBombas <|-- Bombas
+    JuegoConBombas <|-- Lluvia
+    Juego --> Marcador : crea el suyo
+    Marcador <|-- MarcadorDeVidas
+    Lluvia --> MarcadorDeVidas
     Concursante --> Participante
     Concursante *-- Jugador
     Concursante --> Cerebro : solo los NPC
@@ -3439,8 +3467,12 @@ classDiagram
     Cerebro --> ManejoDeNpc : dice qué pulsa
     Cerebro <|-- CerebroDeFutbol
     Cerebro <|-- CerebroDeBombas
-    Bombas o-- BombaConDueno
+    Cerebro <|-- CerebroDeLluvia
+    JuegoConBombas o-- BombaConDueno
     BombaConDueno --> Proyectil : la bomba del gigante
+    BombaConDueno --> CuentaAtras
+    CuentaAtras --> Proyectil : la rompe
+    JuegoConBombas --> CuentaAtras : oye estalla
 ```
 
 - **`Manejo` es lo único que cambia en el personaje.** Antes `Jugador` preguntaba a `Input`; ahora pregunta a quien lo lleve. En la historia es un
@@ -3448,6 +3480,8 @@ classDiagram
 - `Aparato` copia las acciones del juego con su nombre detrás, como `correr@2_1`, cada una solo con los eventos de su mando. Se quitan al acabar.
 - `Juego` tiene una subclase por juego, y no datos, porque lo que cambia son las reglas. El reloj, el marcador y las pantallas son de `Encuentro`, así
   que otro juego sería una escena con su campo, su `Juego` y su `Cerebro`.
+- `JuegoConBombas` tiene lo que comparten el pilla pilla y la lluvia: cómo caen, a quién empujan y las patadas. El campo es la misma escena, `claro`.
+- Cada `Juego` crea su marcador. En `MarcadorDeVidas` los puntos son vidas, y el resto del encuentro no nota la diferencia.
 - `Partida` y `Marcador` no saben de nodos ni de pantallas.
 - Para la historia se añade poco: `Patada` avisa de a qué da y puede tener intocables, `Proyectil` se puede romper desde fuera, y `Menu` admite un
   segundo botón, que la pausa usa para «Dejar la partida».

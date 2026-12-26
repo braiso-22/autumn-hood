@@ -109,8 +109,20 @@ func _posarse() -> void:
 	bote.play()
 
 
+func cayendo() -> bool:
+	return _cayendo
+
+
 func en_el_suelo() -> bool:
 	return not _cayendo and not _roto
+
+
+## Se va sin estallar, esté donde esté.
+func desaparecer() -> void:
+	if _roto:
+		return
+	sombra.hide()
+	_encogerse()
 
 
 ## Estalla, o se parte. Si se pide desde un choque, hay que esperar a que acabe ese paso.

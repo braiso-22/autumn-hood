@@ -25,6 +25,8 @@ var _para_patear := 0.0
 var _impaciente := 0.0
 ## Lo que se desvía la próxima patada.
 var _desvio := 0.0
+## De cada cosa que le viene, si le hace caso o no, por el número de cada una.
+var _casos: Dictionary[int, bool] = {}
 
 
 func _init(yo: Concursante, nivel: AjustesNpc) -> void:
@@ -58,6 +60,14 @@ func _pensar() -> void:
 ## Lo intenta. Se llama en cada paso.
 func _actuar(_delta: float) -> void:
 	pass
+
+
+## Lo decide una sola vez por cada cosa: si no, a fuerza de mirar acabaría haciéndoles caso a todas.
+func _hace_caso(cosa: Object, de_cada_una: float) -> bool:
+	var cual := cosa.get_instance_id()
+	if not _casos.has(cual):
+		_casos[cual] = randf() < de_cada_una
+	return _casos[cual]
 
 
 func _aqui() -> Vector2:

@@ -12,5 +12,6 @@ ganas = 0.8
 guarda_aguante = 0.75
 paciencia = 2.6
 esquiva = 0.15
+ve_caer = 0.7
 malas_pulgas = 0.12
 descanso = Vector2(0.7, 1.4)

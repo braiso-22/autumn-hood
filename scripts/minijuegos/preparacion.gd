@@ -11,6 +11,16 @@ const ARCHIVO := "user://minijuegos.cfg"
 const SECCION := "partida"
 const NOMBRES := "nombres"
 const LARGO_DEL_NOMBRE := 12
+## En el orden de Partida.Cual, igual que lo que se explica de cada uno.
+const NOMBRES_DE_LOS_JUEGOS: Array[String] = ["Fútbol", "Pilla pilla con bombas", "Lluvia de bombas"]
+const EXPLICACIONES: Array[String] = [
+	"Mete el balón en la portería del otro equipo. No hay fueras: el seto lo devuelve.",
+	(
+		"Patea una bomba y dale con ella a un rival: un punto. Si le das una patada a él, se queda sin aguante. "
+		+ "Las que nadie aprovecha explotan solas."
+	),
+	"Las bombas explotan a los dos segundos de caer. Cada uno tiene tres vidas, y gana quien quede en pie. Una patada a un rival lo deja sin aguante.",
+]
 
 @export var fila: PackedScene
 @export var ajustes: AjustesMinijuegos
@@ -140,19 +150,15 @@ func _dibujar() -> void:
 	if not is_node_ready():
 		return
 	var futbol := partida.cual == Partida.Cual.FUTBOL
-	_juego.poner(["Fútbol", "Pilla pilla con bombas"], partida.cual)
+	_juego.poner(NOMBRES_DE_LOS_JUEGOS, partida.cual)
 	_bandos.poner(["Todos contra todos", "Por equipos"], 1 if partida.por_equipos() else 0)
-	_bandos.disabled = futbol
-	_bandos.focus_mode = Control.FOCUS_NONE if futbol else Control.FOCUS_ALL
+	_dejar_elegir(_bandos, not futbol)
+	_dejar_elegir(_minutos, partida.a_tiempo())
 	_minutos.poner(_textos(ajustes.minutos.map(func(m: int) -> String: return "%d min" % m)), ajustes.minutos.find(partida.minutos))
 	_npcs.poner(_textos(range(partida.caben() + 1).map(func(n: int) -> String: return str(n))), partida.npcs())
 	_nivel.poner(_textos(ajustes.niveles.map(func(n: AjustesNpc) -> String: return n.nombre)), partida.nivel)
 	_nivel.disabled = partida.npcs() == 0
-	_explicacion.text = (
-		"Mete el balón en la portería del otro equipo. No hay fueras: el seto lo devuelve."
-		if futbol
-		else "Patea una bomba y dale con ella a un rival: un punto. Si le das una patada a él, se queda sin aguante."
-	)
+	_explicacion.text = EXPLICACIONES[partida.cual]
 	var todos := partida.todos()
 	for i in _filas.size():
 		_filas[i].visible = i < todos.size()
@@ -162,6 +168,11 @@ func _dibujar() -> void:
 	var falta := partida.lo_que_falta()
 	_empezar.text = falta if falta else "¡A mirar!" if partida.personas.is_empty() else "¡A jugar!"
 	_empezar.disabled = not falta.is_empty()
+
+
+func _dejar_elegir(opcion: Opcion, se_puede: bool) -> void:
+	opcion.disabled = not se_puede
+	opcion.focus_mode = Control.FOCUS_ALL if se_puede else Control.FOCUS_NONE
 
 
 func _quien_falta() -> String:
@@ -201,7 +212,9 @@ func _leer() -> void:
 	var archivo := ConfigFile.new()
 	if archivo.load(ARCHIVO) != OK:
 		return
-	partida.cual = Partida.Cual.BOMBAS if archivo.get_value(SECCION, "juego", 0) == Partida.Cual.BOMBAS else Partida.Cual.FUTBOL
+	var cual: Variant = archivo.get_value(SECCION, "juego", partida.cual)
+	if cual in Partida.Cual.values():
+		partida.cual = cual
 	partida.bombas_por_equipos = archivo.get_value(SECCION, "bombas_por_equipos", false) == true
 	var minutos: Variant = archivo.get_value(SECCION, "minutos", partida.minutos)
 	if minutos in ajustes.minutos:

@@ -1,7 +1,8 @@
 class_name Encuentro
 extends Node
 ## Una partida de un minijuego, de la cuenta atrás al resultado: pone a los personajes, lleva el reloj y el marcador, y saca las pantallas.
-## Las reglas de lo que se juega son del juego. Con empate al acabar el tiempo se sigue, y decide el siguiente punto.
+## Las reglas de lo que se juega son del juego. Con empate al acabar el tiempo se sigue, y decide el siguiente punto. Si no va a tiempo, se acaba
+## en cuanto alguien gana.
 
 ## Se ha acabado, o lo han dejado a medias.
 signal acabado(que: Despues)
@@ -22,6 +23,7 @@ var _partida: Partida
 var _marcador: Marcador
 var _concursantes: Array[Concursante] = []
 var _quedan := 0.0
+var _lleva := 0.0
 ## Corre el tiempo y valen los puntos.
 var _jugando := false
 var _deprisa := false
@@ -69,15 +71,16 @@ func preparar(juego: Juego, partida: Partida, camara: CamaraDeGrupo) -> void:
 		_concursantes.append(_nuevo(quien))
 	_juego.preparar(_concursantes, ajustes.niveles[partida.nivel])
 	_juego.punto.connect(_al_puntuar)
+	_juego.novedad.connect(_al_cambiar_algo)
 	_juego.colocar()
-	var a_la_vista: Array[Node3D] = []
-	a_la_vista.assign(_concursantes.map(func(c: Concursante) -> Node3D: return c.jugador))
-	a_la_vista.append_array(_juego.a_la_vista())
-	_camara.seguir(a_la_vista)
-	_marcador = Marcador.new(partida.bandos().size())
+	_seguir_a_los_que_juegan()
+	_marcador = _juego.nuevo_marcador(partida.bandos().size())
 	_panel.preparar(_marcador, partida.bandos())
 	_quedan = partida.minutos * 60.0
-	_panel.poner_tiempo(_quedan)
+	if partida.a_tiempo():
+		_panel.poner_tiempo(_quedan)
+	else:
+		_panel.poner_lo_que_va(0.0)
 
 
 func empezar() -> void:
@@ -88,12 +91,18 @@ func empezar() -> void:
 func _process(delta: float) -> void:
 	if not _jugando:
 		return
-	_quedan = maxf(_quedan - delta, 0.0)
-	_panel.poner_tiempo(_quedan, PRORROGA if _marcador.gana() < 0 else "")
-	if _quedan <= ajustes.ultimos_segundos and not _deprisa:
+	_lleva += delta
+	var apremia := _juego.apremia()
+	if _partida.a_tiempo():
+		_quedan = maxf(_quedan - delta, 0.0)
+		_panel.poner_tiempo(_quedan, PRORROGA if _marcador.gana() < 0 else "")
+		apremia = _quedan <= ajustes.ultimos_segundos
+	else:
+		_panel.poner_lo_que_va(_lleva)
+	if apremia and not _deprisa:
 		_deprisa = true
 		(_musica.get_stream_playback() as AudioStreamPlaybackInteractive).switch_to_clip(DEPRISA)
-	if _quedan <= 0.0 and _marcador.gana() >= 0:
+	if (_quedan <= 0.0 or not _partida.a_tiempo()) and _marcador.gana() >= 0:
 		_acabar()
 
 
@@ -142,6 +151,23 @@ func _al_puntuar(bando: int, autor: Concursante, noticia: String) -> void:
 	_sacar(2)
 
 
+func _al_cambiar_algo(noticia: String) -> void:
+	if not _jugando:
+		return
+	_camara.temblar(1.0)
+	_seguir_a_los_que_juegan()
+	if noticia:
+		_contar_noticia(noticia)
+
+
+func _seguir_a_los_que_juegan() -> void:
+	var a_la_vista := _juego.a_la_vista()
+	for cada in _concursantes:
+		if not cada.fuera():
+			a_la_vista.append(cada.jugador)
+	_camara.seguir(a_la_vista)
+
+
 func _acabar() -> void:
 	_jugando = false
 	_juego.parar()
@@ -150,6 +176,8 @@ func _acabar() -> void:
 	create_tween().tween_property(_musica, ^"volume_linear", 0.0, 0.8)
 	await _esperar(1.3)
 	for cada in _concursantes:
+		if cada.fuera():
+			continue
 		cada.jugador.ocupar()
 		# A la cámara, que mira desde el sur.
 		cada.jugador.mirar_hacia(cada.sitio() + Vector3.BACK)
@@ -166,7 +194,7 @@ func _acabar() -> void:
 func _ver_a_los_que_ganan() -> void:
 	var ganan: Array[Node3D] = []
 	for cada in _concursantes:
-		if cada.datos.bando == _marcador.gana():
+		if cada.datos.bando == _marcador.gana() and not cada.fuera():
 			ganan.append(cada.jugador)
 	_camara.hueco_abajo = 0.52
 	_camara.seguir(ganan)

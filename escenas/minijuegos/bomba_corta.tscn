@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/minijuegos/bomba.tscn" id="1"]
+
+[node name="Bomba" instance=ExtResource("1")]
+
+[node name="Golpeable" parent="." index="3"]
+collision_layer = 0
+
+[node name="CuentaAtras" parent="." index="9"]
+dura = 2.0
+parpadeo = Vector2(2.5, 8)
