@@ -1,6 +1,6 @@
 class_name Partida
 extends RefCounted
-## Reglas de lo que se puede jugar y con quién: hasta cuatro personas, y NPC para completar. No sabe nada de nodos, de pantallas ni del disco.
+## Reglas de lo que se puede jugar y con quién: hasta cuatro personas, o ninguna, y NPC para completar. No sabe nada de nodos, de pantallas ni del disco.
 
 enum Cual { FUTBOL, BOMBAS }
 
@@ -24,11 +24,11 @@ func _init(ajustes: AjustesMinijuegos) -> void:
 	_ajustes = ajustes
 	var nombres := ajustes.nombres.duplicate()
 	nombres.shuffle()
-	for i in EN_TOTAL - 1:
+	for i in EN_TOTAL:
 		var npc := Participante.new()
 		npc.nombre = nombres[i % nombres.size()]
 		_npcs.append(npc)
-	poner_npcs(3)
+	poner_npcs(4)
 
 
 func npcs() -> int:
@@ -41,7 +41,7 @@ func poner_npcs(cuantos: int) -> void:
 
 ## Los NPC que caben con las personas que hay.
 func caben() -> int:
-	return mini(EN_TOTAL - personas.size(), EN_TOTAL - 1)
+	return EN_TOTAL - personas.size()
 
 
 func por_equipos() -> bool:
@@ -58,18 +58,14 @@ func entrar(aparato: Aparato, nombre: String) -> Participante:
 	var en_el_segundo := personas.filter(func(p: Participante) -> bool: return p.equipo == 1).size()
 	nueva.equipo = 1 if en_el_segundo < personas.size() - en_el_segundo else 0
 	personas.append(nueva)
-	# La primera no quita a nadie: es para quien es la partida.
-	poner_npcs(_cuantos_npcs - (1 if personas.size() > 1 else 0))
+	poner_npcs(_cuantos_npcs - 1)
 	return nueva
 
 
-## Siempre queda alguien.
-func salir(persona: Participante) -> bool:
-	if personas.size() <= 1:
-		return false
+## Deja su sitio a un NPC. Si no queda nadie, juegan ellos solos.
+func salir(persona: Participante) -> void:
 	personas.erase(persona)
 	poner_npcs(_cuantos_npcs + 1)
-	return true
 
 
 ## Las personas y luego los NPC, cada uno con su bando y su distintivo. Los NPC van al equipo que menos gente tenga.
@@ -100,7 +96,7 @@ func bandos() -> Array[Distintivo]:
 func lo_que_falta() -> String:
 	var juntos := todos()
 	if juntos.size() < 2:
-		return "Hace falta alguien contra quien jugar"
+		return "Hacen falta al menos dos"
 	if por_equipos():
 		for equipo in EQUIPOS:
 			if not juntos.any(func(p: Participante) -> bool: return p.bando == equipo):

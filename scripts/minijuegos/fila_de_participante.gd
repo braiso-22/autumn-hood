@@ -21,7 +21,7 @@ func _ready() -> void:
 	_quitar.pressed.connect(se_va.emit)
 
 
-func poner(quien: Participante, con_equipos: bool, se_puede_quitar: bool) -> void:
+func poner(quien: Participante, con_equipos: bool) -> void:
 	var persona := quien.es_persona()
 	_emblema.distintivo = quien.distintivo
 	_nombre.visible = persona
@@ -31,4 +31,4 @@ func poner(quien: Participante, con_equipos: bool, se_puede_quitar: bool) -> voi
 	_nombre_fijo.text = quien.nombre
 	_con_que.text = quien.aparato.ayuda() if persona else "NPC"
 	_equipo.visible = persona and con_equipos
-	_quitar.visible = persona and se_puede_quitar
+	_quitar.visible = persona

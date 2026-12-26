@@ -3291,7 +3291,7 @@ una patada que rompe algo o aparecer en otro sitio la borran (`olvidar`).
 
 ## Minijuegos en local
 
-Intención: [0055](intenciones/0055-minijuegos-en-local.md). Estado: implementado y probado por el usuario, a quien le gusta. Se sigue iterando.
+Intenciones: [0055](intenciones/0055-minijuegos-en-local.md) y [0057](intenciones/0057-ver-jugar-a-los-npc.md). Estado: implementado y probado por el usuario, a quien le gusta. Se sigue iterando.
 Él pidió los dos juegos, que valgan para una a cuatro personas con NPC y que los equipos se distingan por color y forma. Todo lo demás lo eligió Claude,
 y no se ha repasado punto por punto.
 
@@ -3349,6 +3349,13 @@ reaccionar, lo que apuntan y las veces que esquivan.
 
 **D266. Se recuerda lo último que se eligió y los nombres**, en `user://minijuegos.cfg`. No se guardan resultados.
 
+**D268. Pueden jugar solo los NPC, de dos a seis, para verlos.** Todas las personas se pueden quitar, también la última, y su sitio lo ocupa un NPC.
+Amplía la D256.
+- Porqué: lo pidió el usuario.
+- Al abrir la pantalla sigue habiendo una persona dentro (D257). El botón de empezar pasa a decir «¡A mirar!».
+- Sin nadie dentro, en el mando solo une Start: los demás botones hacen falta para moverse por la pantalla y empezar.
+- Descartado: una opción aparte de «modo espectador», que sería otra forma de decir que no hay personas.
+
 ### Clases
 
 ```mermaid
@@ -3364,7 +3371,7 @@ classDiagram
     class Partida {
         <<RefCounted>>
         +entrar(aparato, nombre) Participante
-        +salir(persona) bool
+        +salir(persona)
         +todos() Array
         +lo_que_falta() String
     }
@@ -3478,6 +3485,50 @@ sequenceDiagram
 - **En el resultado, la cámara deja a los que ganan por encima del cartel**, que si no los tapaba.
 - **Con el botón con el que alguien se une no se elige nada**, porque el de abajo del mando es también el de volver.
 
+## Lo que gasta el juego
+
+Intención: [0058](intenciones/0058-que-no-caliente-el-ordenador.md). Estado: hecho.
+
+La gráfica iba siempre al 100 %, también en el menú. Medido en un M3 Pro, con su pantalla de 3024 × 1964 a 120 Hz:
+
+| | Antes | Ahora |
+|---|---|---|
+| Pueblo, en ventana | 93 fotogramas por segundo, 100 % | 60, 41 % |
+| Pueblo, a pantalla completa | 28, 100 % | 60, 79 % |
+| Fútbol, en ventana | 120, 100 % | 60, 40 % |
+| Fútbol, a pantalla completa | 38, 100 % | 60, 76 % |
+
+**D269. El juego dibuja como mucho 60 fotogramas por segundo, y 10 cuando no es la ventana de delante**, también en la web.
+- Porqué: sin tope intentaba llegar a los 120 de la pantalla, y la gráfica no descansaba nunca. Es un juego tranquilo y no los necesita. De fondo
+  está en pausa, así que dibujaba la misma imagen todo el rato.
+- El tope está en `run/max_fps`, en `project.godot`; el de fondo, en `Grafica`, siempre cargado.
+
+**D270. La sombra de la luna usa una textura de 4096 y el filtro 3, con la luna a 0,8 grados, y los bordes del 3D se suavizan ×2.** Antes, 8192,
+filtro 4, 1,2 grados y ×4.
+- Porqué: solo la sombra era hasta la mitad del trabajo. Comparando las imágenes no se aprecia la diferencia.
+- Los grados son lo ancha que es la penumbra, que hace más suave el borde cuanto más lejos está lo que da la sombra. Con 1,2 y un filtro más bajo que
+  el 4, la sombra del personaje salía punteada.
+- Descartado: quitar la penumbra, que ahorraba 1 ms más pero dejaba duro el borde de las sombras en el bosque; dos pasadas en vez de cuatro, que
+  casi no ahorra; quitar hierba, que se nota.
+
+**D271. El 3D se dibuja con 1440 filas de píxeles como mucho y se estira hasta llenar la pantalla.** La interfaz va siempre a la resolución de la pantalla.
+- Porqué: una pantalla Retina completa tiene casi seis millones de píxeles, tan pequeños que no se nota.
+- En ventanas y pantallas de hasta 1440 filas no cambia nada. Lo hace `Grafica`.
+
+**D272. No se dibuja lo que no se ve con lo que ya hace Godot, sin añadir más culling.** Medido en el bosque, a pantalla completa, de unos 14 ms:
+
+| | Cómo está | Lo que daría más |
+|---|---|---|
+| Fuera de la cámara (frustum) | Activo; la hierba va por trozos para eso | — |
+| Caras de atrás (backface) | Activo, menos en hojas, hierba y telas | 0,3 ms en las hojas, y las copas se ven con huecos |
+| Menos detalle de lejos (LOD) | Activo en todas las mallas | 0,1 a 0,2 ms bajando el listón |
+| Tapado por otra cosa (occlusion) | No | Como mucho 1 ms: es lo que cuestan todas las hojas juntas |
+
+- Porqué: el tiempo se va en pintar píxeles (luces, sombras y suavizado), no en el número de triángulos. Dibujar cada brizna con un triángulo en vez
+  de cinco no ahorra nada.
+- El resplandor se agranda con el filtro sencillo (`glow/upscale_mode`): 0,3 ms menos y la misma imagen.
+- Descartado: el filtro más bajo en las sombras de los farolillos, que ahorraba 0,9 ms pero se ve el punteado.
+
 ## Compilar para Windows, Mac y web
 
 Los tres ajustes de exportación están en `export_presets.cfg`, y lo compilado va a `compilaciones/`, que no se sube al repositorio.
@@ -3493,7 +3544,7 @@ Compatibility, que trata los colores y las luces de otra forma. Los shaders calc
 - Porqué: lo pidió el usuario, en lugar de la casa provisional del principio.
 - Es el modelo del juego y no un dibujo aparte. `fuentes/icono/icono.gd` lo coloca, lo ilumina y guarda `icon.png`.
 
-**D109. En la web, la sombra de la luna se dibuja en una sola pasada y con la mitad de tamaño.** En un M3 Pro va entre 30 y 70 fotogramas por segundo.
+**D109. En la web, la sombra de la luna se dibuja en una sola pasada.** En un M3 Pro va entre 30 y 70 fotogramas por segundo.
 - Porqué: las sombras eran más de dos tercios de lo que se dibuja, y con cuatro pasadas iba a 20.
 - Descartado: las sombras del farol en dos pasadas, porque Compatibility no las tiene y apaga la luz.
 

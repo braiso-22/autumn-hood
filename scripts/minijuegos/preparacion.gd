@@ -62,6 +62,9 @@ func abrir() -> void:
 func _input(evento: InputEvent) -> void:
 	if not is_visible_in_tree() or Viaje.visible or (evento is InputEventKey and get_viewport().gui_get_focus_owner() is LineEdit):
 		return
+	# Sin nadie dentro, los demás botones del mando hacen falta para moverse por la pantalla.
+	if partida.personas.is_empty() and evento is InputEventJoypadButton and (evento as InputEventJoypadButton).button_index != JOY_BUTTON_START:
+		return
 	var nuevo := Aparato.que_llama(evento)
 	if nuevo and _entrar(nuevo):
 		get_viewport().set_input_as_handled()
@@ -154,10 +157,10 @@ func _dibujar() -> void:
 	for i in _filas.size():
 		_filas[i].visible = i < todos.size()
 		if i < todos.size():
-			_filas[i].poner(todos[i], partida.por_equipos(), partida.personas.size() > 1)
+			_filas[i].poner(todos[i], partida.por_equipos())
 	_como_unirse.text = _quien_falta()
 	var falta := partida.lo_que_falta()
-	_empezar.text = falta if falta else "¡A jugar!"
+	_empezar.text = falta if falta else "¡A mirar!" if partida.personas.is_empty() else "¡A jugar!"
 	_empezar.disabled = not falta.is_empty()
 
 
@@ -165,12 +168,13 @@ func _quien_falta() -> String:
 	if partida.personas.size() == Partida.PERSONAS:
 		return "Ya estáis todos"
 	var estan := partida.personas.map(func(p: Participante) -> Aparato.Tipo: return p.aparato.tipo)
-	var maneras: Array[String] = ["cualquier botón de un mando"]
+	var nadie := estan.is_empty()
+	var maneras: Array[String] = ["Start en un mando" if nadie else "cualquier botón de un mando"]
 	if not Aparato.Tipo.FLECHAS in estan:
 		maneras.push_front("L (con las flechas)")
 	if not Aparato.Tipo.TECLADO in estan:
 		maneras.push_front("F (con el teclado)")
-	return "Para unirse alguien más: " + " o ".join(maneras)
+	return ("Para unirse: " if nadie else "Para unirse alguien más: ") + " o ".join(maneras)
 
 
 func _textos(lista: Array) -> Array[String]:
