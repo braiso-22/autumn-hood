@@ -30,6 +30,8 @@
 
 > haz que la pelea neutra cuando se le ponen los ojos rojos vaya también rápido como en malvado
 
+> quiero que la explosión dure mas el sonido y retumbe la pantalla, lo mismo con cada salto enfadado
+
 ## Notas
 
 - Para la versión 0.3.0.
@@ -46,3 +48,5 @@
 - El 2026-12-24 cada pelea pierde una ronda: 3 bellotazos la pacífica, 6 la neutra y 9 la malvada (D139).
 - Al final, el farolillo se enciende y se entra unos pasos en lo oscuro (D150 a D154). El usuario pidió que el susurro diga que continúa en la 0.4.0.
   Aprobado el 2026-12-24, con el manto que se abre para dejar salir el brazo.
+- El 2026-12-26 la explosión y los saltos con los ojos rojos suenan más rato y hacen retumbar la pantalla (D219). El usuario aprueba la explosión.
+- El 2026-12-26 el susurro del final pasa a decir la 0.5.0, porque la 0.4.0 sale sin seguir la historia.

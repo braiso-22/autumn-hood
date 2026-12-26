@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="AjustesGigante" format=3]
 
 [ext_resource type="Script" path="res://scripts/ajustes_gigante.gd" id="1_gigante"]
+[ext_resource type="AudioStreamInteractive" path="res://configuracion/musica_ritual.tres" id="2_musica"]
 
 [resource]
 script = ExtResource("1_gigante")
@@ -11,3 +12,4 @@ prisa_al_final = 1.5
 ritmo = 2.5
 bellotas = 3
 embiste = true
+musica = ExtResource("2_musica")

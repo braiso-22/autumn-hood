@@ -209,6 +209,11 @@ func liberar() -> void:
 	_actuacion = &""
 
 
+## Se gira hacia ahí sin moverse.
+func mirar_hacia(punto: Vector3) -> void:
+	_giro = atan2(punto.x - global_position.x, punto.z - global_position.z)
+
+
 ## Aparece de golpe en un sitio y mirando hacia un lado, sin que se le vea ir ni girarse.
 func colocar(donde: Vector3, giro: float) -> void:
 	global_position = donde

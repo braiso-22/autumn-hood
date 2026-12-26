@@ -13,5 +13,5 @@ horizontal_alignment = 1
 [node name="Aviso" type="Label" parent="Texto" index="1"]
 modulate = Color(1, 1, 1, 0.65)
 theme_override_font_sizes/font_size = 18
-text = "La historia continúa en la versión 0.4.0."
+text = "La historia continúa en la versión 0.5.0."
 horizontal_alignment = 1

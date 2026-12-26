@@ -13,6 +13,8 @@ extends Resource
 @export var ojos_rojos_al_final := true
 ## Lo rápido que va en la última ronda, comparado con las demás. No cambian ni la risa ni lo que tardan en caer las bellotas.
 @export_range(0.5, 3.0, 0.05) var prisa_al_final := 1.0
+## La música de la pelea: un trozo por ronda, en orden.
+@export var musica: AudioStreamInteractive
 @export_group("Ataque")
 ## Lo que se ríe cuando lo tira. Mientras tanto no ataca.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var risa := 1.2
@@ -42,5 +44,9 @@ extends Resource
 @export_group("Movimiento")
 @export_range(0.1, 5.0, 0.05, "suffix:s") var salto_duracion := 1.1
 @export_range(0.5, 20.0, 0.1, "suffix:m") var salto_altura := 5.0
+## Lo que retumba el suelo al saltar y al caer con los ojos rojos.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var salto_retumba := 0.9
+## Lo que retumba cuando la bomba lo mata.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var explosion_retumba := 2.4
 ## Lo rápido que se gira hacia el personaje.
 @export_range(0.1, 30.0, 0.1) var giro := 5.0

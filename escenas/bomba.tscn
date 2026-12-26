@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/proyectil.gd" id="proyectil"]
 [ext_resource type="Script" path="res://scripts/golpeable.gd" id="golpeable"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/bote_variado.tres" id="bote"]
-[ext_resource type="AudioStream" path="res://assets/sonidos/punetazo.wav" id="rotura"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/explosion.wav" id="rotura"]
 
 [sub_resource type="PhysicsMaterial" id="fisica"]
 friction = 0.9
@@ -142,7 +142,7 @@ bus = &"Golpes"
 
 [node name="Rotura" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("rotura")
-pitch_scale = 0.4
+volume_db = -2.0
 unit_size = 18.0
 bus = &"Golpes"
 

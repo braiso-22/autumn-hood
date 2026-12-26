@@ -22,8 +22,12 @@
 [ext_resource type="Script" path="res://scripts/recuerdo.gd" id="s_recuerdo"]
 [ext_resource type="Script" path="res://scripts/testigo.gd" id="s_testigo"]
 [ext_resource type="Script" path="res://scripts/combate.gd" id="s_combate"]
+[ext_resource type="Script" path="res://scripts/desbandada.gd" id="s_desbandada"]
+[ext_resource type="PackedScene" path="res://escenas/volador.tscn" id="volador"]
+[ext_resource type="Script" path="res://scripts/musica_de_pelea.gd" id="s_musica"]
 [ext_resource type="PackedScene" path="res://escenas/gigante.tscn" id="gigante"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/vidas_del_gigante.tscn" id="vidas"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/vidas_del_personaje.tscn" id="vidas_personaje"]
 [ext_resource type="Resource" path="res://objetos/colmillo.tres" id="o_colmillo"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_del_final.tscn" id="susurro_final"]
 [ext_resource type="PackedScene" path="res://escenas/tronco.tscn" id="tronco"]
@@ -1364,6 +1368,13 @@ pacifico = ExtResource("gigante_pacifico")
 neutro = ExtResource("gigante_neutro")
 malvado = ExtResource("gigante_malvado")
 
+[node name="Musica" type="AudioStreamPlayer" parent="Combate" node_paths=PackedStringArray("combate")]
+volume_db = -8.0
+bus = &"Musica"
+playback_type = 1
+script = ExtResource("s_musica")
+combate = NodePath("..")
+
 [node name="Sitio1" type="Marker3D" parent="Combate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, -12.8)
 
@@ -1378,6 +1389,51 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -32.5)
 
 [node name="Despertar" type="Marker3D" parent="Combate"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 9)
+
+[node name="Desbandada" type="Node3D" parent="Combate" node_paths=PackedStringArray("jugador", "camara", "plano", "plano_del_ultimo", "matorrales", "salidas", "entrada", "fondo")]
+script = ExtResource("s_desbandada")
+volador = ExtResource("volador")
+jugador = NodePath("../../Exterior/Jugador")
+camara = NodePath("../../Exterior/Camara")
+plano = NodePath("Plano")
+plano_del_ultimo = NodePath("PlanoDelUltimo")
+matorrales = NodePath("../../Sotobosque")
+salidas = [NodePath("Salida1"), NodePath("Salida2"), NodePath("Salida3"), NodePath("Salida4"), NodePath("Salida5"), NodePath("Salida6"), NodePath("Salida7")]
+entrada = NodePath("Entrada")
+fondo = NodePath("Fondo")
+
+[node name="Salida1" type="Marker3D" parent="Combate/Desbandada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0, -11.6)
+
+[node name="Salida2" type="Marker3D" parent="Combate/Desbandada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, -12.7)
+
+[node name="Salida3" type="Marker3D" parent="Combate/Desbandada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 0, -13.7)
+
+[node name="Salida4" type="Marker3D" parent="Combate/Desbandada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 0, -13.0)
+
+[node name="Salida5" type="Marker3D" parent="Combate/Desbandada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1, 0, -7.2)
+
+[node name="Salida6" type="Marker3D" parent="Combate/Desbandada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 0, -13.4)
+
+[node name="Salida7" type="Marker3D" parent="Combate/Desbandada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.7, 0, -10.2)
+
+[node name="Plano" type="Marker3D" parent="Combate/Desbandada"]
+transform = Transform3D(0.99922, -0.012758, 0.037323, 0, 0.94624, 0.32346, -0.039443, -0.32321, 0.9455, 0.6, 6.4, 2.2)
+
+[node name="PlanoDelUltimo" type="Marker3D" parent="Combate/Desbandada"]
+transform = Transform3D(0.99924, -0.0093201, 0.037799, 0, 0.97092, 0.2394, -0.038932, -0.23922, 0.97019, 0.3, 3.4, -6.8)
+
+[node name="Entrada" type="Marker3D" parent="Combate/Desbandada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -14.5)
+
+[node name="Fondo" type="Marker3D" parent="Combate/Desbandada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -34)
 
 [node name="Tronco" parent="Combate" instance=ExtResource("tronco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 5.0)
@@ -1410,6 +1466,8 @@ rocas = [NodePath("../Rocas")]
 despejado = Array[Rect2]([Rect2(-2.2, -80, 4.4, 90)])
 
 [node name="VidasDelGigante" parent="Exterior/Interfaz" instance=ExtResource("vidas")]
+
+[node name="VidasDelPersonaje" parent="Exterior/Interfaz" instance=ExtResource("vidas_personaje")]
 
 [node name="SusurroDeLaLuz" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("susurro_luz")]
 jugador = NodePath("../../Jugador")
@@ -1444,10 +1502,18 @@ jugador = NodePath("../../Jugador")
 [connection signal="bicho_muerto" from="Guaridas/Guarida4" to="BosqueCerrado/Testigo" method="apuntar"]
 [connection signal="temblado" from="Combate" to="Exterior/Camara" method="temblar"]
 [connection signal="empezado" from="Combate" to="Combate/Tronco" method="caer"]
+[connection signal="empezado" from="Combate" to="Combate/Musica" method="empezar"]
+[connection signal="vidas_cambiadas" from="Combate" to="Combate/Musica" method="seguir"]
+[connection signal="perdido" from="Combate" to="Combate/Musica" method="apagar"]
+[connection signal="acabado" from="Combate" to="Combate/Musica" method="apagar"]
+[connection signal="matado" from="Combate" to="Combate/Desbandada" method="empezar"]
 [connection signal="perdido" from="Combate" to="Combate/Tronco" method="quitar"]
 [connection signal="perdido" from="Combate" to="Exterior/Interfaz/VidasDelGigante" method="esconder"]
 [connection signal="vidas_cambiadas" from="Combate" to="Exterior/Interfaz/VidasDelGigante" method="poner"]
 [connection signal="acabado" from="Combate" to="Exterior/Interfaz/VidasDelGigante" method="esconder"]
+[connection signal="vidas_del_personaje_cambiadas" from="Combate" to="Exterior/Interfaz/VidasDelPersonaje" method="poner"]
+[connection signal="perdido" from="Combate" to="Exterior/Interfaz/VidasDelPersonaje" method="esconder"]
+[connection signal="acabado" from="Combate" to="Exterior/Interfaz/VidasDelPersonaje" method="esconder"]
 [connection signal="acabado" from="Combate" to="Combate/Tronco" method="romper"]
 [connection signal="body_entered" from="PasoACasa" to="PasoACasa/Salida" method="al_entrar"]
 

@@ -112,13 +112,14 @@ Para la versión 0.3.0, hecho y a falta del aspecto definitivo. Intención [0033
   bellotazos, y entre una y otra salta a otro sitio. Hay de una a tres rondas, según lo malo que se haya sido (ver «Maldad oculta»).
 - **Cómo responde el juego:** si te da él o una bellota, caes de culo y se ríe. A las cinco caídas te desmayas, a las tres si has sido malo, y si
   no has matado a nadie, nunca. Sus embestidas también te quitan resina. Las vidas que le quedan se ven arriba, como
-  castañas, y en la última ronda, salvo que no hayas matado a nadie, se le ponen los ojos rojos y va más rápido. Con cada bellotazo suelta resina, así que nadie se queda sin ella.
+  castañas, y las tuyas, abajo, como hojas de otoño. En la última ronda, salvo que no hayas matado a nadie, se le ponen los ojos rojos y va más rápido. Con cada bellotazo suelta resina, así que nadie se queda sin ella.
 - **Cómo acaba:** pierde un colmillo y huye al bosque oscuro. Si se ha sido malo, se queda panza arriba, cae una bomba del cielo y hay que patearla contra
   él. En los dos casos el tronco se rompe y ya se puede volver a casa.
-- **Después:** si ha huido, vuelven los castañitos. Si ha muerto, el bosque se queda vacío.
+- **Después:** si ha huido, vuelven los castañitos. Si ha muerto, los que quedaban se van volando a lo oscuro y
+  el bosque se queda vacío.
 - **Qué da:** el colmillo chasqueante, que sirve para encender el farolillo con la resina.
 - **Final de la 0.3.0:** el personaje enciende el farolillo, entra en lo oscuro y, unos pasos más adentro, un susurro dice que la historia
-  continúa en la 0.4.0.
+  continúa en la 0.5.0.
 - **Por decidir:** quién ha tirado la bomba, si es que se cuenta.
 - **Diseño detallado:** «El castañito gigante» en [DESIGN.md](DESIGN.md).
 

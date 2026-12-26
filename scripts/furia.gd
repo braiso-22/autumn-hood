@@ -54,6 +54,11 @@ func vidas() -> int:
 	return (_ajustes.rondas - _ronda + 1) * _ajustes.bellotazos_por_ronda - _bellotazos
 
 
+## Las caídas que le quedan al personaje. Cero si en esta pelea no se pierde.
+func vidas_del_personaje() -> int:
+	return maxi(_ajustes.caidas_que_aguanta_el_jugador - _caidas, 0)
+
+
 ## Lo que se le ve venir el siguiente ataque: 0 si aún no, y 1 justo cuando ataca.
 func amenaza() -> float:
 	if _estado != Estado.GOLPEANDO:
@@ -102,10 +107,10 @@ func parar() -> void:
 
 
 ## Ha tirado al personaje. Se ríe un rato y luego sigue con lo que estaba; si lo ha tirado embistiendo, vuelve a uno de sus sitios.
-## Con la pelea ya ganada por el personaje no cuenta.
-func tirar_al_personaje() -> void:
+## Con la pelea ya ganada por el personaje no cuenta. Devuelve si ha contado.
+func tirar_al_personaje() -> bool:
 	if _ha_ganado() or _estado in [Estado.HUYENDO, Estado.PANZA_ARRIBA, Estado.MUERTO]:
-		return
+		return false
 	_caidas += 1
 	if _estado in [Estado.GOLPEANDO, Estado.EMBISTIENDO]:
 		_despues_salta = _estado == Estado.EMBISTIENDO
@@ -113,6 +118,7 @@ func tirar_al_personaje() -> void:
 		_pasar_a(Estado.RIENDO)
 	if _ha_ganado():
 		vence.emit()
+	return true
 
 
 ## Si le ha dolido. En el aire o panza arriba, no. Tampoco si ya ha ganado él.

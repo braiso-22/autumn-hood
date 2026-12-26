@@ -3,8 +3,8 @@ extends CharacterBody3D
 ## El castañito gigante. Golpea el suelo y caen bellotas, salta de un sitio a otro y, según sus ajustes, también embiste.
 ## Lo que toca en cada momento lo decide su furia; aquí se mueve, se choca y se anima. No sabe por qué lucha ni qué pasa al acabar.
 
-## Algo ha hecho temblar el suelo. La fuerza va de 0 a 1.
-signal temblor(fuerza: float)
+## Algo ha hecho temblar el suelo. La fuerza va de 0 a 1. Los segundos, lo que retumba; cero si es un golpe seco.
+signal temblor(fuerza: float, segundos: float)
 ## Se ha ido de un salto.
 signal huido
 signal muerto
@@ -12,6 +12,8 @@ signal muerto
 signal vence
 ## Los bellotazos que le quedan, de cuántos y cuántos van en cada ronda.
 signal vidas_cambiadas(quedan: int, total: int, por_ronda: int)
+## Las caídas que le quedan al personaje y las que aguanta: cero si en esta pelea no se pierde.
+signal vidas_del_personaje_cambiadas(quedan: int, total: int)
 
 const INTENTOS := 24
 ## Lo que tiene que haber libre alrededor de una bellota.
@@ -50,6 +52,8 @@ const SALTITO := 0.3
 ## De donde sale la resina. Se coloca donde le hayan dado.
 @export var herida: Node3D
 @export var pisoton: AudioStreamPlayer3D
+## El de sus saltos con los ojos rojos.
+@export var estruendo: AudioStreamPlayer3D
 @export var quejido: AudioStreamPlayer3D
 @export var risa: AudioStreamPlayer3D
 @export var sonajero: AudioStreamPlayer3D
@@ -78,7 +82,7 @@ func _ready() -> void:
 	_furia.cambiado.connect(_al_cambiar)
 	_furia.golpea.connect(_golpear_el_suelo)
 	_furia.vence.connect(vence.emit)
-	_jugador.derribado.connect(_furia.tirar_al_personaje)
+	_jugador.derribado.connect(_al_tirarlo)
 	animacion.play(&"quieto")
 
 
@@ -116,7 +120,7 @@ func recibir(proyectil: Proyectil) -> void:
 	_avisar_de_las_vidas()
 	_aplastarse(0.25)
 	quejido.play()
-	temblor.emit(0.5)
+	temblor.emit(0.5, 0.0)
 	herida.global_position = global_position + desde * 1.4 + Vector3.UP
 	# Se avisa desde un choque, así que lo físico se añade al acabar este paso.
 	Escondido.soltar.call_deferred(gota, herida, get_parent(), _jugador, desde.rotated(Vector3.UP, randf_range(-0.6, 0.6)))
@@ -140,7 +144,7 @@ func _al_cambiar(estado: Furia.Estado) -> void:
 		Furia.Estado.SALTANDO:
 			_sitio = _otro_sitio()
 			_saltar(_sitio, ajustes.salto_altura, ajustes.salto_duracion, _aterrizar)
-			if ajustes.ojos_rojos_al_final and _furia.ultima_ronda() and ojos.material_override != ojos_rojos:
+			if _enfadado() and ojos.material_override != ojos_rojos:
 				_enrojecer()
 		Furia.Estado.HUYENDO:
 			_romper_colmillo()
@@ -173,7 +177,8 @@ func _alzar(cuanto: float) -> void:
 
 func _golpear_el_suelo() -> void:
 	_alzar(0.0)
-	_pisar(1.0)
+	_retumbar(1.0, false)
+	_pisar()
 	var caidas: Array[Vector3] = []
 	for i in ajustes.bellotas:
 		# La primera va a por el personaje.
@@ -183,10 +188,21 @@ func _golpear_el_suelo() -> void:
 			_tirar(bellota, sitio)
 
 
-func _pisar(fuerza: float) -> void:
+## Con los ojos rojos.
+func _enfadado() -> bool:
+	return ajustes.ojos_rojos_al_final and _furia.ultima_ronda()
+
+
+## El ruido y el temblor de un golpe suyo contra el suelo. Los de los saltos, enfadado, duran más.
+func _retumbar(fuerza: float, de_un_salto: bool) -> void:
+	var mucho := de_un_salto and _enfadado()
+	(estruendo if mucho else pisoton).play()
+	temblor.emit(fuerza, ajustes.salto_retumba if mucho else 0.0)
+
+
+## Se aplasta contra el suelo, y tira a quien esté cerca.
+func _pisar() -> void:
 	_aplastarse(0.18)
-	pisoton.play()
-	temblor.emit(fuerza)
 	var hacia := _en_el_suelo(_jugador.global_position - global_position)
 	if hacia.length() <= ajustes.alcance_del_golpe:
 		_tirar_al_jugador(Vector3.BACK if hacia.is_zero_approx() else hacia.normalized())
@@ -205,6 +221,15 @@ func _enrojecer() -> void:
 
 func _avisar_de_las_vidas() -> void:
 	vidas_cambiadas.emit(_furia.vidas(), ajustes.rondas * ajustes.bellotazos_por_ronda, ajustes.bellotazos_por_ronda)
+
+
+func _avisar_de_las_vidas_del_personaje() -> void:
+	vidas_del_personaje_cambiadas.emit(_furia.vidas_del_personaje(), ajustes.caidas_que_aguanta_el_jugador)
+
+
+func _al_tirarlo() -> void:
+	if _furia.tirar_al_personaje():
+		_avisar_de_las_vidas_del_personaje()
 
 
 func _reirse() -> void:
@@ -306,7 +331,8 @@ func _embestir(delta: float) -> void:
 			_furia.parar()
 			return
 		if con.get_normal().dot(_rumbo) < -DE_LLENO:
-			_pisar(0.6)
+			_retumbar(0.6, false)
+			_pisar()
 			_furia.parar()
 			return
 
@@ -344,8 +370,7 @@ func _saltar(hasta: Vector3, altura: float, segundos: float, al_llegar: Callable
 	salto.tween_method(func(avance: float) -> void:
 		global_position = desde.lerp(hasta, avance) + Vector3.UP * 4.0 * altura * avance * (1.0 - avance), 0.0, 1.0, segundos)
 	salto.tween_callback(al_llegar)
-	pisoton.play()
-	temblor.emit(0.7)
+	_retumbar(0.7, true)
 
 
 func _aterrizar() -> void:
@@ -353,7 +378,9 @@ func _aterrizar() -> void:
 	# Antes de pisar, para que pueda reírse si tira a alguien al caer.
 	_furia.aterrizar()
 	_avisar_de_las_vidas()
-	_pisar(1.0)
+	_avisar_de_las_vidas_del_personaje()
+	_retumbar(1.0, true)
+	_pisar()
 
 
 func _irse() -> void:
@@ -366,7 +393,7 @@ func _deshacerse() -> void:
 	choque.disabled = true
 	cuerpo.hide()
 	animacion.stop()
-	temblor.emit(1.0)
+	temblor.emit(1.0, ajustes.explosion_retumba)
 	muerto.emit()
 	hojas.soltar(Vector3.UP)
 	await hojas.acabado

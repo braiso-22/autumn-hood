@@ -681,7 +681,7 @@ classDiagram
     }
     class CamaraSeguimiento {
         <<Camera3D>>
-        +temblar(fuerza)
+        +temblar(fuerza, segundos)
     }
     Jugador *-- Patada
     Patada --> AjustesPatada
@@ -1956,7 +1956,7 @@ negro, despierta un poco antes del claro y la pelea empieza de nuevo. En el pac�
 **D157. Al tirar al personaje, el gigante se ríe un momento, y sus vidas se ven arriba, como castañas agrupadas por rondas.** Mientras se ríe no ataca, y se
 le puede dar.
 - Porqué: lo pidió el usuario. Se entiende que la caída ha costado algo, y cuánto falta para ganar.
-- Las caídas que le quedan al personaje no se enseñan.
+- Las caídas que le quedan al personaje se ven abajo (D222).
 - Descartado, tras verlo: bellotas. El usuario las quería castañas, como el nombre del bicho.
 
 **D158. En la última ronda se le ponen los ojos rojos**, en los caminos neutro y malvado. Cambian con un destello durante el salto.
@@ -1967,6 +1967,12 @@ se gira más deprisa. El malvado también embiste más deprisa.
 - Porqué: lo pidió el usuario, primero para el malvado y luego también para el neutro. Los ojos rojos (D158) avisan del cambio.
 - La risa y lo que tardan en caer las bellotas y las bombas no cambian. Panza arriba tampoco va deprisa.
 - Es un número de `AjustesGigante`, así que otro camino podría tenerlo.
+
+**D219. La explosión y los saltos con los ojos rojos retumban.** Suenan más rato, con una cola que se va alejando, y la pantalla tiembla mientras tanto: 2,4 s la
+explosión y 0,9 s cada despegue y cada caída. El resto de golpes sigue siendo seco.
+- Porqué: lo pidió el usuario. Así se nota que está enfadado, y la bomba cierra la pelea a lo grande.
+- Un golpe más flojo no corta un temblor que aún se nota.
+- La duración del temblor está en `AjustesGigante`. Los sonidos salen de `fuentes/sonidos/estruendo.py`.
 
 **D160. Al gigante le salen dos colmillos de elefante, además del cuerno.** Son una pieza aparte, `escenas/colmillo.tscn`, enganchada dos veces al hueso de la
 cabeza.
@@ -2002,6 +2008,34 @@ stateDiagram-v2
 
 ### Cómo se construye
 
+**D220. Si se le ha matado, los castañitos que quedaban se van volando a lo oscuro.** Al apagarse la explosión hay un silencio, crujen los matorrales de alrededor
+del claro, y de ahí salen siete, uno detrás de otro. Cruzan el claro a poca altura y desaparecen en el fondo.
+- Porqué: lo pidió el usuario, para que se vea que no van a volver. Hasta ahora el bosque se quedaba vacío (D144) sin que nada lo contara.
+- El último se para en el aire, se gira hacia el personaje, le suelta una pedorreta, con sus gotitas, y se va. Lo pidió el usuario.
+- Es una cinemática: desde la explosión no se puede mover al personaje, que se gira hacia lo oscuro. La cámara se acerca al claro, luego al último, y al
+  acabar vuelve a su sitio y devuelve el control. En total, unos 18 s. Lo pidió el usuario tras probarlo.
+- Descartado, tras probarlo: poder seguir andando, con la cámara de siempre. Descartado: que pase también cuando el gigante huye, porque entonces vuelven a sus guaridas.
+
+**D221. Los que se van no son `Bicho`, sino `Volador`**, con el mismo modelo, una animación más, `volar`, y unas alas finas. `Desbandada` decide de qué
+matorrales salen y cuándo. `Combate` solo avisa con `matado`.
+- Porqué: solo saben irse. No tienen instinto, zona, golpes ni choques.
+- La cámara gana `ver_desde(sitio, segundos)` y `volver(segundos)`. Los sitios son dos marcadores de la escena, así que el encuadre no depende de dónde esté el
+  personaje.
+- Las alas se baten en su shader. Su forma sale de `fuentes/escarabajo/alas.py`, y los sonidos, de `fuentes/sonidos/desbandada.py` y
+  `fuentes/sonidos/pedorreta.py`.
+
+**D222. Las caídas que le quedan al personaje se ven abajo, como hojas de otoño**: cinco en el camino neutro y tres en el malvado. En el pacífico, donde no se
+pierde (D155), no hay ninguna. La que se pierde da un salto y se queda apagada.
+- Porqué: lo pidió el usuario. Al principio no se enseñaban.
+- La hoja es de arce, como la de la llave, con el centro dorado y las puntas tostadas.
+- La hoja y la castaña del gigante salen de un modelo 3D con el acabado a tinta de la llave (D11), `fuentes/vidas/`. La línea es mucho más gorda, porque se
+  ven muy pequeños. Antes la castaña era un dibujo plano hecho por código.
+- Van un poco por encima de los susurros, para que no se pisen.
+- Descartado, tras verlo: un corazón torcido, y la hoja con ese corazón dentro.
+
+**D223. Las dos filas son la misma clase, `FilaDeVidas`**, en dos escenas. Solo cambian la imagen y el sitio.
+- Porqué: hacen lo mismo. La cuenta sigue en `Furia`, y a las filas les llega por las señales de `Combate`.
+
 **D145. `Combate` lleva el principio y el final, y no sabe pelear.** Es un nodo del bosque. Al llegar con el farolillo apaga las guaridas, pregunta el
 camino, saca al gigante con los ajustes que tocan y tira el tronco. Cuando acaba, rompe el tronco y, si el gigante ha huido, enciende las guaridas.
 - Porqué: lo que cambia en el bosque está en un sitio, y el gigante se puede probar suelto.
@@ -2029,15 +2063,23 @@ classDiagram
         empezado()
         acabado()
         perdido()
-        temblado(fuerza)
+        matado()
+        temblado(fuerza, segundos)
         vidas_cambiadas(quedan, total, por_ronda)
+        vidas_del_personaje_cambiadas(quedan, total)
+    }
+    class FilaDeVidas {
+        <<Control>>
+        +Texture2D imagen
+        +poner(quedan, total, por_ronda)
+        +esconder()
     }
     class Gigante {
         <<CharacterBody3D>>
         +AjustesGigante ajustes
         +caer_en(sitio)
         +recibir(proyectil)
-        temblor(fuerza)
+        temblor(fuerza, segundos)
         huido()
         muerto()
     }
@@ -2047,8 +2089,9 @@ classDiagram
         +avanzar(delta)
         +recibir_bellotazo()
         +recibir_bombazo()
-        +tirar_al_personaje()
+        +tirar_al_personaje() bool
         +vidas() int
+        +vidas_del_personaje() int
         cambiado(estado)
         vence()
     }
@@ -2071,12 +2114,24 @@ classDiagram
         +apagar()
         +encender()
     }
+    class Desbandada {
+        <<Node3D>>
+        +empezar()
+    }
+    class Volador {
+        <<Node3D>>
+        +irse(camino, parada, mira_a)
+    }
     Combate --> Maldad : camino
     Combate --> AjustesGigante : elige uno
     Combate --> Gigante : lo saca
     Combate --> Guarida : apagar, encender
     Combate --> Tronco : empezado, acabado, perdido
-    Combate --> VidasDelGigante : vidas_cambiadas
+    Combate --> FilaDeVidas : las del gigante y las del personaje
+    Combate --> Desbandada : matado
+    Desbandada --> Volador : saca uno por matorral
+    Desbandada --> CamaraSeguimiento : ver_desde, volver
+    Desbandada --> Jugador : ocupar, liberar
     Jugador --> Furia : derribado
     Gigante *-- Furia
     Gigante --> AjustesGigante
@@ -2135,7 +2190,7 @@ sequenceDiagram
 - **`Tronco`** es un nodo aparte, que cae, corta el paso y se rompe.
 - **Las caídas las cuenta `Furia`**, avisada por `derribado`, de `Jugador`. `Combate` hace el desmayo con `Viaje.a_oscuras`, el mismo fundido que entre zonas, y
   borra lo que quede de la pelea menos la resina del suelo.
-- **`VidasDelGigante`** es la fila de castañas. Solo escucha a `Combate`.
+- **Las filas de vidas** son `VidasDelGigante`, arriba, y `VidasDelPersonaje`, abajo. Solo escuchan a `Combate`.
 - **La sombra lleva un aro ámbar.** De noche, una sombra sola casi no se veía. La mancha de dentro crece según se acerca la bellota.
 - **Los tres sitios a los que salta están al fondo del claro.** La cámara apenas enseña lo que hay detrás del personaje, y en uno más cercano el gigante no
   se veía. Para hacerle hueco se han apartado dos árboles, `Abeto3` y `Alto5`.
@@ -2147,6 +2202,111 @@ sequenceDiagram
 - Soltar una gota se ha pasado de `Bicho` a `Escondido.soltar`, porque ahora también lo hace el gigante.
 - Es provisional: el gigante es el castañito a cinco veces su tamaño; la bellota y la bomba, formas sencillas; el tronco, el roble viejo tumbado; y los
   sonidos, otros del juego más graves.
+
+## Música de la pelea
+
+Intención: [0045](intenciones/0045-musica-en-la-pelea-del-gigante.md). Estado: hecha.
+
+La pelea con el gigante lleva música, sobre todo percusión, y se acelera con cada ronda. Cada camino tiene la suya.
+
+### Decisiones
+
+**D212. Toda la música lleva el mismo ritmo: negra, dos corcheas y blanca.** Llena un compás de cuatro.
+- Porqué: lo pidió el usuario. Es lo que tienen en común las tres peleas.
+
+**D213. La pacífica y la neutra llevan la música del bosque, y la malvada, la ritual.** Las eligió el usuario oyendo dos maquetas.
+
+| Camino | Ronda 1 | Ronda 2 | Ronda 3 |
+|---|---|---|---|
+| Pacífico | Bosque, 116 pulsos por minuto | | |
+| Neutro | Bosque, 116 | Bosque, 144, con los ojos rojos (D158) | |
+| Malvado | Ritual, 96 | Ritual, 116, con más instrumentos | Ritual, 144, con otra melodía |
+
+- La del bosque lleva desde el principio todos los instrumentos: tambores, palos, marimba y la maraca de los castañitos (D218). Entre rondas solo cambia la velocidad.
+- La ritual empieza solo con timbales y la maraca de los castañitos (D218). En la segunda ronda entran las cuerdas graves, el redoble y los
+  platillos. En la tercera las cuerdas cambian un poco de melodía: se mueven más y se les suma una voz más aguda.
+- Porqué: la malvada suena distinta desde el primer golpe, y la ayuda a los pacíficos (D139) también se nota en el tono.
+- Descartado: la misma música en los tres caminos; que la del bosque empiece solo con tambor y palos. Tras probarlo, que los demás instrumentos de la
+  ritual no entraran hasta la última ronda.
+
+**D214. Se acelera cuando el gigante salta a otro sitio, y siempre al acabar un compás.**
+- Porqué: el ritmo no se corta. A 96 pulsos, lo más que se espera son dos segundos y medio, y el salto dura algo más de uno.
+
+**D215. Empieza cuando el gigante cae al suelo y se apaga al ganar o al desmayarse.** Con el juego parado, también se para.
+- Porqué: antes de que caiga, el silencio avisa de que algo va a pasar (D135).
+
+**D216. Hay un volumen más en el menú, «Música».** Cambia la D171, en la que se descartó porque solo había una melodía.
+- Al moverlo suena un compás de la del bosque, como ejemplo (D172).
+
+**D218. En toda la música suena la maraca de los castañitos (D65), tal cual, sin cambiarle el tono ni la velocidad.** Se sacude en el cuarto pulso de cada compás,
+cada vez más fuerte, y entonces cae el golpe del siguiente.
+- Porqué: lo pidió el usuario, para que la música tenga algo de ellos. Es lo mismo que hacen al embestir: se sacuden, y llega el golpe.
+- La que avisa de la embestida del gigante es más grave y no va con el ritmo, para que se distingan.
+- Descartado, tras probarlo: que en la del bosque sonara también en cada corchea. Era demasiado.
+
+### Clases
+
+**D217. Cada camino dice su música en su `AjustesGigante`, y es un `AudioStreamInteractive` de Godot con un trozo por ronda.**
+- Porqué: Godot ya sabe repetir un trozo y cambiar a otro al acabar el compás. Otra música, u otra ronda, es cambiar un archivo.
+- Descartado: lanzar cada golpe desde el código, porque con un tirón se notaría el ritmo irregular; acelerar una sola grabación, que también la haría más aguda.
+
+```mermaid
+classDiagram
+    class Combate {
+        <<Node3D>>
+        +ajustes() AjustesGigante
+        empezado()
+        acabado()
+        perdido()
+        vidas_cambiadas(quedan, total, por_ronda)
+    }
+    class AjustesGigante {
+        <<Resource>>
+        +AudioStreamInteractive musica
+    }
+    class MusicaDePelea {
+        <<AudioStreamPlayer>>
+        +Combate combate
+        +empezar()
+        +seguir(quedan, total, por_ronda)
+        +apagar()
+    }
+    MusicaDePelea --> Combate : empezado, vidas_cambiadas, acabado, perdido
+    Combate --> AjustesGigante : el del camino
+    MusicaDePelea --> AjustesGigante : musica
+```
+
+- `MusicaDePelea` es un nodo del bosque que solo escucha a `Combate`, como `VidasDelGigante`. La ronda sale de las vidas que quedan.
+- `Combate` y `Gigante` no saben que hay música.
+- Son cinco grabaciones de cuatro compases, en `assets/musica`: dos del bosque, que comparten la pacífica y la neutra, y tres de la ritual.
+- Van en MP3, que en Godot también guarda los pulsos y los compases, en su importación. Lo eligió el usuario: para el OGG había que instalar un programa.
+
+### Una pelea neutra
+
+```mermaid
+sequenceDiagram
+    participant G as Gigante
+    participant C as Combate
+    participant M as MusicaDePelea
+    G->>C: cae al suelo
+    C->>M: empezado
+    M->>M: bosque, a 116
+    G->>C: tercer bellotazo
+    C->>M: vidas_cambiadas(3, 6, 3)
+    Note over G: salta, con los ojos rojos
+    M->>M: acaba el compás y pasa a 144
+    G->>C: último bellotazo, huye
+    C->>M: acabado
+    M->>M: se apaga poco a poco
+```
+
+### Lo que hizo falta al implementarlo
+
+- **En la web este sonido va por flujo** (`playback_type`), porque por el camino de serie Godot no puede cambiar de trozo.
+- **La música va 8 dB por debajo de como se grabó.** Si no, tapaba la maraca que avisa de la embestida, y con los golpes saturaba.
+- **Lo que resuena al acabar cada grabación está mezclado con su principio**, para que al repetirse no se corte.
+- `Volumenes` se salta los volúmenes que no están en el archivo guardado, como el de la música para quien ya jugaba.
+- La música sale de `fuentes/sonidos/musica_de_pelea.py`.
 
 ## Encender el farolillo y el final de la 0.3.0
 
@@ -2165,9 +2325,9 @@ alrededor y ya se atreve a seguir.
 - Porqué: solo se anda un tramo corto. Lo de gastarla (D102) se diseñará cuando haya algo al otro lado.
 
 **D152. Con la luz avanza un poco más, hasta que vuelve a frenarse como antes, y sale otro susurro:** «El camino sigue, pero eso será otra noche.» Debajo, más
-pequeño: «La historia continúa en la versión 0.4.0.»
-- Porqué: lo pidió el usuario, y que diga que continúa en la 0.4.0, también. Así se sabe que no falta nada por encontrar.
-- Se puede volver atrás andando, y pasa lo mismo cada vez que se entra. Al hacer la 0.4.0 hay que quitarlo.
+pequeño: «La historia continúa en la versión 0.5.0.»
+- Porqué: lo pidió el usuario, y que diga la versión en la que continúa, también. Así se sabe que no falta nada por encontrar.
+- Se puede volver atrás andando, y pasa lo mismo cada vez que se entra. Decía la 0.4.0, que ha salido con otras cosas. Al hacer la versión en la que siga la historia hay que quitarlo.
 - Descartado, tras probarlo: que la pantalla se fundiera a negro y se apareciera otra vez al borde de lo oscuro.
 
 **D153. Los susurros de la D122 siguen, con un `Requisito` más en la cadena, el del colmillo.** Quien no lo haya cogido ve el tercero, ya sin el aviso de la
@@ -2194,7 +2354,7 @@ sequenceDiagram
         Q->>F: encender(), chasquido
         F->>R: encendido, atreverse()
         P->>S: anda un poco más con la luz
-        S->>U: duda, «continúa en la versión 0.4.0»
+        S->>U: duda, «continúa en la versión 0.5.0»
         P->>R: se da la vuelta
         R->>F: desiste, guardar()
     end
@@ -2506,11 +2666,11 @@ sequenceDiagram
 
 Intención: [0037](intenciones/0037-menu-de-sonido.md). Estado: implementado y aprobado por el usuario.
 
-Un botón más del menú (D162), entre controles y salir, con cuatro volúmenes. Se puede abrir también con la partida empezada (D166).
+Un botón más del menú (D162), entre controles y salir, con cinco volúmenes. Se puede abrir también con la partida empezada (D166).
 
 ### Decisiones
 
-**D171. Los sonidos se reparten en tres categorías, y encima hay un volumen general.**
+**D171. Los sonidos se reparten en categorías, y encima hay un volumen general.**
 
 | Volumen | Qué lleva |
 |---|---|
@@ -2518,9 +2678,10 @@ Un botón más del menú (D162), entre controles y salir, con cuatro volúmenes.
 | Efectos de sonido | Búho, viento, grillos, puertas, recoger objetos, llave, farolillo, tronco y pelota. También los pasos, los jadeos y los ronquidos del personaje |
 | Enemigos | Pasos, maraca y hojas de los castañitos, quejido y risa del gigante, y los gruñidos del bosque |
 | Golpes y ataques | El castañazo y su silbido, los golpes a los castañitos, el pisotón del gigante, las bellotas, la bomba y la caída de culo |
+| Música | La de la pelea con el gigante |
 
 - Porqué: las categorías las pidió el usuario. El personaje va en efectos porque no es ni un enemigo ni un golpe.
-- Descartado: un volumen para la música. Solo hay una melodía, la de encontrar un objeto, que va en efectos.
+- La música tiene el suyo desde que la hay en la pelea con el gigante (D216). La melodía de encontrar un objeto sigue en efectos.
 
 **D172. Al mover un volumen suena un ejemplo de su categoría.**
 - Porqué: el juego está parado detrás y no se oye nada más, así que sin él se ajustaría a ciegas.
@@ -2556,7 +2717,7 @@ classDiagram
         +AudioStream ejemplo
     }
     Menu *-- ListaDeVolumenes
-    ListaDeVolumenes *-- FilaDeVolumen : cuatro
+    ListaDeVolumenes *-- FilaDeVolumen : cinco
     FilaDeVolumen --> Volumenes : cambiar, cambiados
     Volumenes --> AudioServer : un bus por categoría
     Volumenes --> Disco : user://sonido.cfg

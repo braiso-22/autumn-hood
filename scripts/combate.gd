@@ -7,12 +7,16 @@ extends Node3D
 ## El gigante ha llegado al suelo.
 signal empezado
 signal acabado
+## La pelea ha acabado matándolo, y no huyendo él.
+signal matado
 ## El personaje se ha desmayado y no queda nada de la pelea.
 signal perdido
 ## Los bellotazos que le quedan al gigante, de cuántos y cuántos van en cada ronda.
 signal vidas_cambiadas(quedan: int, total: int, por_ronda: int)
-## El suelo ha temblado. La fuerza va de 0 a 1.
-signal temblado(fuerza: float)
+## Las caídas que le quedan al personaje y las que aguanta: cero si en esta pelea no se pierde.
+signal vidas_del_personaje_cambiadas(quedan: int, total: int)
+## El suelo ha temblado. La fuerza va de 0 a 1. Los segundos, lo que retumba; cero si es un golpe seco.
+signal temblado(fuerza: float, segundos: float)
 
 enum Momento { ANTES, SIN_BICHOS, PELEANDO, DESMAYO, DESPUES }
 
@@ -36,6 +40,7 @@ enum Momento { ANTES, SIN_BICHOS, PELEANDO, DESMAYO, DESPUES }
 
 var _momento := Momento.ANTES
 var _ha_empezado := false
+var _ajustes: AjustesGigante
 
 @onready var _de_cada_camino: Dictionary[Maldad.Camino, AjustesGigante] = {
 	Maldad.Camino.PACIFICO: pacifico,
@@ -57,26 +62,33 @@ func _physics_process(_delta: float) -> void:
 				_empezar()
 
 
+## Los del camino que lleva el personaje. Null hasta que empieza la pelea.
+func ajustes() -> AjustesGigante:
+	return _ajustes
+
+
 func _empezar() -> void:
 	_momento = Momento.PELEANDO
 	var nuevo: Gigante = gigante.instantiate()
-	nuevo.ajustes = _de_cada_camino[jugador.maldad.camino()]
+	_ajustes = _de_cada_camino[jugador.maldad.camino()]
+	nuevo.ajustes = _ajustes
 	nuevo.zona = zona
 	nuevo.escape = escape.global_position
 	for sitio in sitios:
 		nuevo.sitios.append(sitio.global_position)
 	nuevo.temblor.connect(_al_temblar)
 	nuevo.huido.connect(_al_huir)
-	nuevo.muerto.connect(_acabar)
+	nuevo.muerto.connect(_al_morir)
 	nuevo.vence.connect(_desmayar)
 	nuevo.vidas_cambiadas.connect(vidas_cambiadas.emit)
+	nuevo.vidas_del_personaje_cambiadas.connect(vidas_del_personaje_cambiadas.emit)
 	add_child(nuevo)
 	nuevo.caer_en(sitios[0].global_position)
 
 
 ## El primer temblor es el de la caída del cielo, y es el que tira el tronco.
-func _al_temblar(fuerza: float) -> void:
-	temblado.emit(fuerza)
+func _al_temblar(fuerza: float, segundos: float) -> void:
+	temblado.emit(fuerza, segundos)
 	if not _ha_empezado:
 		_ha_empezado = true
 		empezado.emit()
@@ -105,6 +117,11 @@ func _al_huir() -> void:
 	for guarida in guaridas:
 		guarida.encender()
 	_acabar()
+
+
+func _al_morir() -> void:
+	_acabar()
+	matado.emit()
 
 
 func _acabar() -> void:

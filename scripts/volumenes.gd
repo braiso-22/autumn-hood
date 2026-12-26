@@ -53,6 +53,8 @@ func _leer() -> void:
 	if archivo.load(ARCHIVO) != OK:
 		return
 	for categoria in _de_serie:
-		var guardado: Variant = archivo.get_value(SECCION, categoria, null)
+		if not archivo.has_section_key(SECCION, categoria):
+			continue
+		var guardado: Variant = archivo.get_value(SECCION, categoria)
 		if guardado is float and is_finite(guardado):
 			_aplicar(categoria, guardado)

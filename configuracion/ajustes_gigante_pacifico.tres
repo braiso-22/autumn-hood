@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="AjustesGigante" format=3]
 
 [ext_resource type="Script" path="res://scripts/ajustes_gigante.gd" id="1_gigante"]
+[ext_resource type="AudioStreamInteractive" path="res://configuracion/musica_bosque.tres" id="2_musica"]
 
 [resource]
 script = ExtResource("1_gigante")
@@ -9,3 +10,4 @@ caidas_que_aguanta_el_jugador = 0
 ojos_rojos_al_final = false
 ritmo = 5.0
 bellotas = 5
+musica = ExtResource("2_musica")

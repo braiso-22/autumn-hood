@@ -25,6 +25,7 @@ extends Resource
 @export_group("Temblor", "temblor_")
 ## Lo que se mueve la imagen con el golpe más fuerte.
 @export_range(0.0, 1.0, 0.01, "suffix:m") var temblor_tamano := 0.16
+## La de un golpe normal. Los que retumban dicen la suya.
 @export_range(0.05, 2.0, 0.01, "suffix:s") var temblor_duracion := 0.28
 @export_group("Suavidad", "rapidez_")
 ## Lo rápido que la cámara alcanza el zoom pedido.

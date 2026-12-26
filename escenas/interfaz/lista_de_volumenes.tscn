@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" path="res://assets/sonidos/recoger.wav" id="recoger"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/sonajero.wav" id="sonajero"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/punetazo.wav" id="punetazo"]
+[ext_resource type="AudioStream" path="res://assets/musica/compas.mp3" id="compas"]
 
 [node name="ListaDeVolumenes" type="VBoxContainer"]
 theme = ExtResource("3_tema")
@@ -38,6 +39,11 @@ ejemplo = ExtResource("sonajero")
 categoria = &"Golpes"
 nombre = "Golpes y ataques"
 ejemplo = ExtResource("punetazo")
+
+[node name="Musica" parent="Papel/Filas" instance=ExtResource("2_fila")]
+categoria = &"Musica"
+nombre = "Música"
+ejemplo = ExtResource("compas")
 
 [node name="Botones" type="HBoxContainer" parent="."]
 theme_override_constants/separation = 14

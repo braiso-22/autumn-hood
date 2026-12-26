@@ -1,6 +1,7 @@
 class_name CamaraSeguimiento
 extends Camera3D
 ## Acompaña al jugador sin girar a su alrededor: se mueve y se para exactamente a la vez que él.
+## En una escena puede dejarlo un rato para verlo desde otro sitio.
 ## La vista de juego es la que tenga la cámara respecto a él en la escena. Con la rueda, el trackpad o sus teclas se acerca a su cabeza.
 
 @export var objetivo: Jugador
@@ -15,8 +16,15 @@ var _orientacion_de_cerca: Quaternion
 ## De 1, recién golpeado, a 0, quieta.
 var _temblor := 0.0
 var _fuerza_del_temblor := 0.0
+## Lo que tarda en pararse.
+var _duracion_del_temblor := 1.0
 ## Metros por debajo de la cabeza a los que mira, para cuando no está de pie.
 var _bajada := 0.0
+
+## El otro sitio desde el que mira, y cuánto ha ido hacia él: 0 si acompaña al jugador y 1 si ya está allí.
+var _aparte: Transform3D
+var _cuanto_aparte := 0.0
+var _viaje: Tween
 
 @onready var _zoom := Zoom.new(ajustes)
 
@@ -32,6 +40,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
+	if not is_zero_approx(_cuanto_aparte):
+		return
 	_zoom.acercar(_lo_que_acerca(evento))
 
 
@@ -51,14 +61,42 @@ func alejarse(segundos: float) -> void:
 	paso.parallel().tween_property(self, ^"_bajada", 0.0, segundos)
 
 
-## La fuerza va de 0 a 1. Un golpe flojo casi no se nota.
-func temblar(fuerza: float) -> void:
+## Va despacio a mirar desde donde esté ese nodo, y se queda allí. Se puede ir de uno a otro. Mientras tanto no hay zoom.
+func ver_desde(sitio: Node3D, segundos: float) -> void:
+	var destino := sitio.global_transform.orthonormalized()
+	if is_zero_approx(_cuanto_aparte):
+		_aparte = destino
+		_viajar(1.0, segundos)
+	else:
+		var antes := _aparte
+		_viajar(1.0, segundos)
+		_viaje.parallel().tween_method(func(u: float) -> void: _aparte = antes.interpolate_with(destino, u), 0.0, 1.0, segundos)
+
+
+## Vuelve a acompañar al jugador.
+func volver(segundos: float) -> void:
+	_viajar(0.0, segundos)
+
+
+func _viajar(hasta: float, segundos: float) -> void:
+	if _viaje:
+		_viaje.kill()
+	_viaje = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_viaje.tween_property(self, ^"_cuanto_aparte", hasta, segundos)
+
+
+## La fuerza va de 0 a 1. Un golpe flojo casi no se nota. Con segundos, retumba todo ese rato, y otro más flojo no lo corta.
+func temblar(fuerza: float, segundos := 0.0) -> void:
+	if fuerza * fuerza < _fuerza_del_temblor * _temblor * _temblor:
+		return
 	_temblor = 1.0
 	_fuerza_del_temblor = fuerza * fuerza
+	_duracion_del_temblor = maxf(segundos, ajustes.temblor_duracion)
 
 
 func _physics_process(delta: float) -> void:
-	_zoom.acercar(Input.get_axis(&"alejar", &"acercar") * ajustes.por_segundo * delta)
+	if is_zero_approx(_cuanto_aparte):
+		_zoom.acercar(Input.get_axis(&"alejar", &"acercar") * ajustes.por_segundo * delta)
 	_zoom.avanzar(delta, objetivo.parado())
 	_colocarse(_sacudida(delta))
 
@@ -70,12 +108,13 @@ func _colocarse(sacudida: Vector3) -> void:
 	var giro := Basis(_orientacion.slerp(_orientacion_de_cerca, cuanto))
 	var desde_la_cabeza := giro * (Vector3.BACK + _descentrado * (1.0 - cuanto)) * distancia
 	var donde := objetivo.global_position + Vector3.UP * (ajustes.cerca_altura - _bajada) + desde_la_cabeza
-	global_transform = Transform3D(giro, donde + giro * sacudida)
+	var vista := Transform3D(giro, donde).interpolate_with(_aparte, _cuanto_aparte)
+	global_transform = vista.translated_local(sacudida)
 
 
 ## Lo que se aparta la cámara de su sitio por un golpe: a los lados y arriba o abajo, cada vez menos.
 func _sacudida(delta: float) -> Vector3:
-	_temblor = move_toward(_temblor, 0.0, delta / ajustes.temblor_duracion)
+	_temblor = move_toward(_temblor, 0.0, delta / _duracion_del_temblor)
 	var cuanto := ajustes.temblor_tamano * _fuerza_del_temblor * _temblor * _temblor
 	return Vector3(randf_range(-cuanto, cuanto), randf_range(-cuanto, cuanto), 0.0)
 

@@ -1,0 +1,25 @@
+[gd_resource type="AudioStreamInteractive" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/musica/ritual_96.mp3" id="1_7noty"]
+[ext_resource type="AudioStream" path="res://assets/musica/ritual_116.mp3" id="2_0badb"]
+[ext_resource type="AudioStream" path="res://assets/musica/ritual_144.mp3" id="3_78jn0"]
+
+[resource]
+clip_count = 3
+clip_0/name = &"Ronda 1"
+clip_0/stream = ExtResource("1_7noty")
+clip_0/auto_advance = 0
+clip_1/name = &"Ronda 2"
+clip_1/stream = ExtResource("2_0badb")
+clip_1/auto_advance = 0
+clip_2/name = &"Ronda 3"
+clip_2/stream = ExtResource("3_78jn0")
+clip_2/auto_advance = 0
+_transitions = {
+Vector2i(-1, -1): {
+"fade_beats": 0.25,
+"fade_mode": 2,
+"from_time": 2,
+"to_time": 1
+}
+}

@@ -190,8 +190,12 @@ def volcado(fr,t,u): vuelta(fr,[(X,CAIDO+g(3)*math.sin(t+.8)),(Y,math.pi+g(12)*m
 def volcarse(fr,t,u): e=ss(0,.75,u); vuelta(fr,[(X,CAIDO*e+g(3)*e*math.sin(.8)),(Y,math.pi*e+g(14)*math.sin(math.pi*ss(.75,1,u)))],.12*math.sin(math.pi*min(u/.75,1))); tapas(fr,1+12*math.sin(math.pi*min(u/.5,1))); patalea(fr,0,e)
 def levantarse(fr,t,u): e=ss(.25,.85,u); vuelta(fr,[(X,CAIDO*(1-e)),(Y,math.pi*(1+e)-g(24)*math.sin(math.pi*min(u/.25,1))*(u<.25))],.15*math.sin(math.pi*ss(.2,.9,u))); tapas(fr,1+13*math.sin(math.pi*ss(.45,1,u))); patalea(fr,t,1-e)
 def lanzado(fr,t,u): pon(fr,'cuerpo',[(X,-g(7)),(Y,g(5)*math.sin(t)),(Z,g(5)*math.sin(t+1))],(0,0,.012)); pon(fr,'cabeza',[(X,-g(4)),(Z,g(6)*math.sin(t))]); tapas(fr,9+4*math.sin(2*t)); cada(lambda s,n,l,f: pisa(fr,s,n,l,(6 if n==2 else 0),.012+.012*math.sin(2*t+f)))
+def volar(fr,t,u): # tieso, con el morro alto, las tapas abiertas y las patas colgando. Las alas finas van aparte, en alas.py
+    b=math.sin(t); pon(fr,'cuerpo',[(X,-g(16)+g(2)*b),(Y,g(2.5)*math.sin(t+1))],(0,0,.006*b)); pon(fr,'cabeza',[(X,g(9)-g(2)*b)])
+    for s,l in LADOS: pon(fr,'tapa.'+l,[(X,g(34+2*b)),(Y,-s*g(30)),(Z,-s*g(38+2*b))])
+    cada(lambda s,n,l,f: pata(fr,s,n,l,RECOGE[n]*1.2+5*math.sin(t+n*1.7),-34+6*math.sin(t+n*2.1+s)))
 accion('quieto-loop',60,quieto); accion('andar-loop',10,andar(.085,.022,.005,0,0,1)); accion('embestida-loop',6,andar(.085,.030,.010,4,1,8)); accion('aviso-loop',12,aviso); accion('retroceso',6,retroceso)
-accion('volcarse',12,volcarse); accion('volcado-loop',30,volcado); accion('levantarse',14,levantarse); accion('lanzado-loop',18,lanzado)
+accion('volcarse',12,volcarse); accion('volcado-loop',30,volcado); accion('levantarse',14,levantarse); accion('lanzado-loop',18,lanzado); accion('volar-loop',12,volar)
 exporta('escarabajo',rig=rig,peso=lambda pieza,gr,p: {'cabeza' if gr=='cuerno' else gr:1})
 
 # ---------- trozos que suelta al morir: su cuerno, una pata y un ala, cada uno centrado. El ala mide 1 m de largo; los demas, algo menos

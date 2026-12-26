@@ -18,6 +18,7 @@
 [ext_resource type="AudioStream" path="res://assets/sonidos/grunido_3.wav" id="quejido"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/sonajero.wav" id="sonajero"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/risa.wav" id="risa"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/estruendo.wav" id="estruendo"]
 [ext_resource type="Resource" path="res://objetos/resina.tres" id="o_resina"]
 
 [sub_resource type="Curve" id="se_encogen"]
@@ -33,7 +34,7 @@ colors = PackedColorArray(0.3, 0.145, 0.07, 1, 0.19, 0.09, 0.048, 1, 0.42, 0.235
 radius = 1.15
 height = 2.6
 
-[node name="Gigante" type="CharacterBody3D" node_paths=PackedStringArray("cuerpo", "animacion", "choque", "colmillo", "ojos", "herida", "pisoton", "quejido", "risa", "sonajero", "hojas")]
+[node name="Gigante" type="CharacterBody3D" node_paths=PackedStringArray("cuerpo", "animacion", "choque", "colmillo", "ojos", "herida", "pisoton", "estruendo", "quejido", "risa", "sonajero", "hojas")]
 motion_mode = 1
 script = ExtResource("gigante")
 bellota = ExtResource("bellota")
@@ -49,6 +50,7 @@ ojos = NodePath("Cuerpo/Modelo/Escarabajo/Skeleton3D/ojos")
 ojos_rojos = ExtResource("ojos_rojos")
 herida = NodePath("Herida")
 pisoton = NodePath("Pisoton")
+estruendo = NodePath("Estruendo")
 quejido = NodePath("Quejido")
 risa = NodePath("Risa")
 sonajero = NodePath("Sonajero")
@@ -95,6 +97,13 @@ stream = ExtResource("pisoton")
 volume_db = -2.0
 pitch_scale = 0.5
 unit_size = 20.0
+bus = &"Golpes"
+
+[node name="Estruendo" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("estruendo")
+volume_db = -4.0
+unit_size = 20.0
+max_polyphony = 2
 bus = &"Golpes"
 
 [node name="Quejido" type="AudioStreamPlayer3D" parent="."]
