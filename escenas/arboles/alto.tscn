@@ -4,10 +4,18 @@
 [ext_resource type="Material" path="res://materiales/arboles/madera.tres" id="2_madera"]
 [ext_resource type="Material" path="res://materiales/arboles/hojas.tres" id="3_hojas"]
 [ext_resource type="Material" path="res://materiales/arboles/interior.tres" id="4_interior"]
+[ext_resource type="Script" path="res://scripts/golpeable.gd" id="5_golpeable"]
+[ext_resource type="Script" path="res://scripts/sacudida.gd" id="6_sacudida"]
+[ext_resource type="Resource" path="res://configuracion/ajustes_sacudida.tres" id="7_ajustes"]
+[ext_resource type="PackedScene" path="res://escenas/arboles/hojas_de_arbol.tscn" id="8_hojas"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_tronco"]
 height = 16.0
 radius = 0.22
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_golpeable"]
+height = 1.0
+radius = 0.57
 
 [node name="Alto" groups=["se_transparenta"] instance=ExtResource("1_modelo")]
 
@@ -25,3 +33,22 @@ material_override = ExtResource("3_hojas")
 [node name="Choque" type="CollisionShape3D" parent="Tronco"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
 shape = SubResource("CylinderShape3D_tronco")
+
+[node name="Golpeable" type="Area3D" parent="." index="4"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("5_golpeable")
+de_fondo = true
+
+[node name="Zona" type="CollisionShape3D" parent="Golpeable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("CylinderShape3D_golpeable")
+
+[node name="Sacudida" type="Node3D" parent="." index="5" node_paths=PackedStringArray("copa")]
+script = ExtResource("6_sacudida")
+ajustes = ExtResource("7_ajustes")
+copa = [NodePath("../hojas"), NodePath("../interior")]
+hojas = ExtResource("8_hojas")
+
+[connection signal="golpeado" from="Golpeable" to="Sacudida" method="sacudir"]

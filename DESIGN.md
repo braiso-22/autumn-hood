@@ -950,6 +950,100 @@ sequenceDiagram
 - El modelo sale de `fuentes/bailarin/bailarin.py` y los sonidos, de `fuentes/sonidos/gol.py`. Un golpe de la música son 14 fotogramas del baile.
 - El contorno de tinta es una segunda pasada del material, `materiales/bailarin/tinta.tres`.
 
+## Patear árboles
+
+Intención: [0048](intenciones/0048-patear-arboles-y-mas-objetos.md). Estado: implementado y aprobado por el usuario.
+
+Al patear un árbol se mueve la copa, caen unas hojas y suena.
+
+### Decisiones
+
+**D224. Un árbol pateado menea la copa, suelta hojas y suena a madera y a hojas.** Todo depende de si es una patada floja o un castañazo.
+
+| | Patada floja | Castañazo |
+|---|---|---|
+| Copa | un meneo corto | se inclina hacia donde va la patada y tarda más en pararse |
+| Hojas | 3 o 4 | un buen puñado |
+| Sonido | un «toc» flojito y un roce | el puñetazo de siempre, un «toc» más grave y más roce |
+
+- Porqué: lo pidió el usuario, tras ver que quien probaba el juego esperaba poder tocar más cosas.
+- El tronco no se mueve, no da ningún objeto y se puede repetir todas las veces que se quiera.
+
+**D225. El árbol solo recibe la patada si no hay otra cosa al alcance.** Lo dice `de_fondo`, en su `Golpeable`.
+- Porqué: en plena pelea, un tronco más cercano le robaría el golpe al castañito, y en el claro, a la pelota.
+- Descartado: a lo más cercano, sin distinguir, como con lo demás (D32).
+
+**D226. También valen los árboles que asoman tras los arbustos, si llega el pie.** La zona que se golpea sobresale 35 cm del tronco. En el claro se llega así
+a 6 árboles.
+- Porqué: en el claro no hay ningún árbol dentro de la zona por la que se anda. Sin esto no se podría patear ninguno.
+
+**D227. De momento, solo árboles.** Los arbustos y el farol del camino se verán después.
+
+**D228. Las hojas y los sonidos se crean con cada patada y se borran al acabar.** Hasta que se le patea, un árbol solo lleva la zona y la `Sacudida`, parada.
+- Porqué: solo en el camino hay más de 300 árboles.
+- Descartado: que cada árbol lleve los suyos.
+
+**D229. Los números van en `AjustesSacudida`**, el mismo recurso para todos los árboles.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Patada {
+        <<Area3D>>
+    }
+    class Golpeable {
+        <<Area3D>>
+        +bool de_fondo
+        +golpear(impulso, fuerte)
+        golpeado(impulso, fuerte)
+    }
+    class Sacudida {
+        <<Node3D>>
+        +sacudir(impulso, fuerte)
+    }
+    class AjustesSacudida {
+        <<Resource>>
+        inclinación, hojas y tono, floja y fuerte
+        rapidez y calma del meneo
+    }
+    class EstallidoDeHojas {
+        <<CPUParticles3D>>
+        +soltar(velocidad)
+        acabado()
+    }
+    Patada ..> Golpeable : lo de fondo, solo si no hay nada más
+    Golpeable --> Sacudida : golpeado
+    Sacudida --> AjustesSacudida
+    Sacudida ..> EstallidoDeHojas : crea uno por patada
+```
+
+- `Sacudida` es la misma pieza en los cinco tipos de árbol: se le dice qué mallas son la copa.
+- Las hojas son un `EstallidoDeHojas`, como el de los castañitos al deshacerse, en la escena `hojas_de_arbol.tscn`.
+
+### Una patada a un árbol
+
+```mermaid
+sequenceDiagram
+    participant A as Patada
+    participant G as Golpeable
+    participant S as Sacudida
+    participant H as EstallidoDeHojas
+    A->>A: no hay nada más al alcance
+    A->>G: golpear(impulso, fuerte)
+    G->>S: golpeado(impulso, fuerte)
+    S->>S: empuja la copa, que se menea hasta calmarse
+    S->>H: lo crea debajo de la copa y lo suelta
+    H-->>S: acabado, y se borra
+```
+
+### Lo que hizo falta al implementarlo
+
+- La copa se mueve como un muelle, y cada patada suma empuje al que ya llevara. Así, patear muy seguido no da tirones.
+- Las hojas salen de la parte baja de la copa y tardan en deshacerse lo que tardan en llegar al suelo, según lo alto que sea el árbol.
+- Los dos sonidos salen de `fuentes/sonidos/arbol.py`.
+- El árbol que se desploma en la pelea del gigante no se puede patear: usa el modelo suelto, no la escena del árbol.
+
 ## Bichos del bosque: el castañito
 
 Intención: [0017](intenciones/0017-golpear-cosas-y-enemigos.md). Estado: implementado y aprobado por el usuario.

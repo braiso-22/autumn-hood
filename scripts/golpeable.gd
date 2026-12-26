@@ -8,6 +8,9 @@ signal golpeado(impulso: Vector3, fuerte: bool)
 ## Además de «golpeado», cuando el golpe es fuerte.
 signal castanazo(impulso: Vector3)
 
+## Solo recibe la patada si no hay otra cosa al alcance.
+@export var de_fondo := false
+
 
 func golpear(impulso: Vector3, fuerte: bool) -> void:
 	golpeado.emit(impulso, fuerte)

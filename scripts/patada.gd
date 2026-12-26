@@ -111,14 +111,20 @@ func _impulso_hacia(objetivo: Golpeable) -> Vector3:
 	return rumbo * adelante + Vector3.UP * lerpf(ajustes.arriba_parado, ajustes.arriba_esprintando, _fuerza)
 
 
-## Null si no hay nada delante.
+## Lo que es de fondo, solo si no hay nada más. Null si no hay nada delante.
 func _mas_cercano() -> Golpeable:
 	var elegido: Golpeable = null
 	for area in get_overlapping_areas():
 		var candidato := area as Golpeable
-		if candidato and (elegido == null or _distancia(candidato) < _distancia(elegido)):
+		if candidato and (elegido == null or _va_antes(candidato, elegido)):
 			elegido = candidato
 	return elegido
+
+
+func _va_antes(uno: Golpeable, otro: Golpeable) -> bool:
+	if uno.de_fondo != otro.de_fondo:
+		return otro.de_fondo
+	return _distancia(uno) < _distancia(otro)
 
 
 func _distancia(objetivo: Golpeable) -> float:
