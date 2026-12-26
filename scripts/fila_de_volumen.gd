@@ -11,12 +11,17 @@ extends Control
 @onready var _barra: Slider = %Barra
 @onready var _cuanto: Label = %Cuanto
 @onready var _sonido: AudioStreamPlayer = %Sonido
+@onready var _reloj := Timer.new()
 
 
 func _ready() -> void:
 	_nombre.text = nombre
 	_sonido.stream = ejemplo
 	_sonido.bus = categoria
+	_reloj.one_shot = true
+	_reloj.timeout.connect(_sonido.stop)
+	add_child(_reloj)
+	visibility_changed.connect(_al_esconderse)
 	_barra.value_changed.connect(_mover)
 	Volumenes.cambiados.connect(_poner)
 	_poner()
@@ -31,6 +36,15 @@ func _mover(volumen: float) -> void:
 	# Arrastrando llegan muchos cambios seguidos, y lo que ya suena cambia de volumen solo.
 	if not _sonido.playing:
 		_sonido.play()
+	# Los hay que se repiten sin fin, como la maraca: al dejar de moverlo, suenan una vez más y se paran.
+	_reloj.start(ejemplo.get_length())
+
+
+## Al volver a los botones, o al cerrar el menú, no se queda nada sonando.
+func _al_esconderse() -> void:
+	if not is_visible_in_tree():
+		_reloj.stop()
+		_sonido.stop()
 
 
 func _poner() -> void:

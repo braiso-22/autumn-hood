@@ -1,8 +1,8 @@
 class_name Jugador
 extends CharacterBody3D
-## Personaje que camina con WASD, corre si lleva un rato caminando, y mira hacia donde va.
+## Personaje que camina con WASD, corre si lleva un rato caminando, y mira hacia donde va. Si tiene muy cerca algo que pueda golpear, lo mira.
 ## Da patadas sin dejar de andar, con la pierna que va más atrás, y si le dan cae de culo. Quieto y manteniendo la
-## tecla de correr, echa una pierna atrás y carga la fuerte. La acción principal usa lo que tenga a mano. Esprinta mientras se mantenga su tecla y quede aguante.
+## tecla de correr, echa una pierna atrás y las da fuertes. La acción principal usa lo que tenga a mano. Esprinta mientras se mantenga su tecla y quede aguante.
 
 ## Echa a esprintar.
 signal esprinta
@@ -17,6 +17,9 @@ signal actuacion_acabada
 const QUIETO := 0.1
 ## Más despacio que esto, en metros por segundo, resbalando no se gira hacia donde va.
 const AL_RESBALAR := 0.5
+## Empujando contra algo más despacio que esto, en metros por segundo, y durante estos segundos, es como si estuviera quieto.
+const SIN_AVANZAR := 0.3
+const HASTA_TOPAR := 0.1
 ## Para que lo encuentre quien lo busque sin conocer la escena.
 const GRUPO := &"jugador"
 const PATADA_DERECHA := &"patada_derecha"
@@ -30,6 +33,8 @@ const CAYENDO := 0.125
 
 @export var ajustes: AjustesJugador
 @export var ajustes_de_maldad: AjustesMaldad
+## Al rozar algo sigue por su costado. Si no, se queda contra ello mirando hacia donde se pulsa, que es lo cómodo para patear entre muebles.
+@export var resbala := true
 
 var mochila := Mochila.new()
 var memoria := Memoria.new()
@@ -42,6 +47,10 @@ var _ocupado := false
 ## La animación que lleva puesta mientras está ocupado. Vacía si no lleva ninguna en concreto.
 var _actuacion := &""
 var _parado := true
+## El rato que lleva empujando contra algo sin avanzar, hasta HASTA_TOPAR. Al avanzar se le olvida el doble de rápido.
+var _empujando := 0.0
+## Quiere moverse, pero algo no lo deja.
+var _topado := false
 var _giro := 0.0
 ## La animación de la última patada, o de la que está cargando. Empieza en la izquierda para que la primera, parado, sea con la derecha.
 var _con_la_pierna := PATADA_IZQUIERDA
@@ -61,6 +70,8 @@ var _tope := 0.0
 
 @onready var _alcance: Alcance = $Alcance
 @onready var _patada: Patada = $Patada
+## Lo que está muy cerca, también a los lados y detrás.
+@onready var _cerca: Area3D = $Cerca
 @onready var _culetazo: AudioStreamPlayer3D = $Culetazo
 @onready var _recoger: AudioStreamPlayer = $Recoger
 @onready var _modelo: Node3D = $Modelo
@@ -77,12 +88,12 @@ func _physics_process(delta: float) -> void:
 	var entrada := Vector2.ZERO if _no_puede_nada() else Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_arriba", &"mover_abajo")
 	_pulsa_para_esprintar = _pulsa_para_esprintar and Input.is_action_pressed(&"correr") and not _lo_frenan(entrada)
 	var ya_esprintaba := aguante.esprintando()
-	aguante.avanzar(delta, _pulsa_para_esprintar and not entrada.is_zero_approx(), entrada.is_zero_approx() and _puede_cargar())
+	aguante.avanzar(delta, _pulsa_para_esprintar and not entrada.is_zero_approx() and not _topado)
 	if aguante.esprintando() and not ya_esprintaba:
 		esprinta.emit()
 	_contar_tiempo_caminando(entrada, delta)
 	var plano := _frenar(_velocidad_en_el_suelo(entrada, delta))
-	if entrada.is_zero_approx():
+	if entrada.is_zero_approx() or not resbala:
 		_resbalon.olvidar()
 	else:
 		plano = _frenar(_resbalon.desviar(plano, delta))
@@ -92,6 +103,7 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 	move_and_slide()
 	_parado = not _derribo.en_el_suelo() and entrada.is_zero_approx() and Vector2(velocity.x, velocity.z).length() < QUIETO
+	_mirar_si_topa(entrada, delta)
 
 	_cargar_patada(delta)
 
@@ -100,15 +112,16 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if _no_puede_nada():
+	if _ocupado:
 		return
 	# Con la misma tecla en varias acciones se hacen todas, pero si hay algo que usar, solo eso.
 	if Input.is_action_just_pressed_by_event(&"accion_principal", evento) and _usar():
 		get_viewport().set_input_as_handled()
 		return
+	# También en el suelo: si se sigue manteniendo al levantarse, vale.
 	if Input.is_action_just_pressed_by_event(&"correr", evento):
 		_pulsa_para_esprintar = true
-	if Input.is_action_just_pressed_by_event(&"patada", evento):
+	if Input.is_action_just_pressed_by_event(&"patada", evento) and not _no_puede_nada():
 		_dar_patada()
 
 
@@ -123,39 +136,47 @@ func _usar() -> bool:
 	return true
 
 
+## Quieto, la fuerte sale al momento, esté donde esté la pierna.
 func _dar_patada() -> void:
-	if _patada.dando():
+	# Sin esperar a que se dé por topado: quien llega corriendo a una pared patea nada más tocarla.
+	var fuerte_quieto := _apunta_la_fuerte(_parado or _empujando > 0.0)
+	var fuerza := 1.0 if fuerte_quieto else _rapidez() / ajustes.sprint_velocidad
+	if not _patada.puede_dar(fuerza):
 		return
 	if not _patada.cargando():
 		_con_la_pierna = _pierna_de_atras()
 	_impetu = velocity
-	_patada.dar(_rapidez() / ajustes.sprint_velocidad)
+	_patada.dar(fuerza, fuerte_quieto)
+	if _patada.ajustes.es_castanazo(fuerza):
+		aguante.gastar(_patada.ajustes.aguante_por_castanazo)
 
 
-## Si ya ha chutado, la patada sale aunque suelte la tecla; si echa a andar, sale como las de andar.
+## Lo que falta por gastar cuando el castañazo da a algo que cansa más: lo de siempre ya se gastó al darlo.
+func cansarse_de_mas() -> void:
+	aguante.gastar(_patada.ajustes.aguante_por_castanazo * (_patada.ajustes.aguante_contra_lo_que_cansa - 1.0))
+
+
+## Va echando la pierna atrás mientras apunta la fuerte sin chutar.
 func _cargar_patada(delta: float) -> void:
 	if _patada.dando():
 		return
-	if _puede_cargar() or (_patada.pendiente() and _parado and not _no_puede_nada()):
-		if not _patada.cargando():
-			_con_la_pierna = _pierna_de_atras()
-		_patada.cargar(delta)
+	if not _apunta_la_fuerte(_parado or _topado):
+		_patada.descargar()
 		return
-	var chutaba := _patada.pendiente()
-	_patada.descargar()
-	if chutaba and not _no_puede_nada():
-		_dar_patada()
+	if not _patada.cargando():
+		_con_la_pierna = _pierna_de_atras()
+	_patada.cargar(delta)
 
 
-## Quieto y con la tecla de correr. Cansado no, como para esprintar.
-func _puede_cargar() -> bool:
-	return _pulsa_para_esprintar and _parado and not _no_puede_nada() and not _patada.dando() and not aguante.cansado()
+## Quieto, o empujando contra algo, y con la tecla de correr. Cansado no, como para esprintar.
+func _apunta_la_fuerte(quieto: bool) -> bool:
+	return _pulsa_para_esprintar and quieto and not _no_puede_nada() and not aguante.cansado()
 
 
-## La que va más atrás en este momento. Con los pies juntos, la contraria a la de la última patada.
+## La que va más atrás en este momento. Con los pies juntos, o si encadena una patada con otra, la contraria a la última.
 func _pierna_de_atras() -> StringName:
 	var ventaja_derecha := _adelanto(&"pie.D") - _adelanto(&"pie.I")
-	if absf(ventaja_derecha) < PIES_JUNTOS:
+	if _patada.dando() or absf(ventaja_derecha) < PIES_JUNTOS:
 		return PATADA_IZQUIERDA if _con_la_pierna == PATADA_DERECHA else PATADA_DERECHA
 	return PATADA_IZQUIERDA if ventaja_derecha > 0.0 else PATADA_DERECHA
 
@@ -246,7 +267,6 @@ func derribar(empujon: Vector3) -> void:
 		_animacion.seek(_animacion.get_animation(&"derribo").length * _derribo_desde)
 	_derribo.caer()
 	_patada.cancelar()
-	_pulsa_para_esprintar = false
 	velocity = empujon
 	_resbalon.olvidar()
 	_giro = atan2(-empujon.x, -empujon.z)
@@ -264,6 +284,17 @@ func _no_puede_nada() -> bool:
 	return _ocupado or _derribo.en_el_suelo()
 
 
+## No cambia al primer paso: ni un tropiezo corta la carrera, ni arrimarse del todo a la pared cuenta como avanzar.
+func _mirar_si_topa(entrada: Vector2, delta: float) -> void:
+	if entrada.is_zero_approx():
+		_empujando = 0.0
+	elif (is_on_wall() or _resbalon.resbalando()) and minf(_rapidez(), Vector2(velocity.x, velocity.z).length()) < SIN_AVANZAR:
+		_empujando = minf(_empujando + delta, HASTA_TOPAR)
+	else:
+		_empujando = maxf(_empujando - 2.0 * delta, 0.0)
+	_topado = _empujando >= HASTA_TOPAR or (_topado and _empujando > 0.0)
+
+
 ## Lo que avanza de verdad por el suelo, también si algo lo frena.
 func _rapidez() -> float:
 	return Vector2(get_real_velocity().x, get_real_velocity().z).length()
@@ -271,7 +302,9 @@ func _rapidez() -> float:
 
 ## Solo vuelve a cero al detenerse, así cambiar de tecla sin parar no corta la carrera.
 func _contar_tiempo_caminando(entrada: Vector2, delta: float) -> void:
-	if not entrada.is_zero_approx():
+	if _topado:
+		_tiempo_caminando = 0.0
+	elif not entrada.is_zero_approx():
 		_tiempo_caminando += delta
 	elif Vector2(velocity.x, velocity.z).length() < QUIETO:
 		_tiempo_caminando = 0.0
@@ -317,8 +350,24 @@ func _girar(entrada: Vector2, delta: float) -> void:
 		if _resbalon.resbalando() and _rapidez() > AL_RESBALAR:
 			hacia = Vector2(get_real_velocity().x, get_real_velocity().z)
 		_giro = atan2(hacia.x, hacia.y)
+	var objetivo := _lo_que_mira(entrada)
+	if objetivo:
+		mirar_hacia(objetivo.global_position)
 	_modelo.rotation.y = lerp_angle(_modelo.rotation.y, _giro, 1.0 - exp(-ajustes.giro * delta))
-	_patada.rotation.y = _modelo.rotation.y
+	# La patada apunta ya hacia ahí, sin esperar a que el cuerpo acabe de girarse: esprintando se quedaría atrás.
+	_patada.rotation.y = _giro if objetivo else _modelo.rotation.y
+
+
+## Lo golpeable que tiene muy cerca, o null. En marcha, solo lo que le quede delante, para no correr de espaldas; al patear, esté donde esté.
+## Lo que es de fondo no cuenta: entre árboles se pasaría el rato girándose.
+func _lo_que_mira(entrada: Vector2) -> Golpeable:
+	var objetivo := null if _no_puede_nada() else Golpeable.mas_cercano(_cerca)
+	if objetivo == null or objetivo.de_fondo:
+		return null
+	if entrada.is_zero_approx() or _patada.por_llegar():
+		return objetivo
+	var hacia := objetivo.global_position - global_position
+	return objetivo if absf(entrada.angle_to(Vector2(hacia.x, hacia.z))) <= ajustes.giro_en_marcha else null
 
 
 func _animar() -> void:

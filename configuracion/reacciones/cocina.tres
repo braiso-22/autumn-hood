@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AjustesReaccion" format=3]
+
+[ext_resource type="Script" path="res://scripts/ajustes_reaccion.gd" id="ajustes"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/cacerola.wav" id="flojo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/pong.wav" id="fuerte"]
+
+[resource]
+script = ExtResource("ajustes")
+sonido_flojo = ExtResource("flojo")
+sonido_fuerte = ExtResource("fuerte")
+volumen = -2.0
+inclinacion = 0.022
+parte_floja = 0.25
+temblor = 46.0
+calma = 3.2
+retumbo_fuerza = 1.0
+retumbo_segundos = 0.9
+variacion_de_tono = 0.03

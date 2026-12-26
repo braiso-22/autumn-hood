@@ -10,9 +10,16 @@
 [ext_resource type="Resource" path="res://objetos/farolillo.tres" id="farolillo"]
 [ext_resource type="PackedScene" path="res://escenas/farolillo_de_mano.tscn" id="farolillo_de_mano"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/puerta.wav" id="chirrido"]
+[ext_resource type="Script" path="res://scripts/golpeable.gd" id="golpeable"]
+[ext_resource type="Script" path="res://scripts/reaccion.gd" id="reaccion"]
+[ext_resource type="Resource" path="res://configuracion/reacciones/despensa.tres" id="ajustes_reaccion"]
 
 [sub_resource type="BoxShape3D" id="mueble"]
 size = Vector3(1.24, 16, 0.52)
+
+[sub_resource type="CylinderShape3D" id="ante_el_mueble"]
+height = 2.0
+radius = 0.6
 
 [sub_resource type="Animation" id="abrir"]
 resource_name = "abrir"
@@ -46,6 +53,9 @@ tracks/1/keys = {
 _data = {
 &"abrir": SubResource("abrir")
 }
+
+[sub_resource type="BoxShape3D" id="golpeable"]
+size = Vector3(0.8, 1, 0.2)
 
 [node name="Despensa" instance=ExtResource("modelo")]
 
@@ -84,6 +94,9 @@ encendido = false
 sitio_del_aviso = Vector3(0, 0.9, 0)
 se_ve_desde = 7.0
 
+[node name="Zona" parent="Abrir" index="0"]
+shape = SubResource("ante_el_mueble")
+
 [node name="Recogible" type="Node" parent="Abrir"]
 script = ExtResource("recogible")
 objeto = ExtResource("farolillo")
@@ -102,6 +115,24 @@ pitch_scale = 1.35
 unit_size = 14.0
 bus = &"Efectos"
 
+[node name="Golpeable" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("golpeable")
+de_fondo = true
+
+[node name="Zona" type="CollisionShape3D" parent="Golpeable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.1)
+shape = SubResource("golpeable")
+
+[node name="Reaccion" type="Node3D" parent="." node_paths=PackedStringArray("piezas", "sueltas")]
+script = ExtResource("reaccion")
+ajustes = ExtResource("ajustes_reaccion")
+piezas = [NodePath("../barro"), NodePath("../madera"), NodePath("../madera_x"), NodePath("../trapo")]
+sueltas = [NodePath("../Izquierda/Hoja"), NodePath("../Derecha/Hoja")]
+
+[connection signal="golpeado" from="Golpeable" to="Reaccion" method="reaccionar"]
 [connection signal="usado" from="Abrir" to="Abrir" method="apagar"]
 [connection signal="usado" from="Abrir" to="Animacion" method="play" binds= [&"abrir"]]
 [connection signal="usado" from="Abrir" to="Chirrido" method="play"]

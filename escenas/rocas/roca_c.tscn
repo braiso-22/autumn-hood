@@ -2,8 +2,32 @@
 
 [ext_resource type="PackedScene" path="res://assets/rocas/roca_c.glb" id="1_modelo"]
 [ext_resource type="Material" path="res://materiales/rocas/roca.tres" id="2_piedra"]
+[ext_resource type="Script" path="res://scripts/golpeable.gd" id="golpeable"]
+[ext_resource type="Script" path="res://scripts/reaccion.gd" id="reaccion"]
+[ext_resource type="Resource" path="res://configuracion/reacciones/piedra.tres" id="ajustes_reaccion"]
+
+[sub_resource type="BoxShape3D" id="golpeable"]
+size = Vector3(1.0, 1.2, 0.55)
 
 [node name="RocaC" instance=ExtResource("1_modelo")]
 
 [node name="roca" parent="." index="0"]
 material_override = ExtResource("2_piedra")
+
+[node name="Golpeable" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("golpeable")
+de_fondo = true
+duro = true
+
+[node name="Zona" type="CollisionShape3D" parent="Golpeable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.5, -0.02)
+shape = SubResource("golpeable")
+
+[node name="Reaccion" type="Node3D" parent="."]
+script = ExtResource("reaccion")
+ajustes = ExtResource("ajustes_reaccion")
+
+[connection signal="golpeado" from="Golpeable" to="Reaccion" method="reaccionar"]

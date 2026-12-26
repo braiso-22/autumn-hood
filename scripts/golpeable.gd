@@ -10,9 +10,34 @@ signal castanazo(impulso: Vector3)
 
 ## Solo recibe la patada si no hay otra cosa al alcance.
 @export var de_fondo := false
+## Darle un castañazo duele.
+@export var duro := false
+## Es alguien contra quien se pelea.
+@export var enemigo := false
 
 
 func golpear(impulso: Vector3, fuerte: bool) -> void:
 	golpeado.emit(impulso, fuerte)
 	if fuerte:
 		castanazo.emit(impulso)
+
+
+## Un castañazo contra esto gasta más aguante.
+func cansa_mas() -> bool:
+	return duro or enemigo
+
+
+## De lo que hay en una zona, lo que tiene más cerca. Lo que es de fondo, solo si no hay nada más. Null si no hay nada.
+static func mas_cercano(zona: Area3D) -> Golpeable:
+	var elegido: Golpeable = null
+	for area in zona.get_overlapping_areas():
+		var candidato := area as Golpeable
+		if candidato and (elegido == null or candidato._va_antes(elegido, zona.global_position)):
+			elegido = candidato
+	return elegido
+
+
+func _va_antes(otro: Golpeable, desde: Vector3) -> bool:
+	if de_fondo != otro.de_fondo:
+		return otro.de_fondo
+	return desde.distance_squared_to(global_position) < desde.distance_squared_to(otro.global_position)

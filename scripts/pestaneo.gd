@@ -16,17 +16,17 @@ func _ready() -> void:
 	_pestanear()
 
 
-## Con los ojos cerrados hasta que se despierte.
+## Con los ojos cerrados hasta que se despierte, sin la rayita que se ve al pestañear.
 func dormir() -> void:
 	_tween.kill()
-	_abrir_ojos(0.0)
+	_despegar_los_ojos(0.0)
 
 
 ## Abre los ojos poco a poco y vuelve a pestañear.
 func despertar(segundos: float) -> void:
 	_tween.kill()
 	_tween = create_tween()
-	_tween.tween_method(_abrir_ojos, 0.0, 1.0, segundos)
+	_tween.tween_method(_despegar_los_ojos, 0.0, 1.0, segundos)
 	_tween.finished.connect(_pestanear)
 
 
@@ -37,6 +37,11 @@ func _pestanear() -> void:
 	_tween.tween_interval(cerrados)
 	_tween.tween_method(_abrir_ojos, 0.0, 1.0, al_abrir)
 	_tween.finished.connect(_pestanear)
+
+
+func _despegar_los_ojos(cuanto: float) -> void:
+	_abrir_ojos(cuanto)
+	cabeza.set_instance_shader_parameter(&"rendija", cuanto)
 
 
 ## 1 es abiertos del todo y 0, cerrados.

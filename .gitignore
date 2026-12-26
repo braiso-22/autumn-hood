@@ -7,3 +7,6 @@
 
 # Compilaciones
 /compilaciones/
+
+# Editor
+.idea/

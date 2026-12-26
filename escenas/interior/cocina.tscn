@@ -4,12 +4,18 @@
 [ext_resource type="Material" path="res://materiales/casita/metal.tres" id="casita_metal"]
 [ext_resource type="Material" path="res://materiales/interior/madera.tres" id="interior_madera"]
 [ext_resource type="Material" path="res://materiales/interior/mate.tres" id="interior_mate"]
+[ext_resource type="Script" path="res://scripts/golpeable.gd" id="golpeable"]
+[ext_resource type="Script" path="res://scripts/reaccion.gd" id="reaccion"]
+[ext_resource type="Resource" path="res://configuracion/reacciones/cocina.tres" id="ajustes_reaccion"]
 
 [sub_resource type="BoxShape3D" id="fogon"]
 size = Vector3(1.14, 16, 0.72)
 
 [sub_resource type="BoxShape3D" id="lena"]
 size = Vector3(0.26, 16, 0.56)
+
+[sub_resource type="BoxShape3D" id="golpeable"]
+size = Vector3(0.9, 1, 0.3)
 
 [node name="Cocina" instance=ExtResource("modelo")]
 
@@ -40,3 +46,22 @@ shape = SubResource("fogon")
 [node name="Lena" type="CollisionShape3D" parent="Cuerpo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.725, 8, 0)
 shape = SubResource("lena")
+
+[node name="Golpeable" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("golpeable")
+de_fondo = true
+duro = true
+
+[node name="Zona" type="CollisionShape3D" parent="Golpeable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.5, -0.1)
+shape = SubResource("golpeable")
+
+[node name="Reaccion" type="Node3D" parent="." node_paths=PackedStringArray("piezas")]
+script = ExtResource("reaccion")
+ajustes = ExtResource("ajustes_reaccion")
+piezas = [NodePath("../cobre"), NodePath("../hierro"), NodePath("../laton"), NodePath("../madera"), NodePath("../negro"), NodePath("../trapo")]
+
+[connection signal="golpeado" from="Golpeable" to="Reaccion" method="reaccionar"]

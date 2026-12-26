@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AjustesReaccion" format=3]
+
+[ext_resource type="Script" path="res://scripts/ajustes_reaccion.gd" id="ajustes"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/mesa.wav" id="flojo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/mesa_fuerte.wav" id="fuerte"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/patas.wav" id="temblar"]
+
+[resource]
+script = ExtResource("ajustes")
+sonido_flojo = ExtResource("flojo")
+sonido_fuerte = ExtResource("fuerte")
+sonido_al_temblar = ExtResource("temblar")
+volumen = -3.0
+inclinacion = 0.035
+salto = 0.055
+bote_de_lo_suelto = Vector3(0, 0.04, 0)
+temblor = 34.0
+calma = 5.0

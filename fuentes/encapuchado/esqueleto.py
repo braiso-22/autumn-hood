@@ -9,7 +9,7 @@ def monta(brazo_pt):
     hueso('capa_atras',(0,.10,.55),(0,.18,.30),'torso'); hueso('capa_cola',(0,.18,.30),(0,.22,.08),'capa_atras'); hueso('cabo',(.062,-.150,.565),(.075,-.17,.39),'torso')
     for s,l in LADOS:
         hueso('capa.'+l,(s*.13,0,.55),(s*.24,0,.12),'torso'); hueso('brazo.'+l,brazo_pt(s,0),brazo_pt(s,1),'torso')
-        hueso('pierna.'+l,(s*.068,.003,.27),(s*.070,.003,.09),'cadera'); hueso('pie.'+l,(s*.070,.004,.085),(s*.085,-.09,.025),'pierna.'+l)
+        hueso('pierna.'+l,(s*.068,.003,.27),(s*.069,.003,.18),'cadera'); hueso('espinilla.'+l,(s*.069,.003,.18),(s*.070,.003,.09),'pierna.'+l); hueso('pie.'+l,(s*.070,.004,.085),(s*.085,-.09,.025),'espinilla.'+l) # la rodilla solo se dobla al dormir y al despertar
     bpy.ops.object.mode_set(mode='OBJECT'); return rig
 def peso(pieza,g,p):
     x,y,z=p; l='DI'[x>0]
@@ -20,7 +20,7 @@ def peso(pieza,g,p):
     if g=='cabo': k=ss(.57,.50,z); return {'cabo':k,'torso':1-k}
     if g=='chaleco': k=ss(.42,.28,z); q=.35*ss(.34,.22,z)*ss(.0,.05,abs(x)); return {'torso':1-k,'cadera':k*(1-q),'pierna.'+l:k*q}
     if g[:5]=='brazo': k=ss(.57,.50,z); return {'brazo.'+g[5]:k,'torso':1-k}
-    if g[:6]=='pierna': l=g[6]; k=ss(.29,.21,z); q=ss(.105,.075,z); return {'cadera':1-k,'pierna.'+l:k*(1-q),'pie.'+l:k*q}
+    if g[:6]=='pierna': l=g[6]; k=ss(.29,.21,z); r=ss(.205,.155,z); q=ss(.105,.075,z); return {'cadera':1-k,'pierna.'+l:k*(1-r),'espinilla.'+l:k*r*(1-q),'pie.'+l:k*r*q}
     if g=='capa': # cuelga de los hombros: atras, cola y los dos lados
         az=math.atan2(x,-y); t=ss(.57,.34,z); a=max(-math.cos(az),0)**2; c=ss(.36,.16,z); return {'torso':1-t,'capa_atras':t*a*(1-c),'capa_cola':t*a*c,'capa.'+l:t*(1-a)}
     raise ValueError(g)
@@ -85,23 +85,27 @@ def anima(rig):
         def k(*v): i=min(max(j for j in range(7) if T[j]<=fr),5); return v[i]+(v[i+1]-v[i])*ss(T[i],T[i+1],fr)
         c=k(0,-24,-14,-10,-6,14,0); p=k(0,-84,-92,-84,-80,-42,0); mareo=ss(7,10,fr)*ss(20,16,fr); q=math.sin(2*math.pi*(fr-7)/7)
         pon(fr,'cadera',[(X,g(c))],loc=(0,k(0,.02,.03,.02,.02,.05,0),k(0,-.165,-.135,-.170,-.170,-.060,0)))
-        for s,l in LADOS: pon(fr,'pierna.'+l,[(X,g(p-c)+g(k(0,6,-9,0,0,0,0))*s),(Z,-s*g(k(0,14,16,16,16,6,0)))],loc=(0,0,0)); pon(fr,'pie.'+l,[(X,g(k(0,-10,14,0,0,30,0)))])
+        for s,l in LADOS: pon(fr,'pierna.'+l,[(X,g(p-c)+g(k(0,6,-9,0,0,0,0))*s),(Z,s*g(k(0,14,16,16,16,6,0)))],loc=(0,0,0)); pon(fr,'pie.'+l,[(X,g(k(0,-10,14,0,0,30,0)))])
         pon(fr,'torso',[(X,g(k(0,26,8,12,14,20,0))),(Y,g(5)*q*mareo)]); pon(fr,'cabeza',[(X,g(k(-9,20,-20,-8,-8,-22,-9))),(Y,g(11)*q*mareo),(Z,g(9)*math.cos(2*math.pi*(fr-7)/7)*mareo)])
         pon(fr,'capa_atras',[(X,g(k(0,58,40,42,38,20,0)))]); pon(fr,'capa_cola',[(X,g(k(0,40,48,38,38,10,0)))]); pon(fr,'cabo',[(X,g(k(0,-30,12,-10,-10,-14,0)))])
         for s,l in LADOS: pon(fr,'brazo.'+l,[(X,g(k(0,-46,30,34,30,-16,0))),(Y,-s*g(k(0,40,24,22,20,14,0)))]); pon(fr,'capa.'+l,[(X,g(k(0,22,16,14,12,8,0))),(Y,-s*g(k(0,30,20,22,20,8,0)))])
-    def dormido(fr,t): # sentado con la espalda en una roca, la cabeza caida y respirando despacio
-        b=math.sin(t); r=math.sin(t-.6); pon(fr,'cadera',[(X,-g(15))],loc=(0,ATRAS,-.170)); pon(fr,'torso',[(X,g(5)+g(1.6)*b)]); pon(fr,'cabeza',[(X,g(24)+g(2.4)*r),(Y,g(9)),(Z,g(4))])
-        for s,l in LADOS: pon(fr,'pierna.'+l,[(X,-g(72)+g(3)*s),(Z,-s*g(15))],loc=(0,0,0)); pon(fr,'pie.'+l,[(X,g(4)),(Y,s*g(10))]); pon(fr,'brazo.'+l,[(X,-g(26)+g(1.2)*r),(Y,s*g(2))]); pon(fr,'capa.'+l,[(X,g(10)),(Y,-s*(g(20)+g(1.2)*r))])
+    def sentado(fr,s,l,cadera,de_pie=0.,pierna=0.,pie=0.): # la pierna derecha estirada y la izquierda doblada, con el pie en el suelo. Los grados cuentan desde estar de pie; con de_pie a 1 las dos van rectas, a los grados de pierna
+        M,E,P=(-135,-38,38) if l=='I' else (-75,-75,2); q=1-de_pie; m=M*q+pierna*de_pie; e=E*q+pierna*de_pie # muslo, espinilla y pie
+        pon(fr,'pierna.'+l,[(X,g(m-cadera)),(Z,s*g(15)*q)],loc=(0,0,0)); pon(fr,'espinilla.'+l,[(X,g(e-m))]); pon(fr,'pie.'+l,[(X,g(P*q+pie)),(Y,s*g(10)*q)])
+    def dormido(fr,t): # sentado con la espalda en una roca, las piernas abiertas (hacia dentro, un pie se mete en el otro), la cabeza caida y respirando despacio
+        b=math.sin(t); r=math.sin(t-.6); pon(fr,'cadera',[(X,-g(15))],loc=(0,ATRAS,ASIENTO)); pon(fr,'torso',[(X,g(5)+g(1.6)*b)]); pon(fr,'cabeza',[(X,g(24)+g(2.4)*r),(Y,g(9)),(Z,g(4))])
+        for s,l in LADOS: sentado(fr,s,l,-15); pon(fr,'brazo.'+l,[(X,-g(26)+g(1.2)*r),(Y,s*g(2))]); pon(fr,'capa.'+l,[(X,g(10)),(Y,-s*(g(20)+g(1.2)*r))])
         pon(fr,'capa_atras',[(X,g(24)+g(.8)*r)]); pon(fr,'capa_cola',[(X,g(44))]); pon(fr,'cabo',[(X,-g(14)-g(1.5)*b)])
     def despertar(fr,t): # sin bucle: empieza como dormido, levanta la cabeza y mira (10 a 18), se echa hacia delante (27) y se pone de pie. Lo que dura es lo que tarda en poder moverse
         T=(0,10,18,27,34,42)
         def k(*v): i=min(max(j for j in range(6) if T[j]<=fr),4); return v[i]+(v[i+1]-v[i])*ss(T[i],T[i+1],fr)
         c=k(-15,-14,-13,8,14,0); p=k(-87,-87,-87,-84,-42,0)
-        pon(fr,'cadera',[(X,g(c))],loc=(0,k(ATRAS,ATRAS,ATRAS,.07,.05,0),k(-.170,-.170,-.170,-.150,-.060,0)))
-        for s,l in LADOS: pon(fr,'pierna.'+l,[(X,g(p-c)+g(k(3,3,3,2,0,0))*s),(Z,-s*g(k(15,15,15,12,6,0)))],loc=(0,0,0)); pon(fr,'pie.'+l,[(X,g(k(4,4,4,20,30,0))),(Y,s*g(k(10,10,8,4,0,0)))])
+        pon(fr,'cadera',[(X,g(c))],loc=(0,k(ATRAS,ATRAS,ATRAS,.07,.05,0),k(ASIENTO,ASIENTO,ASIENTO,-.160,-.060,0)))
+        for s,l in LADOS: sentado(fr,s,l,c,k(0,0,0,.5,1,1),p,k(0,0,0,16,30,0))
         pon(fr,'torso',[(X,g(k(5,0,1,16,20,0)))]); pon(fr,'cabeza',[(X,g(k(24+2.4*math.sin(-.6),-12,-8,-18,-22,-9))),(Y,g(k(9,-3,2,0,0,0))),(Z,g(k(4,12,-14,-4,0,0)))])
         pon(fr,'capa_atras',[(X,g(k(24+.8*math.sin(-.6),24,24,34,20,0)))]); pon(fr,'capa_cola',[(X,g(k(44,44,44,36,10,0)))]); pon(fr,'cabo',[(X,g(k(-14,-8,-10,-16,-14,0)))])
         for s,l in LADOS: pon(fr,'brazo.'+l,[(X,g(k(-26+1.2*math.sin(-.6),-24,-20,26,-14,0))),(Y,s*g(k(2,2,0,-18,-12,0)))]); pon(fr,'capa.'+l,[(X,g(k(10,10,10,12,8,0))),(Y,-s*g(k(20+1.2*math.sin(-.6),20,20,20,8,0)))])
+    ASIENTO=-.200 # lo que baja la cadera al sentarse a dormir: el pantalon se hunde un poco en la hierba, para que no parezca que flota
     ATRAS=.08 # lo que se echa hacia atras para apoyarse: el choque del personaje no cabe mas cerca de la roca
     accion('patada_derecha',12,lambda fr,t:patada(fr,'D')); accion('patada_izquierda',12,lambda fr,t:patada(fr,'I'))
     accion('carga_derecha-loop',12,lambda fr,t:carga(fr,t,'D')); accion('carga_izquierda-loop',12,lambda fr,t:carga(fr,t,'I'))

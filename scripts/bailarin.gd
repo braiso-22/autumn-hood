@@ -1,6 +1,7 @@
 class_name Bailarin
 extends Node3D
 ## Bicho escondido entre las piedras: cuando lo llaman salta encima, grita, baila un rato y se vuelve a esconder.
+## Si le patean la piedra, solo asoma las pinzas un momento, sin hacer ruido.
 
 ## Ha caído encima de la piedra.
 signal aparece
@@ -10,6 +11,7 @@ signal baila
 signal se_va
 
 const SALIR := &"salir"
+const ASOMAR := &"asomar"
 const BAILE := &"baile"
 const ESCONDER := &"esconder"
 
@@ -21,15 +23,32 @@ const ESCONDER := &"esconder"
 ## Lo que baila. La música dura lo mismo: 16 golpes.
 @export_range(0.5, 60.0, 0.01, "suffix:s") var baile := 7.47
 
+var _asomado := false
+
 
 func _ready() -> void:
 	hide()
 
 
 ## Si ya está fuera, sigue a lo suyo.
-func salir() -> void:
+func asomarse() -> void:
 	if visible:
 		return
+	_asomado = true
+	show()
+	animacion.play(ASOMAR)
+	await animacion.animation_finished
+	# Si mientras tanto lo han llamado, ya no le toca esconderse.
+	if _asomado:
+		_asomado = false
+		hide()
+
+
+## Si ya está bailando, sigue a lo suyo.
+func salir() -> void:
+	if visible and not _asomado:
+		return
+	_asomado = false
 	show()
 	animacion.play(SALIR)
 	await _esperar(caida)

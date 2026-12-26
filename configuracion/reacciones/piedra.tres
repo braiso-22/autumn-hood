@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AjustesReaccion" format=3]
+
+[ext_resource type="Script" path="res://scripts/ajustes_reaccion.gd" id="ajustes"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/piedrita.wav" id="flojo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/piedra.wav" id="fuerte"]
+
+[resource]
+script = ExtResource("ajustes")
+sonido_flojo = ExtResource("flojo")
+sonido_fuerte = ExtResource("fuerte")
+volumen = -2.0
+variacion_de_tono = 0.1

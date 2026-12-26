@@ -12,6 +12,8 @@
 > La casa la has hecho muy espaciosa y demasiado calida tiene que ser un marron mas gris como de madera vieja y lo mismo los muebles nada de
 > colores ni pared pintada, paredes de ladrillo por dentro también
 
+> hay otro bug de que puedes darle a la puerta muy lejos de ella y eso hace a veces que al intentar abrir el armario salgas de casa, cambia el rango
+
 ## Notas
 
 - Para la versión 0.2.0, junto con el inventario (0032).
@@ -25,3 +27,4 @@
 - El 2026-12-24 el usuario la ve muy espaciosa y cálida. Rehecha más pequeña, de ladrillo y madera vieja (D126).
 - El usuario pide que la entrada esté en el mismo lado que por fuera, a la izquierda, y no en el medio. Hecho el 2026-12-24 (D124).
 - El 2026-12-24 el usuario aprueba la casa.
+- El 2026-12-26 la puerta trasera y la despensa se usan solo desde delante, a menos de 1 m más o menos (D124).

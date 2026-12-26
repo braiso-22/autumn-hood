@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AjustesReaccion" format=3]
+
+[ext_resource type="Script" path="res://scripts/ajustes_reaccion.gd" id="ajustes"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/despensa.wav" id="flojo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/despensa_fuerte.wav" id="fuerte"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/puertas.wav" id="temblar"]
+
+[resource]
+script = ExtResource("ajustes")
+sonido_flojo = ExtResource("flojo")
+sonido_fuerte = ExtResource("fuerte")
+sonido_al_temblar = ExtResource("temblar")
+volumen = -3.0
+inclinacion = 0.022
+bote_de_lo_suelto = Vector3(0, 0, 0.03)
+temblor = 36.0
+calma = 4.5
+retumbo_fuerza = 0.5
+retumbo_segundos = 0.4

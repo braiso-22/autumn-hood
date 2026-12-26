@@ -101,31 +101,31 @@ mesh = SubResource("PlaneMesh_camino")
 [node name="Farolillo1" parent="Farolillos" instance=ExtResource("farolillo")]
 transform = Transform3D(-0.966, 0, 0.259, 0, 1, 0, -0.259, 0, -0.966, 4.00, 0, -5.97)
 
-[node name="Luz" parent="Farolillos/Farolillo1" index="4"]
+[node name="Luz" parent="Farolillos/Farolillo1/mastil/Skeleton3D/Punta"]
 shadow_enabled = false
 
 [node name="Farolillo2" parent="Farolillos" instance=ExtResource("farolillo")]
 transform = Transform3D(0.839, 0, -0.545, 0, 1, 0, 0.545, 0, 0.839, 2.04, 0, -10.75)
 
-[node name="Luz" parent="Farolillos/Farolillo2" index="4"]
+[node name="Luz" parent="Farolillos/Farolillo2/mastil/Skeleton3D/Punta"]
 shadow_enabled = false
 
 [node name="Farolillo3" parent="Farolillos" instance=ExtResource("farolillo")]
 transform = Transform3D(-0.819, 0, 0.574, 0, 1, 0, -0.574, 0, -0.819, 7.17, 0, -12.77)
 
-[node name="Luz" parent="Farolillos/Farolillo3" index="4"]
+[node name="Luz" parent="Farolillos/Farolillo3/mastil/Skeleton3D/Punta"]
 shadow_enabled = false
 
 [node name="Farolillo4" parent="Farolillos" instance=ExtResource("farolillo")]
 transform = Transform3D(0.956, 0, -0.292, 0, 1, 0, 0.292, 0, 0.956, 5.63, 0, -18.45)
 
-[node name="Luz" parent="Farolillos/Farolillo4" index="4"]
+[node name="Luz" parent="Farolillos/Farolillo4/mastil/Skeleton3D/Punta"]
 shadow_enabled = false
 
 [node name="Farolillo5" parent="Farolillos" instance=ExtResource("farolillo")]
 transform = Transform3D(-0.906, 0, 0.423, 0, 1, 0, -0.423, 0, -0.906, 10.97, 0, -20.92)
 
-[node name="Luz" parent="Farolillos/Farolillo5" index="4"]
+[node name="Luz" parent="Farolillos/Farolillo5/mastil/Skeleton3D/Punta"]
 shadow_enabled = false
 
 [node name="Casita" parent="." unique_id=472055602 instance=ExtResource("5_ps7b8")]
@@ -808,6 +808,8 @@ despejado = Array[Rect2]([Rect2(-1.11, -4.40, 4.20, 0.8), Rect2(-0.74, -5.20, 4.
 [connection signal="se_cumple" from="Casita/Pomo/LlevarLaLlave" to="Casita/Pomo/Salida" method="salir"]
 [connection signal="finished" from="Casita/Pomo/Golpes" to="Exterior/Jugador" method="liberar"]
 [connection signal="recogido" from="Llave/Recogible" to="Exterior/Jugador" method="guardar"]
+[connection signal="golpeado" from="Rocas/RocaA1/Golpeable" to="Porterias/BailarinIzquierda" method="asomarse" unbinds=2]
+[connection signal="golpeado" from="Rocas/RocaC2/Golpeable" to="Porterias/BailarinDerecha" method="asomarse" unbinds=2]
 [connection signal="gol" from="Porterias/Izquierda" to="Porterias/BailarinIzquierda" method="salir"]
 [connection signal="aparece" from="Porterias/BailarinIzquierda" to="Exterior/Interfaz/SusurroDelBailarin" method="mostrar"]
 [connection signal="baila" from="Porterias/BailarinIzquierda" to="Exterior/Jugador/Modelo/Encapuchado/Skeleton3D/Cabeceo" method="empezar"]
@@ -820,6 +822,8 @@ despejado = Array[Rect2]([Rect2(-1.11, -4.40, 4.20, 0.8), Rect2(-0.74, -5.20, 4.
 [connection signal="se_va" from="Porterias/BailarinDerecha" to="Exterior/Jugador/Modelo/Encapuchado/Skeleton3D/Cabeceo" method="parar"]
 
 [editable path="Casita/Carta"]
+[editable path="Rocas/RocaA1"]
+[editable path="Rocas/RocaC2"]
 [editable path="Llave"]
 [editable path="Farolillos/Farolillo1"]
 [editable path="Farolillos/Farolillo2"]

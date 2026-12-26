@@ -1,6 +1,7 @@
 class_name Sacudida
 extends Node3D
 ## Lo que hace un árbol al patearlo: menea la copa, suelta hojas y suena. El tronco no se mueve.
+## Va donde el tronco sale del suelo.
 ## Las hojas y los sonidos se crean con cada patada, porque hay cientos de árboles y casi ninguno se patea.
 
 ## Por debajo de esto, la copa se da por parada.
@@ -49,7 +50,7 @@ func _inclinar() -> void:
 	var giro := Basis.IDENTITY
 	if not _inclinacion.is_zero_approx():
 		giro = Basis(Vector3(_inclinacion.y, 0.0, -_inclinacion.x).normalized(), _inclinacion.length())
-	var eje := Vector3.UP * _caja().position.y
+	var eje := Vector3(position.x, _caja().position.y, position.z)
 	for i in copa.size():
 		copa[i].transform = Transform3D(giro, eje - giro * eje) * _en_reposo[i]
 
@@ -61,7 +62,7 @@ func _soltar_hojas(fuerte: bool) -> void:
 	var caja := _caja()
 	caen.amount = randi_range(cuantas.x, cuantas.y)
 	caja.size.y *= ajustes.franja
-	caen.position = caja.get_center()
+	caen.position = caja.get_center() - position
 	caen.emission_box_extents = caja.size / 2.0
 	# Tardan en deshacerse lo que tardan en llegar al suelo.
 	caen.lifetime = sqrt(2.0 * caen.position.y * global_basis.get_scale().y / -caen.gravity.y)

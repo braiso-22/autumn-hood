@@ -5,6 +5,15 @@
 [ext_resource type="Material" path="res://materiales/casita/metal.tres" id="3_metal"]
 [ext_resource type="Material" path="res://materiales/casita/farol.tres" id="4_luz"]
 [ext_resource type="Material" path="res://materiales/casita/piedra.tres" id="5_piedra"]
+[ext_resource type="Script" path="res://scripts/golpeable.gd" id="golpeable"]
+[ext_resource type="Script" path="res://scripts/mastil.gd" id="mastil"]
+[ext_resource type="Script" path="res://scripts/reaccion.gd" id="reaccion"]
+[ext_resource type="Resource" path="res://configuracion/ajustes_mastil.tres" id="ajustes_mastil"]
+[ext_resource type="Resource" path="res://configuracion/reacciones/farolillo.tres" id="ajustes_reaccion"]
+
+[sub_resource type="CylinderShape3D" id="zona_del_golpe"]
+height = 1.0
+radius = 0.2
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_palo"]
 height = 16.0
@@ -12,21 +21,26 @@ radius = 0.2
 
 [node name="Farolillo" instance=ExtResource("1_modelo")]
 
-[node name="madera" parent="." index="0"]
+[node name="madera" parent="mastil/Skeleton3D"]
 material_override = ExtResource("2_madera")
 
-[node name="metal" parent="." index="1"]
+[node name="metal" parent="mastil/Skeleton3D"]
 material_override = ExtResource("3_metal")
 
-[node name="luz" parent="." index="2"]
+[node name="luz" parent="mastil/Skeleton3D"]
 cast_shadow = 0
 material_override = ExtResource("4_luz")
 
-[node name="piedra" parent="." index="3"]
+[node name="piedra" parent="mastil/Skeleton3D"]
 material_override = ExtResource("5_piedra")
 
-[node name="Luz" type="OmniLight3D" parent="." index="4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 1.03, 0)
+[node name="Punta" type="BoneAttachment3D" parent="mastil/Skeleton3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
+bone_name = "tramo_4"
+bone_idx = 4
+
+[node name="Luz" type="OmniLight3D" parent="mastil/Skeleton3D/Punta"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.19, 0)
 light_color = Color(1, 0.7058824, 0.36862746, 1)
 light_energy = 2.2
 light_size = 0.08
@@ -34,8 +48,32 @@ shadow_enabled = true
 shadow_blur = 2.0
 omni_range = 7.0
 
-[node name="Cuerpo" type="StaticBody3D" parent="." index="5"]
+[node name="Cuerpo" type="StaticBody3D" parent="."]
 
 [node name="Choque" type="CollisionShape3D" parent="Cuerpo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
 shape = SubResource("CylinderShape3D_palo")
+
+[node name="Golpeable" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("golpeable")
+de_fondo = true
+
+[node name="Zona" type="CollisionShape3D" parent="Golpeable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("zona_del_golpe")
+
+[node name="Doblarse" type="Node" parent="." node_paths=PackedStringArray("esqueleto")]
+script = ExtResource("mastil")
+ajustes = ExtResource("ajustes_mastil")
+esqueleto = NodePath("../mastil/Skeleton3D")
+
+[node name="Reaccion" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+script = ExtResource("reaccion")
+ajustes = ExtResource("ajustes_reaccion")
+
+[connection signal="golpeado" from="Golpeable" to="Doblarse" method="doblar"]
+[connection signal="golpeado" from="Golpeable" to="Reaccion" method="reaccionar"]

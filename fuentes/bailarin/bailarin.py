@@ -127,5 +127,12 @@ def baile(fr,u): # ocho golpes: con cada uno bota y cambia de lado. En los cuatr
 def esconder(fr,u): # sin bucle: se agacha, saluda y se tira de espaldas detras de la piedra
     k=ss(0,.22,u)*ss(.40,.26,u); w=max(u-.30,0)/.70; p=FONDO*ss(0,1,w); pon(fr,'raiz',[(X,-g(50)*ss(.1,1,w))],(p.x,p.y,FONDO.z*w*w+.34*4*w*(1-w)))
     bicho(fr,sube=-.060*k,cara=(8*k-14*w,0,0)); pinzas(fr,14*math.sin(fr*1.4)*(1-w)); brazos(fr,(10+20*math.sin(fr*1.1)*(1-w),20*w),(0,0)); [pisa(fr,b,.05*ss(0,.3,w)) for b in CAD]
-accion('salir',50,salir); accion('baile-loop',8*GOLPE,baile); accion('esconder',22,esconder)
+ASOMA=V((.07,.34,-.71)); ESTIRA=.10 # hasta donde sube al asomarse, y lo que separa las pinzas de la cabeza para que por encima de la piedra solo salgan ellas
+def asomar(fr,u): # sin bucle: suben las pinzas por detras de la piedra, miran a un lado y a otro como cotilleando, y se esconden de golpe
+    k=ss(4,13,fr)*(1-ss(40,46,fr)); abajo=V((.07,.40,-1.30)); p=abajo.lerp(ASOMA,k); q=ss(14,18,fr)-2*ss(23,28,fr)+ss(34,38,fr)
+    pon(fr,'raiz',loc=(p.x+.03*q,p.y,p.z)); bicho(fr,cara=(0,9*q,14*q))
+    for s,l in LADOS: pon(fr,'pinza.'+l,[(Y,s*g(7*math.sin(fr*.9)*k))],(0,0,ESTIRA)); pon(fr,'brazo.'+l,esc=(.01,)*3); pon(fr,'mano.'+l) # lo demas asomaria por el costado: sin brazos ni patas, y el culo hacia dentro de la piedra
+    G=giro([(Z,g(-110))]); pon(fr,'cuerpo',[(Z,g(-110))],PECHO+G@(PANZA-PECHO)-PANZA); pon(fr,'torax',[(Z,g(110))])
+    for b in CAD: pon(fr,'pata'+b,esc=(.01,)*3); pon(fr,'pie'+b,esc=(.01,)*3)
+accion('salir',50,salir); accion('asomar',46,asomar); accion('baile-loop',8*GOLPE,baile); accion('esconder',22,esconder)
 exporta('bailarin',rig=rig,peso=peso)

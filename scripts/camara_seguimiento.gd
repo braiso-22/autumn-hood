@@ -87,11 +87,17 @@ func _viajar(hasta: float, segundos: float) -> void:
 
 ## La fuerza va de 0 a 1. Un golpe flojo casi no se nota. Con segundos, retumba todo ese rato, y otro más flojo no lo corta.
 func temblar(fuerza: float, segundos := 0.0) -> void:
+	var dura := maxf(segundos, ajustes.temblor_duracion)
+	# Dos en el mismo paso son uno: el golpe y lo que retumba.
+	if _temblor == 1.0:
+		_fuerza_del_temblor = maxf(fuerza * fuerza, _fuerza_del_temblor)
+		_duracion_del_temblor = maxf(dura, _duracion_del_temblor)
+		return
 	if fuerza * fuerza < _fuerza_del_temblor * _temblor * _temblor:
 		return
 	_temblor = 1.0
 	_fuerza_del_temblor = fuerza * fuerza
-	_duracion_del_temblor = maxf(segundos, ajustes.temblor_duracion)
+	_duracion_del_temblor = dura
 
 
 func _physics_process(delta: float) -> void:

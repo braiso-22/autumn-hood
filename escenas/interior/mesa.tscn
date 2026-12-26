@@ -6,6 +6,9 @@
 [ext_resource type="Material" path="res://materiales/interior/madera_x.tres" id="interior_madera_x"]
 [ext_resource type="Material" path="res://materiales/interior/madera_z.tres" id="interior_madera_z"]
 [ext_resource type="Material" path="res://materiales/interior/mate.tres" id="interior_mate"]
+[ext_resource type="Script" path="res://scripts/golpeable.gd" id="golpeable"]
+[ext_resource type="Script" path="res://scripts/reaccion.gd" id="reaccion"]
+[ext_resource type="Resource" path="res://configuracion/reacciones/mesa.tres" id="ajustes_reaccion"]
 
 [sub_resource type="BoxShape3D" id="tabla"]
 size = Vector3(1.12, 16, 0.76)
@@ -13,6 +16,9 @@ size = Vector3(1.12, 16, 0.76)
 [sub_resource type="CylinderShape3D" id="taburete"]
 height = 16.0
 radius = 0.17
+
+[sub_resource type="BoxShape3D" id="golpeable"]
+size = Vector3(0.5, 1, 0.55)
 
 [node name="Mesa" instance=ExtResource("modelo")]
 
@@ -47,3 +53,22 @@ shape = SubResource("taburete")
 [node name="Taburete2" type="CollisionShape3D" parent="Cuerpo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 8, 0.62)
 shape = SubResource("taburete")
+
+[node name="Golpeable" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("golpeable")
+de_fondo = true
+
+[node name="Zona" type="CollisionShape3D" parent="Golpeable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.15)
+shape = SubResource("golpeable")
+
+[node name="Reaccion" type="Node3D" parent="." node_paths=PackedStringArray("piezas", "sueltas")]
+script = ExtResource("reaccion")
+ajustes = ExtResource("ajustes_reaccion")
+piezas = [NodePath("../madera"), NodePath("../madera_x"), NodePath("../madera_z")]
+sueltas = [NodePath("../barro"), NodePath("../cera"), NodePath("../metal")]
+
+[connection signal="golpeado" from="Golpeable" to="Reaccion" method="reaccionar"]

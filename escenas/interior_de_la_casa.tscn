@@ -9,11 +9,16 @@
 [ext_resource type="PackedScene" path="res://escenas/interactuable.tscn" id="interactuable"]
 [ext_resource type="Script" path="res://scripts/salida.gd" id="salida"]
 [ext_resource type="Script" path="res://scripts/recuerdo.gd" id="recuerdo"]
+[ext_resource type="Script" path="res://scripts/retumbo.gd" id="retumbo"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/puerta.wav" id="puerta"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/viento.wav" id="viento"]
 
 [sub_resource type="BoxShape3D" id="paso_al_claro"]
 size = Vector3(1.6, 3, 1)
+
+[sub_resource type="CylinderShape3D" id="ante_la_puerta"]
+height = 2.0
+radius = 0.5
 
 [node name="InteriorDeLaCasa" type="Node3D"]
 
@@ -56,6 +61,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0, -1.55)
 sitio_del_aviso = Vector3(0.22, 0.86, 0.12)
 se_ve_desde = 5.0
 
+[node name="Zona" parent="Pomo" index="0"]
+shape = SubResource("ante_la_puerta")
+
 [node name="Salida" type="Node" parent="Pomo"]
 script = ExtResource("salida")
 destino = "res://escenas/camino_del_bosque.tscn"
@@ -97,12 +105,20 @@ bus = &"Efectos"
 [node name="ZonaJugable" parent="." instance=ExtResource("zona_jugable")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0, 1.15)
 
+[node name="Jugador" parent="ZonaJugable"]
+resbala = false
+
 [node name="Camara" parent="ZonaJugable" index="1"]
 transform = Transform3D(1, 0, 0, 0, 0.857167, 0.515038, 0, -0.515038, 0.857167, 0, 5.17, 6.51)
 
 [node name="VioLoOscuro" type="Node" parent="." node_paths=PackedStringArray("jugador")]
 script = ExtResource("recuerdo")
 jugador = NodePath("../ZonaJugable/Jugador")
+
+[node name="Retumbo" type="Node" parent="." node_paths=PackedStringArray("camara", "cosas")]
+script = ExtResource("retumbo")
+camara = NodePath("../ZonaJugable/Camara")
+cosas = [NodePath("../Mesa/Reaccion"), NodePath("../Cocina/Reaccion"), NodePath("../Despensa/Reaccion")]
 
 [connection signal="usado" from="Despensa/Abrir" to="ZonaJugable/Jugador" method="ocupar"]
 [connection signal="recogido" from="Despensa/Abrir/Recogible" to="ZonaJugable/Jugador" method="guardar"]
@@ -113,4 +129,5 @@ jugador = NodePath("../ZonaJugable/Jugador")
 [connection signal="recordado" from="VioLoOscuro" to="Despensa/Abrir" method="encender"]
 
 [editable path="Despensa"]
+[editable path="Pomo"]
 [editable path="ZonaJugable"]

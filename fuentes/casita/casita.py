@@ -4,6 +4,7 @@ from mathutils import Vector, Matrix, noise
 random.seed(7)
 rv=random.Random(21) # azar propio del envejecido: no altera el resto de la escena
 ra=random.Random(33) # y otro para lo que la hace parecer abandonada: musgo, farol roto y arbustos crecidos
+import os; sys.dont_write_bytecode=True; sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); import mastil
 OUT = sys.argv[sys.argv.index('--')+1]
 #VIEWS = sys.argv[sys.argv.index('--')+2].split(',')
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -364,12 +365,15 @@ GRUPO=''
 for i,(x,y) in enumerate([(-.70,-2.95),(-.52,-3.50),(-.72,-4.05),(-.45,-4.62),(-.62,-5.2)]):
     n=9; p=[((.36+random.uniform(-.05,.05))*math.cos(2*math.pi*k/n)*1.2,(.27+random.uniform(-.04,.04))*math.sin(2*math.pi*k/n)) for k in range(n)]
     add(prism(p,.12,r=.045,seg=3),'stone',vary(STONE*1.05,.07),T(x,y,.02)@R(math.pi/2,'X'),grad=.15)
-# buzon
-BX,BY=2.15,-3.3
-add(rbox(.12,.12,.95,r=.03),'wood',WOOD,T(BX,BY,.45),grad=.3)
+# buzon: va en un modelo aparte, buzon.glb, con el pie en el origen y huesos para doblarse. En la casita esta en (2.15,-3.3)
+GRUPO='buzon_'; BX,BY=0,0; TRAMOS=(.12,.31,.50,.69)
+bm=rbox(.12,.12,.95,r=.03)
+for k in range(1,16): bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(0,0,-.475+.95*k/16),plane_no=(0,0,1))
+add(bm,'wood',WOOD,T(BX,BY,.45),grad=.3)
 bm=prism(arch(.36,.40,10),.55,r=.03); add(bm,'metal',CORAL,T(BX,BY,.9),grad=.2)
 add(ring(arch(.36,.40,10,grow=.025),arch(.36,.40,10,grow=-.03),.05,r=.01),'metal',TRIM,T(BX,BY-.27,.9)); add(ball(.03,1),'metal',GOLD,T(BX,BY-.30,1.10))
 add(rbox(.03,.05,.26,r=.01),'metal',GOLD,T(BX+.20,BY+.05,1.22)); add(rbox(.03,.16,.11,r=.01),'metal',GOLD,T(BX+.20,BY-.02,1.31))
+GRUPO=''
 
 # ---------- abandonada: cojines de musgo en el tejado y la chimenea
 MUSGO=[hexc('6F9440'),hexc('88A848'),hexc('5C7F3A')]
@@ -419,7 +423,7 @@ for q in ((-2.34,FY-.26,1.28,.36,.32,5),(1.92,FY-.22,1.78,.40,.34,6),(2.42,FY-.0
 
 # ---------- a mallas de Blender
 ROUGH=dict(musgo=1,chimenea=.9,brick=.95,plaster=.95,wood=.75,tile=.7,stone=.9,leaf=.85,leafblob=.9,petal=.7,glass=.25,metal=.45,glow=.6)
-tris=0; arbol=bpy.data.objects.new('arbol',None); bpy.context.collection.objects.link(arbol)
+tris=0; arbol=bpy.data.objects.new('arbol',None); bpy.context.collection.objects.link(arbol); buzon=mastil.huesos(TRAMOS)
 for name,P in PARTS.items():
     me=bpy.data.meshes.new(name); me.from_pydata(P['v'],[],P['f']); me.update()
     N=np.zeros((len(P['v']),3))
@@ -436,13 +440,19 @@ for name,P in PARTS.items():
     me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); me.normals_split_custom_set_from_vertices(N.tolist())
     ob=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(ob)
     if name.startswith('arbol_'): ob.parent=arbol
+    if name.startswith('buzon_'):
+        ob.parent=buzon; ob.modifiers.new('esqueleto','ARMATURE').object=buzon; grupos={b.name:ob.vertex_groups.new(name=b.name) for b in buzon.data.bones}
+        for i,p in enumerate(P['v']):
+            for b,x in mastil.peso(TRAMOS,p[2] if name=='buzon_wood' else 9).items(): grupos[b].add([i],x,'REPLACE')
     m=bpy.data.materials.new(name); 
     if not m.node_tree: m.use_nodes=True
     nt=m.node_tree; b=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED'); at=nt.nodes.new('ShaderNodeVertexColor'); at.layer_name='Col'
-    nt.links.new(at.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=ROUGH[name.removeprefix('arbol_')]
+    nt.links.new(at.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=ROUGH[name.removeprefix('arbol_').removeprefix('buzon_')]
     if name in('glass','glow'): nt.links.new(at.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.55 if name=='glass' else 2.2
     me.materials.append(m); me.calc_loop_triangles(); k=len(me.loop_triangles); tris+=k; print('PIEZA',name,k)
 print('TRIANGULOS',tris)
-bpy.ops.export_scene.gltf(filepath=OUT+'/casita.glb',export_format='GLB',export_vertex_color='ACTIVE',export_normals=True,export_yup=True)
+for nombre in ('casita','buzon'):
+    for ob in bpy.data.objects: ob.select_set((ob==buzon or ob.name.startswith('buzon_'))==(nombre=='buzon'))
+    bpy.ops.export_scene.gltf(filepath=OUT+f'/{nombre}.glb',use_selection=True,export_format='GLB',export_vertex_color='ACTIVE',export_normals=True,export_yup=True)
 bpy.ops.wm.save_as_mainfile(filepath=OUT+'/casita.blend')
 

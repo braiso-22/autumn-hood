@@ -1,11 +1,15 @@
 class_name Patada
 extends Area3D
 ## Patada del personaje. Golpea lo más cercano que tenga delante cuando llega el pie, no al empezar.
-## Solo conoce lo golpeable: cada cosa decide cómo reacciona. También se puede cargar, y entonces sale con toda la fuerza.
+## Solo conoce lo golpeable: cada cosa decide cómo reacciona. Los castañazos se encadenan sin esperar a que baje la pierna.
 
 ## La fuerza va de 0, parado, a 1, esprintando.
 signal acertada(fuerza: float)
 signal fallada(fuerza: float)
+## Un castañazo contra algo que duele.
+signal contra_algo_duro
+## Un castañazo contra un enemigo o contra algo duro.
+signal contra_algo_que_cansa
 
 @export var ajustes: AjustesPatada
 
@@ -13,10 +17,8 @@ var _fuerza := 0.0
 var _tiempo := 0.0
 var _dando := false
 var _por_llegar := false
-## Lo que lleva cargado, en segundos.
+## Lo que lleva echando la pierna atrás, en segundos.
 var _carga := 0.0
-## Han chutado antes de que la pierna llegara atrás: sale en cuanto llegue.
-var _pendiente := false
 
 
 func _physics_process(delta: float) -> void:
@@ -30,16 +32,20 @@ func _physics_process(delta: float) -> void:
 		_dando = false
 
 
-## Hasta que no termina una patada no empieza otra. Cargando no cuenta la fuerza que se pida: sale con toda, en cuanto la pierna esté atrás.
-func dar(fuerza: float) -> void:
-	if _dando:
+## Hasta que no termina una patada no empieza otra, pero a un castañazo le basta con que el pie ya haya llegado.
+func puede_dar(fuerza: float) -> bool:
+	return not _dando or (ajustes.es_castanazo(fuerza) and not _por_llegar)
+
+
+## Con la pierna ya atrás no coge impulso, y el pie llega antes.
+func dar(fuerza: float, con_la_pierna_atras := false) -> void:
+	if not puede_dar(fuerza):
 		return
-	if not cargando():
-		_empezar(fuerza, 0.0)
-	elif cargada():
-		_empezar(1.0, ajustes.pierna_atras)
-	else:
-		_pendiente = true
+	descargar()
+	_fuerza = clampf(fuerza, 0.0, 1.0)
+	_tiempo = ajustes.duracion * ajustes.pierna_atras if con_la_pierna_atras else 0.0
+	_dando = true
+	_por_llegar = true
 
 
 ## Hay que pedirlo en cada paso, mientras se esté cargando.
@@ -47,14 +53,11 @@ func cargar(delta: float) -> void:
 	if _dando:
 		return
 	_carga = minf(_carga + delta, ajustes.tiempo_de_carga)
-	if _pendiente and cargada():
-		_empezar(1.0, ajustes.pierna_atras)
 
 
 ## Baja la pierna sin chutar.
 func descargar() -> void:
 	_carga = 0.0
-	_pendiente = false
 
 
 ## La corta a medias, sin llegar a dar.
@@ -67,17 +70,18 @@ func dando() -> bool:
 	return _dando
 
 
+## Ya la está dando, pero el pie aún no ha llegado.
+func por_llegar() -> bool:
+	return _dando and _por_llegar
+
+
 func cargando() -> bool:
 	return _carga > 0.0
 
 
+## La pierna ya está atrás del todo.
 func cargada() -> bool:
 	return _carga >= ajustes.tiempo_de_carga
-
-
-## Ya han chutado, pero la pierna aún no ha llegado atrás.
-func pendiente() -> bool:
-	return _pendiente
 
 
 ## Por dónde va, de 0 a 1.
@@ -85,21 +89,18 @@ func recorrido() -> float:
 	return _tiempo / ajustes.duracion
 
 
-func _empezar(fuerza: float, desde: float) -> void:
-	descargar()
-	_fuerza = clampf(fuerza, 0.0, 1.0)
-	_tiempo = ajustes.duracion * desde
-	_dando = true
-	_por_llegar = true
-
-
 func _llegar() -> void:
-	var objetivo := _mas_cercano()
+	var objetivo := Golpeable.mas_cercano(self)
 	if objetivo == null:
 		fallada.emit(_fuerza)
 		return
-	objetivo.golpear(_impulso_hacia(objetivo), ajustes.es_castanazo(_fuerza))
+	var fuerte := ajustes.es_castanazo(_fuerza)
+	objetivo.golpear(_impulso_hacia(objetivo), fuerte)
 	acertada.emit(_fuerza)
+	if fuerte and objetivo.duro:
+		contra_algo_duro.emit()
+	if fuerte and objetivo.cansa_mas():
+		contra_algo_que_cansa.emit()
 
 
 ## En línea recta desde el personaje, sin contar la altura.
@@ -109,23 +110,3 @@ func _impulso_hacia(objetivo: Golpeable) -> Vector3:
 	var rumbo := global_basis.z if hacia.is_zero_approx() else hacia.normalized()
 	var adelante := lerpf(ajustes.impulso_parado, ajustes.impulso_esprintando, pow(_fuerza, ajustes.curva))
 	return rumbo * adelante + Vector3.UP * lerpf(ajustes.arriba_parado, ajustes.arriba_esprintando, _fuerza)
-
-
-## Lo que es de fondo, solo si no hay nada más. Null si no hay nada delante.
-func _mas_cercano() -> Golpeable:
-	var elegido: Golpeable = null
-	for area in get_overlapping_areas():
-		var candidato := area as Golpeable
-		if candidato and (elegido == null or _va_antes(candidato, elegido)):
-			elegido = candidato
-	return elegido
-
-
-func _va_antes(uno: Golpeable, otro: Golpeable) -> bool:
-	if uno.de_fondo != otro.de_fondo:
-		return otro.de_fondo
-	return _distancia(uno) < _distancia(otro)
-
-
-func _distancia(objetivo: Golpeable) -> float:
-	return global_position.distance_squared_to(objetivo.global_position)

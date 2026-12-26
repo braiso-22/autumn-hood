@@ -413,6 +413,9 @@ La partida empieza con el protagonista dormido al raso, sentado contra una roca.
 ojos cerrados, y respira despacio.
 - Porqué: lo pidió el usuario. Si estuviera despierto, habría visto a Norma marcharse o hablado con ella, y la carta no tendría sentido.
 - Desde ahí asoman la casita y la carta en la puerta, así que al despertar ya se sabe adónde ir.
+- Dormido no se le ven los ojos, ni siquiera la rayita del pestañeo (D21). Lo pidió el usuario.
+- Descartado, tras probarlo: que la rayita se viera siempre; que asomara, más fina, con cada respiración o cada 2 a 5 segundos al azar.
+- Se hunde un poco en la hierba, porque justo a ras de suelo parecía que flotaba. Lo pidió el usuario.
 - Descartado: de cara a la casita, que solo enseña la capucha; junto a la roca suelta del este, desde donde no se ve la puerta.
 
 **D80. La cámara empieza cerca de él y se aleja al despertar**, hasta la vista de juego.
@@ -504,6 +507,9 @@ sequenceDiagram
 - **`actuar` aplica la animación al momento.** Si no, en el primer fotograma se le veía de pie antes de aparecer sentado.
 - `Siesta` coloca al personaje al empezar, así que da igual dónde esté en la escena. La cámara guarda antes su vista de juego.
 - Las animaciones `dormido` y `despertar` salen de `fuentes/encapuchado/esqueleto.py`. `despertar` dura 1,4 s, y eso es lo que tarda en poder moverse.
+- **Sentado, las piernas van abiertas.** Al principio giraban hacia dentro y un pie se metía en el otro, también al caer de culo.
+- **Duerme con una pierna estirada y la otra doblada**, con el pie en el suelo, y al despertar la estira. Lo pidió el usuario. Para eso el esqueleto tiene
+  rodillas, el hueso `espinilla`, que en las demás animaciones van rectas.
 
 ## Patada y pelota de tela
 
@@ -561,7 +567,7 @@ texto lo cuenta.
 - Descartado: que la patada pregunte si es una pelota o un bicho; una clase base de la que hereden todos.
 
 **D32. Se golpea en el momento en que el pie llega, no al pulsar.** Si hay varias cosas delante, a la más cercana. Hasta que la patada termina no
-empieza otra, y con un diálogo abierto no hay patada.
+empieza otra, salvo los castañazos (D236), y con un diálogo abierto no hay patada.
 - Porqué: el sonido coincide con lo que se ve.
 - Descartado: golpear al pulsar, que se adelantaría a la animación.
 
@@ -747,7 +753,8 @@ sequenceDiagram
 
 Intención: [0039](intenciones/0039-patada-cargada.md). Estado: implementado y aprobado por el usuario.
 
-Quieto y manteniendo la tecla de correr, el personaje echa una pierna atrás. Si entonces se patea, sale un castañazo sin haber corrido.
+Quieto y manteniendo la tecla de correr, el personaje echa una pierna atrás. Si se patea, sale un castañazo sin haber corrido, haya llegado atrás la
+pierna o no.
 
 ### Decisiones
 
@@ -761,6 +768,15 @@ Quieto y manteniendo la tecla de correr, el personaje echa una pierna atrás. Si
 - Porqué: nunca se queda clavado delante de un castañito que embiste.
 - Descartado: girar en el sitio para apuntar.
 
+**D254. Empujar de frente contra algo sin avanzar cuenta como estar quieto**, aunque se pulse una dirección: no gasta aguante, no coge carrera, y con la tecla de
+correr se da el castañazo.
+- Porqué: lo pidió el usuario. Corriendo contra una pared se gastaba el aguante sin moverse, y la patada salía floja.
+- En diagonal sí se avanza, así que sigue siendo correr. El límite son 0,3 m/s durante 0,1 s: más alto, dentro de casa la diagonal del teclado contaba como
+  estar quieto.
+- El castañazo no espera esa décima: quien llega corriendo y patea nada más tocar la pared lo da entero. La décima es para el aguante y para la pierna, y así
+  tropezar un instante no corta la carrera.
+- Al apartarse vuelve a correr sin soltar la tecla, en 0,05 s. Ese poco evita que arrimarse del todo a la pared cuente como avanzar.
+
 **D180. Una patada fuerte que no da a nada suena a viento rasposo y con más fuerza.** La floja sigue con su silbido suave (D29).
 - También al fallar esprintando.
 - Porqué: lo pidió el usuario. Se nota que era de las fuertes aunque no acierte.
@@ -769,18 +785,30 @@ Quieto y manteniendo la tecla de correr, el personaje echa una pierna atrás. Si
 quieto.», con la tecla que haya puesta.
 - Descartado: otro susurro aparte; ninguna pista.
 
-**D182. Cargar gasta aguante, al mismo ritmo que esprintar.** Mientras se mantiene la pierna atrás el círculo baja. Si se agota, la baja, y con el
-círculo gris no se puede cargar.
-- Porqué: lo pidió el usuario. Mantener la tecla de correr cuesta siempre lo mismo, y no se puede esperar cargado sin fin.
-- Un castañazo recién cargado gasta un 10 % del círculo.
-- Descartado: que cargar fuera gratis.
+**D182. Cada castañazo gasta 1/8 del aguante.** Quieto o esprintando, y aunque no dé a nada. Con lo que quede, aunque sea menos, aún sale uno; si el
+círculo se vacía, se cansa como al esprintar, y con el círculo gris no se puede dar quieto.
+- Porqué: lo pidió el usuario. Cuesta el golpe, no la espera: machacando al aire salen unos diez, porque entre uno y otro se recupera un poco.
+- Mantener la pierna atrás no gasta, y mientras tanto el aguante se recupera. Esperar así ya no da ventaja, porque el castañazo sale igual de fuerte sin
+  esperar.
+- Contra un castañito o algo duro (D242) gasta el doble, 1/4. Lo pidió el usuario. La mitad se gasta al darlo y el resto cuando llega el pie, que es cuando se
+  sabe a qué le ha dado. El castañito lleva `enemigo` en su `Golpeable`, y el número es `aguante_contra_lo_que_cansa`, en `AjustesPatada`.
+- La pelota, los árboles, la mesa, la despensa, las bellotas y las bombas gastan lo normal. Las patadas flojas siguen sin gastar, den a lo que den.
+- Descartado, tras probarlo: que gastara cargar, al mismo ritmo que esprintar.
+- Descartado: que cargar y el castañazo fueran gratis.
 
-**D183. La carga tarda 0,4 s y da la misma fuerza que esprintando.** Vale para todo lo que pide un castañazo, también contra el gigante (D138). Si se patea
-antes de que la pierna llegue atrás, la patada espera y sale fuerte, aunque ya se hayan soltado las teclas.
-- Porqué: quien pulsa las dos teclas casi a la vez también quiere la fuerte.
-- Si en esa espera se echa a andar, sale como las de andar.
-- Si lo derriban, pierde la carga y hay que volver a pulsar.
-- Cuando está lista, la pierna tiembla un poco.
+**D183. El castañazo quieto no espera a la pierna: sale en cuanto se patea, con la misma fuerza que esprintando.** Vale para todo lo que pide un
+castañazo, también contra el gigante (D138). La pierna solo va atrás del todo, en 0,4 s, si se mantiene la tecla de correr sin patear.
+- Porqué: lo pidió el usuario. Esperar a la animación cortaba el ritmo.
+- Empieza siempre con la pierna ya atrás, esté donde esté: el pie llega en 0,06 s.
+- Si lo derriban, baja la pierna, pero la tecla de correr sigue contando: si al levantarse aún se mantiene, vuelve a cargar y ya puede dar el castañazo. También
+  vale pulsarla estando en el suelo. Patear en el suelo sigue sin hacer nada. Lo pidió el usuario.
+- Descartado, tras probarlo: que hubiera que soltarla y volver a pulsar.
+- Cuando la pierna está atrás del todo, tiembla un poco.
+- Descartado, tras probarlo: que la patada esperase a que la pierna llegara atrás.
+
+**D236. Los castañazos se encadenan: en cuanto el pie llega, ya se puede dar otro**, sin esperar a que baje la pierna. Cada uno, con la contraria.
+- Porqué: lo pidió el usuario, para darlos tan rápido como se pulse. El límite lo pone el aguante, no la animación.
+- Las flojas siguen esperando a que acabe la patada (D32).
 
 ### Cómo va la carga
 
@@ -789,10 +817,11 @@ stateDiagram-v2
     [*] --> Normal
     Normal --> Cargando : quieto y manteniendo correr
     Cargando --> Lista : la pierna llega atrás
-    Cargando --> Normal : suelta correr, se mueve, se cansa o lo derriban
-    Lista --> Normal : suelta correr, se mueve, se cansa o lo derriban
-    Cargando --> Pateando : ya había pateado y la pierna llega atrás
+    Cargando --> Normal : suelta correr, se mueve o lo derriban
+    Lista --> Normal : suelta correr, se mueve o lo derriban
+    Cargando --> Pateando : patear
     Lista --> Pateando : patear
+    Pateando --> Pateando : otro castañazo, si el pie ya ha llegado
     Pateando --> Normal : acaba la patada
 ```
 
@@ -810,18 +839,20 @@ classDiagram
         +descargar()
         +cargando() bool
         +cargada() bool
-        +pendiente() bool
-        +dar(fuerza)
+        +puede_dar(fuerza) bool
+        +dar(fuerza, con_la_pierna_atras)
         acertada(fuerza)
         fallada(fuerza)
     }
     class AjustesPatada {
         <<Resource>>
         tiempo de carga
+        aguante por castañazo
     }
     class Aguante {
         <<RefCounted>>
-        +avanzar(delta, esprintar, cargar)
+        +avanzar(delta, esprintar)
+        +gastar(cuanto)
     }
     class Silbido {
         <<AudioStreamPlayer3D>>
@@ -833,7 +864,7 @@ classDiagram
     Jugador *-- Aguante
 ```
 
-- `Jugador` sabe si está quieto y qué teclas se pulsan; `Patada`, cuánto lleva cargado. Lo golpeable no se entera de nada: le llega un castañazo como los demás.
+- `Jugador` sabe si está quieto y qué teclas se pulsan, y cobra el aguante; `Patada`, cuánto lleva cargado y si ya puede salir otra. Lo golpeable no se entera de nada: le llega un castañazo como los demás.
 - `fallada` pasa a decir la fuerza, como `acertada`, y `Silbido` elige el sonido.
 - Animación nueva para cada pierna, en `fuentes/encapuchado/esqueleto.py`. La patada sigue desde la pierna ya atrás, sin volver a coger impulso.
 - El viento rasposo sale de `fuentes/sonidos/patada.py`, como el silbido.
@@ -842,9 +873,62 @@ classDiagram
 
 - **La capa tapaba la pierna.** Al cargar, el faldón de atrás se recoge hacia el lado de la pierna de apoyo, y el pie se ve desde la cámara del juego.
 
+## Mirar a lo que se puede golpear
+
+Intención: [0050](intenciones/0050-mirar-a-lo-que-se-puede-golpear.md). Estado: implementado y aprobado por el usuario.
+
+**D237. Muy cerca de algo que se pueda golpear, el personaje se gira a mirarlo.** Quieto, aunque esté al lado o a la espalda. Vale para la pelota, las bellotas,
+las bombas y los castañitos. Si hay varios, al más cercano, y si se mueve, lo sigue con la mirada.
+- Porqué: lo pidió el usuario. Parado junto a la pelota pero sin mirarla, la patada iba al aire.
+- Muy cerca es hasta 1,3 m más o menos, un poco menos de lo que alcanza la patada: lo que mira, le da. Empezó en 1,1 m, y el usuario pidió un poco más
+  tras probarlo.
+- La pelota sale igual que antes, en línea recta desde el personaje (D27): se sigue apuntando colocándose.
+- Los árboles, que son de fondo (D225), no cuentan: en el bosque estaría siempre girándose hacia alguno.
+- Descartado: girarse solo al patear, porque el castañazo quieto llega antes de que dé tiempo a girar.
+
+**D239. Andando, corriendo y esprintando también lo mira, mientras lo tenga delante**, hasta a 60° de hacia donde va. Al patear se gira esté donde esté, y en
+cuanto llega el pie vuelve a mirar hacia donde va.
+- Porqué: lo pidió el usuario, para tener mejor puntería en marcha. Con la pelota en 24 sitios alrededor, andando y corriendo se pasa de acertar 11 a 22, y
+  esprintando, de 7 a 17. Casi todo lo que falla ya se ha quedado fuera de alcance.
+- No cambia por dónde va ni lo rápido que va, solo hacia dónde mira.
+- La patada apunta en el acto, y el cuerpo se gira detrás: esperándolo, esprintando se pasaba de largo.
+- Los 60° son `giro_en_marcha`, en `AjustesJugador`.
+- Descartado: mirarlo siempre también en marcha, porque al alejarse correría de espaldas.
+
+**D238. Lo que tiene cerca lo dice una zona nueva del personaje, `Cerca`, y cuál es el más cercano lo decide `Golpeable`.** Es la misma regla con la que
+elige la patada, así que siempre mira a lo que va a golpear.
+- Descartado: agrandar la zona de la patada, que golpearía también lo que tiene detrás.
+
+```mermaid
+classDiagram
+    class Jugador {
+        <<CharacterBody3D>>
+        mira a lo cercano
+    }
+    class Patada {
+        <<Area3D>>
+        lo que tiene delante
+        +por_llegar() bool
+    }
+    class Cerca {
+        <<Area3D>>
+        lo que tiene alrededor
+    }
+    class Golpeable {
+        <<Area3D>>
+        +bool de_fondo
+        +mas_cercano(zona) Golpeable$
+    }
+    Jugador *-- Patada
+    Jugador *-- Cerca
+    Jugador ..> Golpeable : lo mira
+    Patada ..> Golpeable : lo golpea
+```
+
 ## Gol entre las piedras
 
-Intención: [0040](intenciones/0040-gol-entre-las-piedras.md). Estado: implementado y aprobado por el usuario.
+Intenciones: [0040](intenciones/0040-gol-entre-las-piedras.md), aprobada por el usuario, y [0053](intenciones/0053-cuernitos-al-patear-la-porteria.md), a falta de que la
+apruebe. Estado: implementado.
 
 Un secreto del claro: si la pelota pasa entre dos piedras juntas, suena un «siuu» y un bicho rojo sale a bailar encima.
 
@@ -894,6 +978,13 @@ esconde detrás de las piedras.
 - Lo hace `Cabeceo`, un nodo en el esqueleto como `Cabizbajo` (D85), por encima de la animación que haya. Así cabecea igual andando, chutando o cansado.
 - No sabe nada del bicho: empieza y para con señales. Si suenan las dos parejas a la vez, sigue hasta que acaba la última.
 
+**D247. Al patear la piedra en la que baila, el bicho asoma solo las pinzas** por detrás, mira a un lado y a otro como cotilleando y se esconde. Dura un segundo
+y medio, y da igual que la patada sea floja o fuerte.
+- Porqué: lo pidió el usuario.
+- No hace ningún ruido ni saca susurro. El golpe de la piedra y el «¡au!» se oyen como en cualquier otra (D240).
+- Solo pasa con la piedra en la que se sube, no con la otra de la pareja. Lo decidió el usuario.
+- Bailando no le afecta, y si se marca gol mientras asoma, sale a bailar como siempre.
+
 ### Clases
 
 ```mermaid
@@ -905,6 +996,7 @@ classDiagram
     class Bailarin {
         <<Node3D>>
         +salir()
+        +asomarse()
         aparece()
         baila()
         se_va()
@@ -914,6 +1006,7 @@ classDiagram
     }
     Porteria ..> Pelota : por qué lado entra y por cuál sale
     Porteria --> Bailarin : gol
+    Golpeable --> Bailarin : golpeado, el de su piedra
     Bailarin --> Susurro : aparece, se_va
     Bailarin --> Cabeceo : baila, se_va
 ```
@@ -949,6 +1042,8 @@ sequenceDiagram
 - La zona de cada portería no llega más arriba que la piedra más baja de la pareja.
 - El modelo sale de `fuentes/bailarin/bailarin.py` y los sonidos, de `fuentes/sonidos/gol.py`. Un golpe de la música son 14 fotogramas del baile.
 - El contorno de tinta es una segunda pasada del material, `materiales/bailarin/tinta.tres`.
+- En la animación `asomar`, las pinzas van algo separadas de la cabeza, los brazos y las patas se encogen y el culo se gira hacia dentro de la piedra. Si no, asomaba
+  algo por los lados.
 
 ## Patear árboles
 
@@ -975,7 +1070,7 @@ Al patear un árbol se mueve la copa, caen unas hojas y suena.
 
 **D226. También valen los árboles que asoman tras los arbustos, si llega el pie.** La zona que se golpea sobresale 35 cm del tronco. En el claro se llega así
 a 6 árboles.
-- Porqué: en el claro no hay ningún árbol dentro de la zona por la que se anda. Sin esto no se podría patear ninguno.
+- Porqué: en el claro, el único árbol dentro de la zona por la que se anda es el que está pegado a la casita. Sin esto no se podría patear ningún otro.
 
 **D227. De momento, solo árboles.** Los arbustos y el farol del camino se verán después.
 
@@ -1042,7 +1137,200 @@ sequenceDiagram
 - La copa se mueve como un muelle, y cada patada suma empuje al que ya llevara. Así, patear muy seguido no da tirones.
 - Las hojas salen de la parte baja de la copa y tardan en deshacerse lo que tardan en llegar al suelo, según lo alto que sea el árbol.
 - Los dos sonidos salen de `fuentes/sonidos/arbol.py`.
+- El árbol pegado a la casita es parte de su modelo y al principio se quedó fuera: no se podía patear. Ahora lleva su zona y su `Sacudida` en `casita.tscn`, puesta
+  donde sale el tronco, que es sobre lo que se menea la copa.
 - El árbol que se desploma en la pelea del gigante no se puede patear: usa el modelo suelto, no la escena del árbol.
+
+## Patear muebles y piedras
+
+Intenciones: [0051](intenciones/0051-patear-los-muebles-de-la-casa.md) y [0052](intenciones/0052-patear-piedras.md). Estado: implementado, a falta de que el usuario lo apruebe.
+
+Dentro de casa se pueden patear la cocina, la mesa y la despensa, y fuera, las piedras. Cada cosa suena a lo que es, y lo duro duele.
+
+### Decisiones
+
+**D240. Cada cosa reacciona según de qué está hecha.**
+
+| | Patada floja | Castañazo | Qué tiembla con el castañazo |
+|---|---|---|---|
+| Cocina, de hierro | «clonc» de cacerola, y vibra un poco | «pooong» grave y largo, y «¡au!» | la casa entera, y los otros muebles traquetean |
+| Despensa, de madera hueca | «toc» hueco | golpe hueco, y las puertas traquetean | la casa, bastante menos |
+| Mesa, ligera | «toc» | da un saltito, y las patas dan contra el suelo | solo ella |
+| Piedra | una piedrita que salta y rueda | golpe seco con gravilla, y «¡au!» | nada |
+
+- Porqué: lo pidió el usuario.
+- Descartado, tras probarlo: que tintinearan los tazones de la mesa, que al usuario le sonaba a estrellitas; piedras hechas con unos pocos tonos, que le sonaban
+  a bambú.
+
+**D241. El personaje dice «¡au!» al dar un castañazo a algo duro**, que son la cocina y las piedras. Es solo voz: ni daño, ni gesto, ni se pierde el control.
+- Porqué: lo pidió el usuario. Los árboles, la mesa y la despensa no duelen, y así tiene más gracia.
+- La voz es provisional, hecha por ordenador, hasta que el usuario grabe la suya (D86).
+- Descartado, por ahora: que salte a la pata coja, que pide una animación nueva.
+
+**D242. Lo duro se marca con `duro` en `Golpeable`.** Al dar un castañazo a algo duro, `Patada` avisa y suena el quejido, dentro de la escena del personaje.
+- Porqué: hay más de veinte piedras, y así no hay que conectar cada una con el personaje.
+
+**D243. Muebles y piedras son de fondo, como los árboles (D225).** La pelota y los castañitos van antes, y el personaje no se gira solo hacia ellos (D237).
+- Porqué: en plena pelea una piedra robaría el golpe, y la casa es tan pequeña que estaría siempre girándose.
+
+**D244. Solo se mueve lo que se ve, y siempre vuelve a su sitio.** Nada se rompe ni cambia de sitio, y la despensa no se abre a patadas.
+- Porqué: si se abriera, se saltaría lo de recordar el farolillo (D114).
+
+**D245. Lo que hace cada cosa es una `Reaccion` con su `AjustesReaccion`.** Una piedra es la misma pieza que un mueble, con el movimiento a cero y sus sonidos.
+- Porqué: otro mueble será otro recurso, sin código nuevo.
+- Descartado: reutilizar la `Sacudida` de los árboles, que está hecha para copas y hojas.
+
+**D246. `Retumbo` reparte el temblor por la casa.** Recibe lo que retumba un mueble y hace temblar la cámara y los demás muebles.
+- Porqué: así ningún mueble conoce a los otros ni a la cámara.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Patada {
+        <<Area3D>>
+        contra_algo_duro()
+        contra_algo_que_cansa()
+    }
+    class Golpeable {
+        <<Area3D>>
+        +bool de_fondo
+        +bool duro
+        +bool enemigo
+        +cansa_mas() bool
+        golpeado(impulso, fuerte)
+    }
+    class Reaccion {
+        <<Node3D>>
+        +reaccionar(impulso, fuerte)
+        +temblar(fuerza)
+        retumba(fuerza, segundos)
+    }
+    class AjustesReaccion {
+        <<Resource>>
+        sonidos, movimiento
+        y cuánto retumba
+    }
+    class Retumbo {
+        <<Node>>
+        +retumbar(fuerza, segundos)
+    }
+    class CamaraSeguimiento {
+        +temblar(fuerza, segundos)
+    }
+    Patada ..> Golpeable : golpea
+    Patada --> Quejido : contra_algo_duro
+    Patada --> Jugador : contra_algo_que_cansa, gasta aguante
+    Golpeable --> Reaccion : golpeado
+    Reaccion --> AjustesReaccion
+    Reaccion --> Retumbo : retumba, solo en casa
+    Retumbo --> CamaraSeguimiento
+    Retumbo --> Reaccion : los demás muebles
+```
+
+### Un castañazo a la cocina
+
+```mermaid
+sequenceDiagram
+    participant A as Patada
+    participant G as Golpeable
+    participant R as Reaccion de la cocina
+    participant T as Retumbo
+    participant Q as Quejido
+    A->>G: golpear(impulso, fuerte)
+    G->>R: golpeado(impulso, fuerte)
+    R->>R: «pooong» y vibra
+    R->>T: retumba(fuerza, segundos)
+    T->>T: tiemblan la cámara, la mesa y la despensa
+    A->>Q: contra_algo_duro, «¡au!»
+```
+
+### Lo que hizo falta al implementarlo
+
+- Los sonidos salen de `fuentes/sonidos/muebles.py`, `piedra.py` y `quejido.py`. Hay tres «¡au!» y suena uno al azar. Llevan un silencio al principio, para que
+  se oigan después del golpe.
+- Los números de cada cosa están en `configuracion/reacciones/`.
+- La zona que se golpea queda por dentro de lo que choca, para que no duela una piedra a la que no se llega. A las de detrás del borde no siempre llega el pie.
+- Las puertas de la despensa traquetean también abiertas: el movimiento se suma a donde estén.
+- Los taburetes saltan con la mesa, porque son el mismo modelo.
+- Si la cámara recibe dos temblores en el mismo paso, el del castañazo y el del retumbo, se queda con lo más fuerte y lo más largo.
+
+## El buzón y los farolillos se doblan
+
+Intención: [0048](intenciones/0048-patear-arboles-y-mas-objetos.md). Estado: implementado y aprobado por el usuario.
+
+Al patear el buzón o el farolillo del bosque, el mástil se curva como una vara. Con un castañazo se queda algo torcido.
+
+### Decisiones
+
+**D249. El mástil se curva desde abajo y se balancea hasta pararse**: poco con la patada floja y bastante más con el castañazo. La caja o el farol que lleva encima
+van con él, y la luz también, así que las sombras de alrededor se mueven.
+- Porqué: lo pidió el usuario.
+- Vale para el farolillo del bosque. Los cinco de detrás de la casa son la misma escena, pero hasta allí no se llega (D127).
+
+**D250. El castañazo lo deja algo torcido hacia donde se le dio, hasta un tope. Pateándolo desde el otro lado se endereza**, y solo cuando está recto se dobla hacia
+allí.
+- Porqué: lo eligió el usuario, por la gracia que tiene.
+- La patada floja solo lo balancea.
+- Al salir de la zona y volver está recto otra vez.
+- Descartado: que volviera siempre a quedar recto, como los árboles y los muebles.
+
+**D251. No duele ni gasta el doble (D182, D242), y es de fondo (D243).** Se patea un palo de madera, como en los árboles.
+
+**D252. El buzón suena a caja de chapa hueca, y el farolillo, a madera con un traqueteo sordo de metal.** Con el castañazo, además, cruje el palo.
+- Sin tintineos agudos, que al usuario le sonaban a estrellitas (D240).
+
+**D253. `Mastil` dobla y `Reaccion` suena.** Son dos piezas sueltas que oyen el mismo golpe. `Mastil` reparte el doblez entre los huesos del modelo, así que sirve para
+cualquier cosa clavada en el suelo.
+- Descartado: meter el doblez en `Reaccion`, que inclina las cosas enteras y siempre las devuelve a su sitio.
+- Descartado: doblarlo con el material, que habría que copiar para cada farolillo.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Golpeable {
+        <<Area3D>>
+        golpeado(impulso, fuerte)
+    }
+    class Mastil {
+        <<Node>>
+        +doblar(impulso, fuerte)
+    }
+    class AjustesMastil {
+        <<Resource>>
+        cuánto se dobla, cuánto queda
+        torcido y el tope
+    }
+    class Reaccion {
+        <<Node3D>>
+        +reaccionar(impulso, fuerte)
+    }
+    Golpeable --> Mastil : golpeado
+    Golpeable --> Reaccion : golpeado
+    Mastil --> AjustesMastil
+    Mastil --> Skeleton3D : gira cada hueso una parte
+    Skeleton3D --> OmniLight3D : la luz va en la punta
+```
+
+### Un castañazo
+
+```mermaid
+flowchart TD
+    A[Castañazo] --> B{¿Está torcido hacia quien patea?}
+    B -- sí --> C[Se endereza un poco]
+    B -- no --> D[Se tuerce un poco más, hasta el tope]
+    C --> E[Se balancea hasta quedar así]
+    D --> E
+```
+
+### Lo que hizo falta al implementarlo
+
+- El buzón era parte de la malla de la casita. Ahora es un modelo aparte, `buzon.glb`, con su escena, y sale del mismo `casita.py`. El resto de la casita no cambia.
+- Los dos llevan cinco huesos en fila, que pone `fuentes/mastil.py`, y el palo está partido en más trozos para que la curva salga suave.
+- La luz del farolillo va en un `BoneAttachment3D`, en el último hueso.
+- Los números están en `configuracion/ajustes_mastil.tres`, y los sonidos salen de `fuentes/sonidos/mastiles.py`.
+- Lo que choca no se mueve: el personaje se para en el pie del palo, aunque esté torcido.
 
 ## Bichos del bosque: el castañito
 
@@ -1761,7 +2049,9 @@ cielo, la luna y el ambiente; el interior la usa tal cual, con la cámara más c
 entra la luz de la luna y, por la puerta de delante, la del farol de fuera. La cocina está apagada.
 - Mide 4,2 × 3,4 m, casi lo mismo que la casita por fuera, y la entrada está a la izquierda, como la puerta de la fachada. Lo pidió el usuario: si se
   mueve una, hay que mover la otra (`ENTRADA` en `casa.py` y `DX` en `casita.py`).
-- La puerta del bosque se abre con Espacio. Al claro se sale andando por el hueco de delante, porque esa puerta no se ve.
+- La puerta del bosque se abre con Espacio, desde menos de 1 m: solo quien está delante. Con el metro y medio de lo demás, al ir a abrir la despensa se
+  salía de casa. La despensa, por lo mismo, desde 1 m. Lo pidió el usuario.
+- Al claro se sale andando por el hueco de delante, porque esa puerta no se ve.
 - Cada mueble es una escena propia, en `escenas/interior/`, y se mueve en el editor.
 
 **D126. Dentro todo es viejo y sin pintar: ladrillo visto, madera agrisada, hierro, barro y lienzo crudo.** El ladrillo es del tamaño del de la fachada, y
@@ -2862,6 +3152,7 @@ Un botón más del menú (D162), entre controles y salir, con cinco volúmenes. 
 
 **D172. Al mover un volumen suena un ejemplo de su categoría.**
 - Porqué: el juego está parado detrás y no se oye nada más, así que sin él se ajustaría a ciegas.
+- Suena mientras se mueve y una vez más al dejarlo, y se calla al salir. Hay que pararlo, porque la maraca está hecha para repetirse sin fin.
 - La rueda y el trackpad no mueven las barras: con un solo gesto encima se quedaban a cero. Van con el ratón, arrastrando, o con las flechas.
 
 **D173. De serie va todo al 100 %, que es como sonaba, y lo elegido se guarda en el ordenador**, como las teclas (D164). Un botón lo deja como al principio.
@@ -2914,7 +3205,7 @@ contra un muro se quedaba en 0,4 m/s de los 3,8 que lleva corriendo.
 
 ### Decisiones
 
-**D192. Al rozar algo se sigue por su costado sin perder rapidez.** Vale para todo lo que choca: bordes, árboles, rocas, la casita y los muebles.
+**D192. Al rozar algo se sigue por su costado sin perder rapidez.** Vale para todo lo que choca fuera de casa: bordes, árboles, rocas y la casita.
 - Porqué: es lo que más le gustó al usuario al probarlo, y con 3,8 m/s en diagonal contra un muro no se nota ningún freno.
 - Descartado: dejarlo como estaba; quitar solo el freno, que resbala más despacio y sigue parando cerca de la esquina de un tronco.
 
@@ -2933,6 +3224,11 @@ ese lado. Si no hay por dónde, se para.
 **D196. En un rincón se para, sin temblar.** Mientras resbala, mira hacia donde va y no hacia la tecla.
 - Porqué: entre dos paredes que se contradicen iría de una a otra en cada paso; y mirando a la pared andaría de lado.
 
+**D248. Dentro de casa no se resbala.** El personaje se queda contra lo que toca y mira hacia donde se pulsa.
+- Porqué: lo pidió el usuario. Al ir a patear un mueble se deslizaba por él, miraba para otro lado y fallaba.
+- Es `resbala`, en `Jugador`, apagado en la escena de la casa. Con él apagado no se usa `Resbalon`, así que rozando un mueble en diagonal casi se para, como
+  antes de la intención 0041.
+
 ### Clases
 
 `Resbalon` es una clase suelta, como `Aguante` o `Derribo`: recuerda qué lado ha elegido, para no dudar entre los dos.
@@ -2940,6 +3236,7 @@ ese lado. Si no hay por dónde, se para.
 ```mermaid
 classDiagram
     class Jugador {
+        +resbala: bool
         -resbalon: Resbalon
     }
     class Resbalon {

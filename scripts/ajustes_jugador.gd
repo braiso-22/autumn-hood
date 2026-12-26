@@ -14,6 +14,8 @@ extends Resource
 @export_range(0.1, 100.0, 0.5, "suffix:m/s²") var agarre := 45.0
 ## Lo rápido que se gira hacia donde camina.
 @export_range(0.1, 30.0, 0.1) var giro := 20.0
+## En marcha, cuánto se puede apartar de su rumbo algo golpeable para que aún lo mire.
+@export_range(0.0, 180.0, 1.0, "radians_as_degrees") var giro_en_marcha := deg_to_rad(60.0)
 ## Velocidad para la que está hecha la zancada: los pies no resbalan. Si se cambia, hay que cambiar también
 ## VEL en fuentes/encapuchado/esqueleto.py y regenerar el modelo.
 @export_range(0.1, 10.0, 0.01, "suffix:m/s") var velocidad_de_la_animacion := 2.4
