@@ -119,7 +119,7 @@ Para la versión 0.3.0, hecho y a falta del aspecto definitivo. Intención [0033
   el bosque se queda vacío.
 - **Qué da:** el colmillo chasqueante, que sirve para encender el farolillo con la resina.
 - **Final de la 0.3.0:** el personaje enciende el farolillo, entra en lo oscuro y, unos pasos más adentro, un susurro dice que la historia
-  continúa en la 0.5.0.
+  continúa en la 1.0.0.
 - **Por decidir:** quién ha tirado la bomba, si es que se cuenta.
 - **Diseño detallado:** «El castañito gigante» en [DESIGN.md](DESIGN.md).
 

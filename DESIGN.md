@@ -2759,9 +2759,9 @@ alrededor y ya se atreve a seguir.
 - Porqué: solo se anda un tramo corto. Lo de gastarla (D102) se diseñará cuando haya algo al otro lado.
 
 **D152. Con la luz avanza un poco más, hasta que vuelve a frenarse como antes, y sale otro susurro:** «El camino sigue, pero eso será otra noche.» Debajo, más
-pequeño: «La historia continúa en la versión 0.5.0.»
+pequeño: «La historia continúa en la versión 1.0.0.»
 - Porqué: lo pidió el usuario, y que diga la versión en la que continúa, también. Así se sabe que no falta nada por encontrar.
-- Se puede volver atrás andando, y pasa lo mismo cada vez que se entra. Decía la 0.4.0, que ha salido con otras cosas. Al hacer la versión en la que siga la historia hay que quitarlo.
+- Se puede volver atrás andando, y pasa lo mismo cada vez que se entra. Decía la 0.4.0 y luego la 0.5.0, que han salido con otras cosas. Al hacer la versión en la que siga la historia hay que quitarlo.
 - Descartado, tras probarlo: que la pantalla se fundiera a negro y se apareciera otra vez al borde de lo oscuro.
 
 **D153. Los susurros de la D122 siguen, con un `Requisito` más en la cadena, el del colmillo.** Quien no lo haya cogido ve el tercero, ya sin el aviso de la
@@ -2788,7 +2788,7 @@ sequenceDiagram
         Q->>F: encender(), chasquido
         F->>R: encendido, atreverse()
         P->>S: anda un poco más con la luz
-        S->>U: duda, «continúa en la versión 0.5.0»
+        S->>U: duda, «continúa en la versión 1.0.0»
         P->>R: se da la vuelta
         R->>F: desiste, guardar()
     end

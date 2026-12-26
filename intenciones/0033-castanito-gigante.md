@@ -50,3 +50,4 @@
   Aprobado el 2026-12-24, con el manto que se abre para dejar salir el brazo.
 - El 2026-12-26 la explosión y los saltos con los ojos rojos suenan más rato y hacen retumbar la pantalla (D219). El usuario aprueba la explosión.
 - El 2026-12-26 el susurro del final pasa a decir la 0.5.0, porque la 0.4.0 sale sin seguir la historia.
+- El 2026-12-26, ya publicada la 0.5.0, el usuario pide que diga la 1.0.0. Sale en la 0.5.1.
