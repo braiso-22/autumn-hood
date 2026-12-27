@@ -3368,7 +3368,8 @@ una patada que rompe algo o aparecer en otro sitio la borran (`olvidar`).
 ## Minijuegos en local
 
 Intenciones: [0055](intenciones/0055-minijuegos-en-local.md), [0057](intenciones/0057-ver-jugar-a-los-npc.md),
-[0059](intenciones/0059-bombas-que-explotan-solas.md) y [0060](intenciones/0060-lluvia-de-bombas.md). Estado: implementado y probado por el usuario, a quien le gusta. Se sigue iterando.
+[0059](intenciones/0059-bombas-que-explotan-solas.md), [0060](intenciones/0060-lluvia-de-bombas.md) y
+[0063](intenciones/0063-flecha-de-la-patada.md). Estado: implementado y probado por el usuario, a quien le gusta. Se sigue iterando.
 Él pidió los dos juegos, que valgan para una a cuatro personas con NPC y que los equipos se distingan por color y forma. Todo lo demás lo eligió Claude,
 y no se ha repasado punto por punto.
 
@@ -3383,6 +3384,7 @@ Desde el menú de inicio, «Minijuegos» lleva a una pantalla donde se elige a q
 
 **D256. Hasta cuatro personas y seis personajes en total.** Quien se une ocupa el sitio de un NPC, y los NPC van al equipo que tenga menos gente.
 - Porqué: cuatro lo pidió el usuario. Con más de seis no caben bien en la pantalla ni en el campo.
+- En LAN pueden ser seis personas (D281).
 
 **D257. Cada uno se une pulsando su propio botón**: F para el teclado, L para las flechas o un botón cualquiera de su mando.
 - Porqué: no hay que saber qué número de mando tiene cada uno, y así ya sabe cuál es su botón de patear.
@@ -3434,6 +3436,19 @@ las hojas que lleva encima del nombre.
 - Porqué: lo primero lo pidió el usuario. Lo segundo, para que nadie se quede atrapado a patadas.
 - En el fútbol no se puede patear a nadie.
 
+**D289. Mientras se mantiene la tecla de correr, quieto o en marcha, una punta pegada por fuera al aro del suelo dice hacia dónde saldría la patada.**
+Lleva el color del bando. La llevan también los NPC. En el suelo no sale, porque no se puede patear.
+- Porqué: lo propuso Rulas tras probarlo. Desde la cámara de grupo no se distingue bien hacia dónde mira cada uno.
+- Apunta con la misma regla que la patada: hacia lo que tenga muy cerca, aunque esté al lado (D239), hacia lo que tenga al alcance (D27) o, si no hay
+  nada, hacia donde mira.
+- En marcha cuenta con lo que se van a mover el personaje y el balón hasta que llegue el pie. Esprintando es casi un metro, y sin eso se desviaba más de
+  55° de por donde salía. Aun así falla si el cuerpo empuja el balón antes que el pie, o si al pulsar todavía no lo tiene cerca.
+- No crece con la carga, porque la fuerza no depende de lo que se espere (D183).
+- Se ve también a través del personaje y del balón. Si no, la tapaban justo al ir a patearlo o al apuntar hacia el fondo.
+- Sigue sin poderse girar en el sitio (D179): se apunta colocándose.
+- Descartado, tras probarlo: que saliera solo al cargar la patada quieto. El usuario la quiere también corriendo.
+- Descartado: que se vea siempre, tenue, que son seis moviéndose a la vez; una línea larga, que se mezcla con las de los demás.
+
 **D263. Se juega a tiempo, de uno a cinco minutos, y si hay empate decide el siguiente punto.** En los últimos treinta segundos la música se acelera.
 - Porqué: se sabe cuánto dura y siempre gana alguien.
 - Descartado: llegar a unos puntos, que con NPC flojos se hace eterno.
@@ -3445,6 +3460,7 @@ reaccionar, lo que apuntan y las veces que esquivan.
 **D265. Una sola cámara para todos, que se aleja lo que haga falta para que quepan.**
 - Porqué: se ve siempre a los demás, y en eso consisten los dos juegos.
 - Descartado: partir la pantalla, que con cuatro deja trozos pequeños y dibuja la escena cuatro veces.
+- En LAN, quien juega solo en su ordenador puede elegir otra (D285).
 
 **D266. Se recuerda lo último que se eligió y los nombres**, en `user://minijuegos.cfg`. No se guardan resultados.
 
@@ -3535,6 +3551,8 @@ classDiagram
     Lluvia --> MarcadorDeVidas
     Concursante --> Participante
     Concursante *-- Jugador
+    Concursante *-- FlechaDePatada
+    FlechaDePatada --> Jugador : si apunta y hacia dónde
     Concursante --> Cerebro : solo los NPC
     Jugador --> Manejo
     Manejo <|-- ManejoDePersona
@@ -3594,6 +3612,237 @@ sequenceDiagram
 - **El aguante va en una barra crema debajo del nombre.** El círculo azul de la historia se confundía con el distintivo del equipo azul.
 - **En el resultado, la cámara deja a los que ganan por encima del cartel**, que si no los tapaba.
 - **Con el botón con el que alguien se une no se elige nada**, porque el de abajo del mando es también el de volver.
+
+## Minijuegos en LAN
+
+Intención: [0062](intenciones/0062-juego-en-lan.md). Estado: acordado con el usuario, sin implementar. Es para la 0.7.0.
+
+Los minijuegos se pueden jugar también entre varios ordenadores de la misma red. Uno crea la partida, el **anfitrión**, y los demás entran, los
+**invitados**. En cada ordenador puede haber una persona o varias, y lo de jugar en local sigue igual.
+
+### Decisiones
+
+**D278. El juego en LAN es para los tres minijuegos, en Windows y Mac.** La aventura sigue siendo de una persona, y en la web no sale la opción.
+- Porqué: la historia, el inventario, las zonas y el gigante están pensados para un solo personaje. Y un navegador no puede crear ni buscar partidas:
+  Godot 4.8 no tiene ahí ni ENet ni UDP, solo WebSocket como cliente y WebRTC.
+- Descartado: que desde la web se pueda entrar escribiendo la dirección, que obliga a mantener un segundo tipo de conexión; la aventura con alguien.
+
+**D279. Manda el anfitrión.** Juega la partida como en local, con los personajes de todos, los NPC, el balón, las bombas, el reloj y los puntos. Los
+invitados le mandan lo que pulsan y dibujan lo que él les cuenta.
+- Porqué: hay una sola física, así que todos ven lo mismo y no hay jugadas discutidas. Además las reglas de hoy valen casi sin tocarlas.
+- A cambio, el invitado nota a su personaje con un poco de retraso.
+- Descartado: que cada ordenador mueva a los suyos. No hay retraso al andar, pero dos personas pueden ver cosas distintas de la misma patada.
+
+**D280. Las partidas de la red salen solas en una lista, y también se puede escribir la dirección**, que el anfitrión tiene a la vista en su pantalla.
+- Porqué: con la lista se entra pulsando un botón, también con mando. La dirección es para las redes que no dejan buscar.
+- Descartado: solo la lista, que en esas redes no deja entrar; solo la dirección, que con mando es incómoda.
+
+**D281. En LAN caben hasta seis personas entre todos los ordenadores, de una a cuatro en cada uno, y seis personajes en total.** Amplía la D256; en local
+siguen siendo cuatro.
+- Porqué: el tope de personajes es por lo que cabe en el campo, y ese no cambia. Así pueden jugar tres en un ordenador y dos en otro.
+- Descartado: cuatro en total, que obliga a que dos sean NPC; una persona por ordenador, que no deja juntar a los del sofá con los de otra habitación.
+
+**D282. Elige el anfitrión: el juego, los minutos, los NPC, cuándo se empieza y qué se hace al acabar.** Los invitados ven la misma pantalla de preparación
+en directo y solo tocan lo suyo: unirse con su botón (D257), ponerse nombre, cambiar de equipo o salir.
+- Porqué: nadie pisa lo que ha elegido otro.
+- Descartado: que cada ordenador diga que está listo, un paso más en cada partida; que cualquiera pueda cambiarlo todo.
+
+**D283. Si el anfitrión abre el menú, la partida se para para todos. A los invitados se les abre sin parar nada**, y mientras lo tienen abierto sus
+personajes se quedan quietos.
+- Porqué: lo eligió el usuario.
+- También se para si se desconecta el mando de alguien del ordenador anfitrión, porque no puede seguir. Si es el de un invitado, solo se abre su menú.
+- Cambiar de ventana no para nada en ningún ordenador, y el del anfitrión sigue a 60 fotogramas por segundo, sin bajar a 10 (D269). Así un aviso del
+  sistema no para a los demás, y se puede probar con dos ventanas en un solo Mac.
+- Descartado: que la partida no se pare nunca; que la pueda parar cualquiera.
+
+**D284. Si un invitado se va o se corta su conexión, a sus personajes los lleva un NPC, y puede volver antes del final.** El personaje conserva su
+nombre, su equipo, sus puntos y sus vidas, y a los demás se les avisa.
+- Porqué: nadie se queda con uno menos, y un corte de la wifi no deja a nadie sin partida.
+- Al volver, cada persona pulsa su botón y recupera a uno de los personajes de su ordenador. Hasta entonces lo sigue llevando el NPC.
+- Con la partida empezada solo entra quien ya estaba y se fue. Los demás la ven en la lista como empezada y esperan a la siguiente.
+- Si se va el anfitrión, se acaba para todos, porque la lleva su ordenador. A los invitados se les dice y vuelven a la lista.
+- Descartado: que el personaje desaparezca; que cualquiera entre a media partida en el sitio de un NPC.
+
+**D285. Con una sola persona en un ordenador, se elige en la preparación si la cámara encuadra a todos o sigue a su personaje.** Si hay varias, encuadra
+siempre a todos, como en local (D265).
+- Porqué: lo pidió el usuario. Cada uno tiene su pantalla, así que puede verse más de cerca sin molestar a nadie.
+- Lo elige cada ordenador para sí, no el anfitrión, y no se cambia durante la partida.
+- Con la que sigue al suyo, unas flechas en el borde, con el color y la forma de cada uno (D259), dicen hacia dónde están los demás y el balón. Sin
+  ellas no se sabría por dónde anda el balón.
+- Quien se queda sin vidas en la lluvia pasa a la que encuadra a todos: ya no tiene a quién seguir, y así ve cómo acaba.
+- Descartado: cambiarla en plena partida con las teclas de acercar y alejar; dejar el borde sin nada; que quien se queda fuera siga a otro.
+
+**D286. Solo se juntan juegos de la misma versión**, la de `config/version`. Las demás partidas salen en la lista en gris, con su versión.
+- Porqué: entre versiones cambian las reglas y lo que se mandan los ordenadores, y el fallo sería raro y a media partida. En gris se entiende qué pasa.
+- Si se entra escribiendo la dirección, se dice qué versión tiene cada uno.
+
+**D287. No hay contraseña: entra cualquiera de la red, y el anfitrión puede quitar a quien quiera.**
+- Porqué: es la red de casa, y una contraseña es algo más que escribir con el mando.
+
+**D288. El juego se manda los retratos él mismo, sin los nodos de Godot para copiar propiedades.** El invitado usa las mismas escenas, sin reglas, y las
+mueve como marionetas.
+- Porqué: la red queda en unas pocas piezas aparte, y el personaje, la patada y las bombas, que son también los de la aventura, no saben que existe.
+- Descartado: `MultiplayerSynchronizer` y `MultiplayerSpawner`. Es menos código propio, pero reparte la red por esas escenas y no suaviza el movimiento.
+
+### Qué viaja
+
+| | De quién a quién | Cuándo | Si se pierde |
+|---|---|---|---|
+| Lo que se pulsa: rumbo, correr y patadas de cada personaje | Invitado a anfitrión | 60 veces por segundo | Vale el siguiente. Las patadas van numeradas, así que ninguna se queda sin dar |
+| Retrato: cómo está todo en ese instante | Anfitrión a invitados | 60 veces por segundo | Vale el siguiente |
+| Sucesos: patadas que dan, goles, explosiones, avisos | Anfitrión a invitados | Cuando pasan | Se repite hasta que llega |
+| Sala: quién está, lo elegido y los nombres | En los dos sentidos | Cuando cambia | Se repite hasta que llega |
+
+- **El retrato lo lleva todo**: sitio, giro, animación, hacia dónde apunta, aguante y vidas de cada personaje, el balón o las bombas, el reloj, los puntos y si está
+  parada. Por eso quien vuelve (D284) queda al día con el siguiente, sin nada aparte.
+- **Los sucesos son lo que suena o se nota una vez.** El invitado repite la misma señal en su marioneta, y suena y vibra lo de siempre. Cada mando vibra
+  en el ordenador donde está (D277), porque ahí el personaje tiene su `ManejoDePersona`.
+
+### Clases
+
+Lo que no sale aquí sigue como en [Minijuegos en local](#minijuegos-en-local).
+
+```mermaid
+classDiagram
+    class Conexion {
+        <<Node>>
+        entra(ordenador)
+        se_va(ordenador)
+        perdida(motivo)
+        +crear()
+        +entrar(direccion)
+        +cerrar()
+    }
+    class Buscador {
+        <<Node>>
+        encontradas(partidas)
+        +anunciar(sala)
+        +buscar()
+    }
+    class Sala {
+        <<RefCounted>>
+        +llega(ordenador, pase) bool
+        +se_va(ordenador)
+        +vuelve(ordenador, aparato) Participante
+    }
+    class Partida {
+        <<RefCounted>>
+    }
+    class Participante {
+        <<RefCounted>>
+        +nombre, bando
+        +ordenador
+    }
+    class Retrato {
+        <<RefCounted>>
+        +a_bytes() PackedByteArray
+        +de_bytes(bytes) Retrato
+    }
+    class Emisor {
+        <<Node>>
+        solo en el anfitrión
+    }
+    class Espejo {
+        <<Node>>
+        solo en los invitados
+    }
+    class Encuentro {
+        <<Node>>
+    }
+    class Manejo {
+        <<RefCounted>>
+    }
+    class ManejoDictado {
+        +hacia
+        +corre
+    }
+    class ManejoDePersona
+    class Cerebro {
+        <<RefCounted>>
+    }
+    Sala *-- Partida
+    Partida *-- Participante
+    Conexion --> Sala : quién llega y quién se va
+    Buscador --> Sala : la anuncia
+    Emisor --> Encuentro : lo retrata y oye sus señales
+    Emisor --> Retrato : saca
+    Emisor --> Conexion : envía
+    Emisor --> ManejoDictado : apunta lo que pulsan los invitados
+    Espejo --> Conexion : recibe
+    Espejo --> Retrato : coloca con él a las marionetas
+    Espejo --> ManejoDePersona : lee lo que pulsan aquí
+    Cerebro --> ManejoDictado : apunta lo que quiere
+    Manejo <|-- ManejoDictado
+    Manejo <|-- ManejoDePersona
+```
+
+- **`Conexion` es lo único que sabe de la red de Godot.** Usa ENet. `Buscador` va aparte porque busca de otra forma, preguntando a toda la red por UDP.
+- **`ManejoDictado` es el `ManejoDeNpc` de hoy con otro nombre.** Hace lo que le dicta alguien: un `Cerebro` o una persona de otro ordenador. Cuando un
+  invitado se va o vuelve, solo cambia quién escribe en él, y el personaje no se entera.
+- `Sala` son reglas, sin nodos: quién está en cada ordenador, cuántos caben y a quién le toca volver. Al entrar da a cada ordenador un **pase**, que el
+  invitado guarda en su disco. Quien vuelve lo enseña, aunque haya cerrado el juego, y así se sabe cuáles eran sus personajes.
+- `Participante` pasa a saber en qué ordenador está. Su `Aparato` solo existe allí.
+- `Emisor` y `Espejo` son las dos mitades de lo mismo. En local no hay ninguno de los dos, y `Encuentro` no nota la diferencia.
+
+### Una patada desde otro ordenador
+
+```mermaid
+sequenceDiagram
+    actor Y as Ylenia
+    participant E as Espejo (invitado)
+    participant M as Emisor (anfitrión)
+    participant D as ManejoDictado
+    participant J as Encuentro y su juego
+    Y->>E: anda y patea
+    E->>M: rumbo, corre y patada número 7
+    M->>D: apunta el rumbo
+    M->>J: es nueva, así que su personaje patea
+    J->>J: la física de siempre, y da al balón
+    J-->>M: señal de que ha acertado
+    M-->>E: suceso, la patada de Ylenia ha dado
+    M-->>E: retrato, dónde está todo
+    E->>E: coloca las marionetas y repite la señal
+    E-->>Y: lo ve, lo oye y le vibra el mando
+```
+
+### Se corta la wifi y vuelve
+
+```mermaid
+sequenceDiagram
+    participant I as Ordenador de Ylenia
+    participant C as Conexion (anfitrión)
+    participant S as Sala
+    participant P as Personaje de Ylenia
+    I->>C: entra en la preparación
+    C->>S: llega
+    S-->>I: su pase
+    Note over I,P: empieza la partida
+    I--xC: se corta
+    C->>S: se va
+    S->>P: lo lleva un Cerebro
+    Note over P: mismo nombre, puntos y vidas
+    I->>C: entra con su pase
+    C->>S: llega
+    S-->>I: el siguiente retrato, y ya está al día
+    I->>S: Ylenia pulsa su botón
+    S->>P: lo vuelve a llevar ella
+```
+
+### Qué tener en cuenta al implementarlo
+
+- **El invitado dibuja con un poco de retraso a propósito**, unos tres retratos (50 ms), para que un tirón de la wifi no se note. Es provisional y va en
+  un recurso de `configuracion/`.
+- **macOS pide permiso para usar la red local**, desde la versión 15, la primera vez que se busca o se entra. Hay que poner el motivo en la exportación
+  (`NSLocalNetworkUsageDescription`). El juego no puede saber si se lo han negado, así que si no encuentra nada tiene que decir dónde se mira. Como
+  no va firmado con un certificado de Apple, puede volver a pedirlo con cada versión. En Windows, el cortafuegos también puede preguntar al crear.
+- **ENet tarda varios segundos en dar por perdida una conexión.** Hay que bajarlo para que el NPC entre pronto.
+- **La congelación de los castañazos (`Castanazo`) no se repite en el invitado**: los retratos ya le llegan parados, y se pararía dos veces.
+- `Participante.es_persona()` mira hoy si tiene aparato, y quien juega desde otro ordenador no lo tiene en el anfitrión.
+- `Menu` para siempre el juego al abrirse, y en un invitado no debe.
+
+### Por decidir
+
+- Si el retraso se nota demasiado por wifi. Hay que probarlo con dos ordenadores antes de hacer el resto.
 
 ## Lo que gasta el juego
 

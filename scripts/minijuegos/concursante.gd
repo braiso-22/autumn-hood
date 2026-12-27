@@ -14,6 +14,7 @@ const SE_VA := 0.9
 ## Por donde se le puede dar una patada. Apagado mientras el juego no lo permita.
 @export var golpeable: Golpeable
 @export var marca: MeshInstance3D
+@export var flecha: FlechaDePatada
 ## Lo que se tiñe.
 @export var telas: Array[MeshInstance3D] = []
 ## Lo que usa los ajustes de la patada, que cambian de un juego a otro.
@@ -48,6 +49,7 @@ func preparar(quien: Participante, ajustes_de_la_patada: AjustesPatada) -> void:
 		nodo.set(&"ajustes", ajustes_de_la_patada)
 	marca.mesh = quien.distintivo.aro(0.62, 0.13)
 	marca.material_override = quien.distintivo.pintura(0.85)
+	flecha.pintar(quien.distintivo)
 	for tela in telas:
 		var tenida: ShaderMaterial = tela.material_override.duplicate()
 		tenida.set_shader_parameter(TINTE, Color(quien.distintivo.color, TENIDA))

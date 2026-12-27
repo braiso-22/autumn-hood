@@ -213,6 +213,22 @@ func parado() -> bool:
 	return _parado
 
 
+## Mantiene la tecla de correr y podría patear.
+func apuntando() -> bool:
+	return manejo.mantiene_correr() and not _no_puede_nada()
+
+
+## Hacia dónde saldría la patada si la diera ahora, por el suelo. Al darla se gira hacia lo que tenga muy cerca, aunque no esté delante. Cuenta
+## con lo que los dos se van a mover hasta que llegue el pie: esprintando es casi un metro.
+func rumbo_de_la_patada() -> Vector3:
+	var objetivo := Golpeable.mas_cercano(_cerca, _patada.intocables)
+	if objetivo == null or objetivo.de_fondo:
+		objetivo = Golpeable.mas_cercano(_patada, _patada.intocables)
+	if objetivo == null:
+		return _patada.global_basis.z
+	return _patada.rumbo_hacia(objetivo, (objetivo.velocidad() - get_real_velocity()) * _patada.hasta_el_golpe())
+
+
 ## Lo que ha golpeado ya no está: sigue como venía, aunque se hubiera parado contra ello antes de que llegara el pie.
 func atravesar() -> void:
 	if _rapidez() < Vector2(_impetu.x, _impetu.z).length():

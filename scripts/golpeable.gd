@@ -27,6 +27,14 @@ func cansa_mas() -> bool:
 	return duro or enemigo
 
 
+## La de lo que se golpea. Cero si no se mueve.
+func velocidad() -> Vector3:
+	var cuerpo := get_parent()
+	if cuerpo is RigidBody3D:
+		return (cuerpo as RigidBody3D).linear_velocity
+	return (cuerpo as CharacterBody3D).velocity if cuerpo is CharacterBody3D else Vector3.ZERO
+
+
 ## De lo que hay en una zona, lo que tiene más cerca, salvo lo que se diga. Lo que es de fondo, solo si no hay nada más. Null si no hay nada.
 static func mas_cercano(zona: Area3D, salvo: Array[Golpeable] = []) -> Golpeable:
 	var elegido: Golpeable = null

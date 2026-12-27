@@ -94,6 +94,18 @@ func recorrido() -> float:
 	return _tiempo / ajustes.duracion
 
 
+## Lo que falta para que llegue el pie, en segundos. Si no la está dando, lo que tardaría.
+func hasta_el_golpe() -> float:
+	return ajustes.duracion * ajustes.momento_del_golpe - (_tiempo if por_llegar() else 0.0)
+
+
+## En línea recta desde el personaje, sin contar la altura. Se le puede sumar lo que se vaya a mover hasta entonces respecto a él.
+func rumbo_hacia(objetivo: Golpeable, se_mueve := Vector3.ZERO) -> Vector3:
+	var hacia := objetivo.global_position + se_mueve - global_position
+	hacia.y = 0.0
+	return global_basis.z if hacia.is_zero_approx() else hacia.normalized()
+
+
 func _llegar() -> void:
 	var objetivo := Golpeable.mas_cercano(self, intocables)
 	if objetivo == null:
@@ -109,10 +121,6 @@ func _llegar() -> void:
 		contra_algo_que_cansa.emit()
 
 
-## En línea recta desde el personaje, sin contar la altura.
 func _impulso_hacia(objetivo: Golpeable) -> Vector3:
-	var hacia := objetivo.global_position - global_position
-	hacia.y = 0.0
-	var rumbo := global_basis.z if hacia.is_zero_approx() else hacia.normalized()
 	var adelante := lerpf(ajustes.impulso_parado, ajustes.impulso_esprintando, pow(_fuerza, ajustes.curva))
-	return rumbo * adelante + Vector3.UP * lerpf(ajustes.arriba_parado, ajustes.arriba_esprintando, _fuerza)
+	return rumbo_hacia(objetivo) * adelante + Vector3.UP * lerpf(ajustes.arriba_parado, ajustes.arriba_esprintando, _fuerza)
