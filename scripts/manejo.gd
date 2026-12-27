@@ -15,3 +15,8 @@ func mantiene_correr() -> bool:
 ## Si con ese evento empieza a pulsar la acción.
 func pulsa(_accion: StringName, _evento: InputEvent) -> bool:
 	return false
+
+
+## Que lo note en las manos, si se puede. La fuerza va de 0 a 1.
+func vibrar(_fuerza: float, _segundos: float) -> void:
+	pass

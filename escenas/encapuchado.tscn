@@ -34,6 +34,8 @@
 [ext_resource type="PackedScene" path="res://escenas/farolillo_de_mano.tscn" id="farolillo_de_mano"]
 [ext_resource type="Material" path="res://materiales/interior/llama.tres" id="llama"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/chasquido.wav" id="chasquido"]
+[ext_resource type="Script" path="res://scripts/vibracion.gd" id="s_vibracion"]
+[ext_resource type="Resource" path="res://configuracion/ajustes_vibracion.tres" id="ajustes_vibracion"]
 
 [sub_resource type="SphereMesh" id="llama"]
 radius = 0.022
@@ -253,7 +255,15 @@ animacion = NodePath("../Modelo/AnimationPlayer")
 script = ExtResource("13_pestaneo")
 cabeza = NodePath("../Modelo/Encapuchado/Skeleton3D/cabeza")
 
+[node name="Vibracion" type="Node" parent="." node_paths=PackedStringArray("jugador", "patada")]
+script = ExtResource("s_vibracion")
+ajustes = ExtResource("ajustes_vibracion")
+jugador = NodePath("..")
+patada = NodePath("../Patada")
+
+[connection signal="derribado" from="." to="Vibracion" method="caer"]
 [connection signal="acertada" from="Patada" to="Patada/Castanazo" method="sonar"]
+[connection signal="acertada" from="Patada" to="Vibracion" method="golpear"]
 [connection signal="contra_algo_duro" from="Patada" to="Quejido" method="play"]
 [connection signal="contra_algo_que_cansa" from="Patada" to="." method="cansarse_de_mas"]
 [connection signal="jadea" from="Modelo/Encapuchado/Skeleton3D/Cabizbajo" to="Jadeo" method="play"]

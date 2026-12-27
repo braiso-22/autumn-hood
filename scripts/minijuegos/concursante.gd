@@ -21,6 +21,7 @@ const SE_VA := 0.9
 @export var quejido: AudioStreamPlayer3D
 @export var cabeceo: Cabeceo
 @export var modelo: Node3D
+@export var vibracion: Vibracion
 
 var datos: Participante
 ## Null si lo lleva una persona.
@@ -105,16 +106,13 @@ func cansar() -> bool:
 		return false
 	jugador.cansar()
 	quejido.play()
-	if datos.es_persona():
-		datos.aparato.vibrar(0.5, 0.2)
+	vibracion.recibir_patada()
 	return true
 
 
 func volar(empujon: Vector3) -> void:
 	jugador.derribar(empujon)
 	quejido.play()
-	if datos.es_persona():
-		datos.aparato.vibrar(1.0, 0.45)
 
 
 ## Sin cuerpo, para que nadie tropiece con él.

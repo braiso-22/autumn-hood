@@ -58,7 +58,7 @@ func es_el_mismo(otro: Aparato) -> bool:
 
 func manejo() -> ManejoDePersona:
 	aplicar()
-	return ManejoDePersona.new(_detras())
+	return ManejoDePersona.new(_detras(), mando)
 
 
 ## Pone sus acciones según estén ahora los controles. Lo que se esté pulsando se suelta, así que no vale a media jugada.
@@ -97,11 +97,6 @@ func ayuda() -> String:
 		andar = "Flechas"
 	var patear := _eventos(PATADA).map(_nombre_de)
 	return "%s · %s corre · %s patea" % [andar, _nombre_de(_eventos(CORRER)[0]), " o ".join(patear)]
-
-
-func vibrar(fuerza: float, segundos: float) -> void:
-	if tipo == Tipo.MANDO:
-		Input.start_joy_vibration(mando, fuerza * 0.6, fuerza, segundos)
 
 
 func _detras() -> String:

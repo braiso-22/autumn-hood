@@ -3134,6 +3134,82 @@ sequenceDiagram
 - `AvisoDeMoverse` cambia la cruceta WASD por un stick con cuatro flechas.
 - Con el stick a medias el personaje anda más despacio, sin haber tenido que hacer nada.
 
+## Vibración del mando
+
+Intención: [0061](intenciones/0061-vibracion-del-mando.md). Estado: implementado, probado con un Joy-Con y
+aprobado por el usuario.
+
+El mando vibra con los golpes, más con los fuertes y lo que más con las explosiones. Vale para la aventura y los minijuegos.
+
+### Decisiones
+
+**D275. Vibra con lo que se da, con lo que se recibe y con las explosiones.** Una patada al aire no vibra.
+
+| Qué pasa | Fuerza | Dura |
+|---|---|---|
+| Patada floja que da a algo | 25 % | 0,1 s |
+| Castañazo que da a algo | 60 % | 0,2 s |
+| Caer de culo | 70 % | 0,3 s |
+| El gigante hace temblar el suelo | 70 %, o menos si el temblor es flojo | 0,3 s |
+| Explosión | 100 % al lado; a 8 metros ya no se nota | 0,5 s |
+| Quedarse sin aguante por una patada, en los minijuegos | 50 % | 0,2 s |
+| Marcar un punto | 70 % | 0,25 s |
+
+- Porqué: lo pidió el usuario. Si la patada al aire no vibra, con el mando en la mano se sabe si se ha dado.
+- La explosión baja deprisa con la distancia, porque en la lluvia de bombas (D274) caen varias por segundo y el mando no pararía.
+- Los dos últimos ya vibraban así desde los minijuegos.
+- Descartado: que vibre solo con los golpes que se dan.
+
+**D276. Manda la más fuerte.** Una más floja no corta la que esté sonando; otra igual o más fuerte, sí.
+- Porqué: el mando solo sabe hacer una a la vez, y una patada floja apagaría una explosión.
+
+**D277. En la aventura vibra el mando que se esté usando, y con teclado ninguno. En los minijuegos, cada persona siente lo suyo en el suyo.**
+- Un mando que no puede vibrar no hace nada, y no hay que mirarlo antes: Godot no le manda nada.
+- En la web no vibra ninguno: Godot 4.8 no lo tiene hecho para el navegador.
+- No hay opción para apagarla: no se ha pedido.
+
+### Clases
+
+```mermaid
+classDiagram
+    class Vibracion {
+        <<Node>>
+        +golpear(fuerza)
+        +caer()
+        +temblar(fuerza)
+        +explotar(sitio)
+        +recibir_patada()
+        +celebrar()
+    }
+    class AjustesVibracion {
+        <<Resource>>
+        fuerza y segundos de cada cosa
+    }
+    class Manejo {
+        <<RefCounted>>
+        +vibrar(fuerza, segundos)
+    }
+    class ManejoDePersona {
+        su mando, o el que se use
+    }
+    class ManejoDeNpc
+    Jugador *-- Vibracion
+    Jugador --> Manejo
+    Vibracion --> AjustesVibracion
+    Vibracion --> Manejo : vibrar
+    Manejo <|-- ManejoDePersona
+    Manejo <|-- ManejoDeNpc
+    Patada --> Vibracion : acertada
+    Combate --> Vibracion : temblado
+    Proyectil --> Vibracion : explota, a todas las del grupo
+    Concursante --> Vibracion : recibir_patada
+    Encuentro --> Vibracion : celebrar
+```
+
+- `Vibracion` va en la escena del personaje y sabe qué se siente con cada cosa. `Manejo` sabe en qué mando, y el de un NPC no hace nada.
+- La bomba avisa a todas las `Vibracion` a la vez, y cada una mira lo lejos que está. Así vale igual con un personaje que con seis.
+- Los números están en `configuracion/ajustes_vibracion.tres`.
+
 ## Menú de sonido
 
 Intención: [0037](intenciones/0037-menu-de-sonido.md). Estado: implementado y aprobado por el usuario.

@@ -132,8 +132,8 @@ func _al_puntuar(bando: int, autor: Concursante, noticia: String) -> void:
 	if not _jugando:
 		return
 	_marcador.sumar(bando)
-	if autor and autor.datos.es_persona():
-		autor.datos.aparato.vibrar(0.7, 0.25)
+	if autor:
+		autor.vibracion.celebrar()
 	_camara.temblar(1.0 if not _juego.saca_tras_el_punto else 0.4)
 	if not _juego.saca_tras_el_punto:
 		_tanto.play()

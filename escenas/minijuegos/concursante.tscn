@@ -8,7 +8,7 @@
 radius = 0.32
 height = 1.2
 
-[node name="Concursante" type="Node3D" node_paths=PackedStringArray("jugador", "golpeable", "marca", "telas", "con_ajustes_de_patada", "quejido", "cabeceo", "modelo")]
+[node name="Concursante" type="Node3D" node_paths=PackedStringArray("jugador", "golpeable", "marca", "telas", "con_ajustes_de_patada", "quejido", "cabeceo", "modelo", "vibracion")]
 script = ExtResource("1")
 jugador = NodePath("Jugador")
 golpeable = NodePath("Jugador/Golpeable")
@@ -18,6 +18,7 @@ con_ajustes_de_patada = [NodePath("Jugador/Patada"), NodePath("Jugador/Patada/Ca
 quejido = NodePath("Jugador/Quejido")
 cabeceo = NodePath("Jugador/Modelo/Encapuchado/Skeleton3D/Cabeceo")
 modelo = NodePath("Jugador/Modelo")
+vibracion = NodePath("Jugador/Vibracion")
 
 [node name="Jugador" parent="." instance=ExtResource("2")]
 

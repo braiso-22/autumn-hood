@@ -1523,6 +1523,7 @@ jugador = NodePath("../../Jugador")
 [connection signal="bicho_muerto" from="Guaridas/Guarida3" to="BosqueCerrado/Testigo" method="apuntar"]
 [connection signal="bicho_muerto" from="Guaridas/Guarida4" to="BosqueCerrado/Testigo" method="apuntar"]
 [connection signal="temblado" from="Combate" to="Exterior/Camara" method="temblar"]
+[connection signal="temblado" from="Combate" to="Exterior/Jugador/Vibracion" method="temblar"]
 [connection signal="empezado" from="Combate" to="Combate/Tronco" method="caer"]
 [connection signal="empezado" from="Combate" to="Combate/Musica" method="empezar"]
 [connection signal="vidas_cambiadas" from="Combate" to="Combate/Musica" method="seguir"]

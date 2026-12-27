@@ -133,6 +133,8 @@ func romper() -> void:
 	modelo.hide()
 	trozos.emitting = true
 	rotura.play()
+	if explota:
+		get_tree().call_group(Vibracion.GRUPO, &"explotar", global_position)
 	if fogonazo:
 		fogonazo.show()
 		create_tween().tween_property(fogonazo, ^"light_energy", 0.0, 0.5)
