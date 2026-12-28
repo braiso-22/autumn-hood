@@ -1,17 +1,24 @@
 class_name Lluvia
 extends JuegoConBombas
 ## Lluvia de bombas: explotan al poco de caer y no se pueden patear. Cada uno tiene unas vidas, y gana el último bando que quede en pie. Cada vez
-## caen más seguidas, para que no se haga eterno.
+## caen más, repartidas para que ocupen todo el claro, y así no se hace eterno.
+
+## Lo que pasa como mucho entre la primera y la última de una tanda: si estallaran en el mismo instante, sonaría demasiado fuerte.
+const TANDA := 0.35
 
 @export_range(1, 9) var vidas := 3
-## Cada cuánto cae una al empezar y cuando ya no puede ir más deprisa, en segundos.
-@export var cada_cuanto := Vector2(1.5, 0.3)
-## Lo que tarda en llegar a ese ritmo.
-@export_range(1.0, 300.0, 1.0, "suffix:s") var hasta_lo_peor := 75.0
+## Cada cuánto caen al empezar y cuando ya es lo peor, en segundos.
+@export var cada_cuanto := Vector2(1.5, 0.5)
+## Las que caen en cada tanda, igual.
+@export var a_la_vez := Vector2i(1, 6)
+## Lo que tarda en llegar a lo peor.
+@export_range(1.0, 300.0, 1.0, "suffix:s") var hasta_lo_peor := 120.0
 ## Las veces, de cada una, que cae cerca de alguien y no en cualquier parte.
-@export_range(0.0, 1.0, 0.01) var punteria := 0.55
+@export_range(0.0, 1.0, 0.01) var punteria := 0.3
 ## Lo que se desvía cuando va a por alguien.
 @export_range(0.0, 5.0, 0.1, "suffix:m") var desvio := 1.6
+## Los sitios que mira para cada una, para quedarse con el que tenga las demás bombas más lejos. Con más, se reparten mejor.
+@export_range(1, 40) var intentos := 12
 
 var _marcador: MarcadorDeVidas
 var _lleva := 0.0
@@ -37,7 +44,16 @@ func _physics_process(delta: float) -> void:
 	_lleva += delta
 	_para_otra -= delta
 	if _para_otra <= 0.0:
-		_para_otra = lerpf(cada_cuanto.x, cada_cuanto.y, minf(_lleva / hasta_lo_peor, 1.0))
+		var apuro := minf(_lleva / hasta_lo_peor, 1.0)
+		_para_otra = lerpf(cada_cuanto.x, cada_cuanto.y, apuro)
+		for i in roundi(lerpf(a_la_vez.x, a_la_vez.y, apuro)):
+			var espera := create_tween()
+			espera.tween_interval(randf() * TANDA)
+			espera.tween_callback(_soltar)
+
+
+func _soltar() -> void:
+	if _en_marcha:
 		_tirar(_donde())
 
 
@@ -45,12 +61,28 @@ func _nuevo_cerebro(quien: Concursante, nivel: AjustesNpc) -> Cerebro:
 	return CerebroDeLluvia.new(quien, nivel, self)
 
 
-## Dentro del claro siempre, aunque vaya a por alguien que esté en el borde.
+## Donde más lejos queden las que ya hay, para que entre todas ocupen el claro y no se amontonen. Si va a por alguien, lo mismo, pero cerca de él.
 func _donde() -> Vector3:
-	if randf() > punteria:
-		return _al_azar()
-	var en_pie := concursantes.filter(func(c: Concursante) -> bool: return not c.fuera())
-	var suyo: Vector3 = (en_pie.pick_random() as Concursante).sitio()
+	var ocupados := bombas().filter(func(b: BombaConDueno) -> bool: return b.viva()).map(func(b: BombaConDueno) -> Vector3: return b.cae_en())
+	var victima: Concursante = null
+	if randf() < punteria:
+		victima = concursantes.filter(func(c: Concursante) -> bool: return not c.fuera()).pick_random()
+	var mejor := Vector3.ZERO
+	var mas_hueco := -1.0
+	for intento in intentos:
+		var sitio := _cerca_de(victima) if victima else _al_azar()
+		var hueco := INF
+		for ocupado: Vector3 in ocupados:
+			hueco = minf(hueco, sitio.distance_to(ocupado))
+		if hueco > mas_hueco:
+			mas_hueco = hueco
+			mejor = sitio
+	return mejor
+
+
+## Dentro del claro siempre, aunque esté en el borde.
+func _cerca_de(quien: Concursante) -> Vector3:
+	var suyo := quien.sitio()
 	var punto := Vector2(suyo.x, suyo.z) + Vector2.RIGHT.rotated(randf() * TAU) * randf() * desvio
 	punto = (punto / claro).limit_length() * claro
 	return Vector3(punto.x, 0.0, punto.y)

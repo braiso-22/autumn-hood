@@ -7,6 +7,7 @@ const APRETANDO := Color(0.76, 0.2, 0.12)
 @onready var _fila: HBoxContainer = %Fila
 @onready var _reloj: Label = %Reloj
 @onready var _molde: HBoxContainer = %Molde
+@onready var _record: Label = %Record
 
 var _marcador: Marcador
 var _cifras: Array[Label] = []
@@ -15,6 +16,7 @@ var _cifras: Array[Label] = []
 func preparar(marcador: Marcador, bandos: Array[Distintivo]) -> void:
 	_marcador = marcador
 	_molde.hide()
+	_record.hide()
 	for bando in bandos.size():
 		var ficha: HBoxContainer = _molde.duplicate()
 		ficha.show()
@@ -45,6 +47,13 @@ func poner_lo_que_va(segundos: float) -> void:
 	var van := floori(segundos)
 	@warning_ignore("integer_division")
 	_reloj.text = "%d:%02d" % [van / 60, van % 60]
+
+
+## El tiempo que hay que batir, detrás de todo.
+func poner_record(texto: String) -> void:
+	_record.text = "Récord %s" % texto
+	_record.show()
+	_fila.move_child(_record, -1)
 
 
 func _contar() -> void:

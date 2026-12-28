@@ -22,6 +22,9 @@ const EXPLICACIONES: Array[String] = [
 	"Las bombas explotan a los dos segundos de caer. Cada uno tiene tres vidas, y gana quien quede en pie. Una patada a un rival lo deja sin aguante.",
 ]
 
+const EN_SOLITARIO := "Tú y las bombas: explotan a los dos segundos de caer y tienes tres vidas. Aguanta todo lo que puedas."
+const EN_SOLITARIO_OPCION := 2
+
 @export var fila: PackedScene
 @export var ajustes: AjustesMinijuegos
 
@@ -36,6 +39,8 @@ var _filas: Array[FilaDeParticipante] = []
 @onready var _npcs: Opcion = %Npcs
 @onready var _nivel: Opcion = %Nivel
 @onready var _explicacion: Label = %Explicacion
+@onready var _cartel_del_record: Control = %CartelDelRecord
+@onready var _record: Label = %Record
 @onready var _gente: VBoxContainer = %Gente
 @onready var _como_unirse: Label = %ComoUnirse
 @onready var _empezar: Button = %Empezar
@@ -53,7 +58,7 @@ func _ready() -> void:
 		nueva.cambia_de_equipo.connect(_al_cambiar_de_equipo.bind(i))
 		nueva.se_va.connect(_al_quitar.bind(i))
 	_juego.cambiada.connect(_al_cambiar_de_juego)
-	_bandos.cambiada.connect(_elegir.bind(func(cual: int) -> void: partida.bombas_por_equipos = cual == 1))
+	_bandos.cambiada.connect(_elegir.bind(_poner_bandos))
 	_minutos.cambiada.connect(_elegir.bind(func(cual: int) -> void: partida.minutos = ajustes.minutos[cual]))
 	_npcs.cambiada.connect(_elegir.bind(func(cual: int) -> void: partida.poner_npcs(cual)))
 	_nivel.cambiada.connect(_elegir.bind(func(cual: int) -> void: partida.nivel = cual))
@@ -103,7 +108,15 @@ func _elegir(cual: int, poner: Callable) -> void:
 	_dibujar()
 
 
+func _poner_bandos(cual: int) -> void:
+	partida.jugar_en_solitario(cual == EN_SOLITARIO_OPCION)
+	if cual != EN_SOLITARIO_OPCION:
+		partida.bombas_por_equipos = cual == 1
+
+
+## A los demás juegos no se puede jugar en solitario.
 func _al_cambiar_de_juego(cual: int) -> void:
+	partida.jugar_en_solitario(false)
 	partida.cual = cual as Partida.Cual
 	_dibujar()
 	cambia_de_juego.emit()
@@ -151,14 +164,19 @@ func _dibujar() -> void:
 		return
 	var futbol := partida.cual == Partida.Cual.FUTBOL
 	_juego.poner(NOMBRES_DE_LOS_JUEGOS, partida.cual)
-	_bandos.poner(["Todos contra todos", "Por equipos"], 1 if partida.por_equipos() else 0)
+	var solo := partida.en_solitario()
+	var bandos: Array[String] = ["Todos contra todos", "Por equipos"]
+	if partida.cabe_en_solitario():
+		bandos.append("Solo, a por el récord")
+	_bandos.poner(bandos, EN_SOLITARIO_OPCION if solo else 1 if partida.por_equipos() else 0)
 	_dejar_elegir(_bandos, not futbol)
 	_dejar_elegir(_minutos, partida.a_tiempo())
 	_minutos.poner(_textos(ajustes.minutos.map(func(m: int) -> String: return "%d min" % m)), ajustes.minutos.find(partida.minutos))
 	_npcs.poner(_textos(range(partida.caben() + 1).map(func(n: int) -> String: return str(n))), partida.npcs())
 	_nivel.poner(_textos(ajustes.niveles.map(func(n: AjustesNpc) -> String: return n.nombre)), partida.nivel)
 	_nivel.disabled = partida.npcs() == 0
-	_explicacion.text = EXPLICACIONES[partida.cual]
+	_explicacion.text = EN_SOLITARIO if solo else EXPLICACIONES[partida.cual]
+	_dibujar_el_record()
 	var todos := partida.todos()
 	for i in _filas.size():
 		_filas[i].visible = i < todos.size()
@@ -166,8 +184,15 @@ func _dibujar() -> void:
 			_filas[i].poner(todos[i], partida.por_equipos())
 	_como_unirse.text = _quien_falta()
 	var falta := partida.lo_que_falta()
-	_empezar.text = falta if falta else "¡A mirar!" if partida.personas.is_empty() else "¡A jugar!"
+	_empezar.text = falta if falta else "¡A mirar!" if partida.personas.is_empty() else "¡A por el récord!" if solo else "¡A jugar!"
 	_empezar.disabled = not falta.is_empty()
+
+
+## Solo en la lluvia, se vaya a jugar solo o no. En los demás juegos deja su hueco, para que al cambiar no se mueva la pantalla.
+func _dibujar_el_record() -> void:
+	_cartel_del_record.modulate.a = 1.0 if partida.cual == Partida.Cual.LLUVIA else 0.0
+	var record := RecordDeLluvia.mejor()
+	_record.text = "Récord en solitario: %s" % (RecordDeLluvia.en_texto(record) if record > 0.0 else "todavía no hay")
 
 
 func _dejar_elegir(opcion: Opcion, se_puede: bool) -> void:
@@ -198,6 +223,7 @@ func _guardar() -> void:
 	var archivo := ConfigFile.new()
 	archivo.set_value(SECCION, "juego", partida.cual)
 	archivo.set_value(SECCION, "bombas_por_equipos", partida.bombas_por_equipos)
+	archivo.set_value(SECCION, "en_solitario", partida.en_solitario())
 	archivo.set_value(SECCION, "minutos", partida.minutos)
 	archivo.set_value(SECCION, "nivel", partida.nivel)
 	for sitio: int in _puestos:
@@ -216,6 +242,9 @@ func _leer() -> void:
 	if cual in Partida.Cual.values():
 		partida.cual = cual
 	partida.bombas_por_equipos = archivo.get_value(SECCION, "bombas_por_equipos", false) == true
+	# Antes de que entre nadie: al entrar la primera persona se queda sola.
+	if archivo.get_value(SECCION, "en_solitario", false) == true:
+		partida.poner_npcs(0)
 	var minutos: Variant = archivo.get_value(SECCION, "minutos", partida.minutos)
 	if minutos in ajustes.minutos:
 		partida.minutos = minutos

@@ -60,6 +60,15 @@ mouse_filter = 2
 [node name="Todo" type="VBoxContainer" parent="Centro"]
 theme_override_constants/separation = 14
 
+[node name="CartelDelRecord" type="PanelContainer" parent="Centro/Todo"]
+unique_name_in_owner = true
+size_flags_horizontal = 4
+
+[node name="Record" type="Label" parent="Centro/Todo/CartelDelRecord"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
 [node name="Columnas" type="HBoxContainer" parent="Centro/Todo"]
 theme_override_constants/separation = 16
 

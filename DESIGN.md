@@ -3368,8 +3368,8 @@ una patada que rompe algo o aparecer en otro sitio la borran (`olvidar`).
 ## Minijuegos en local
 
 Intenciones: [0055](intenciones/0055-minijuegos-en-local.md), [0057](intenciones/0057-ver-jugar-a-los-npc.md),
-[0059](intenciones/0059-bombas-que-explotan-solas.md), [0060](intenciones/0060-lluvia-de-bombas.md) y
-[0063](intenciones/0063-flecha-de-la-patada.md). Estado: implementado y probado por el usuario, a quien le gusta. Se sigue iterando.
+[0059](intenciones/0059-bombas-que-explotan-solas.md), [0060](intenciones/0060-lluvia-de-bombas.md),
+[0063](intenciones/0063-flecha-de-la-patada.md) y [0064](intenciones/0064-lluvia-en-solitario.md). Estado: implementado y probado por el usuario, a quien le gusta. Se sigue iterando.
 Él pidió los dos juegos, que valgan para una a cuatro personas con NPC y que los equipos se distingan por color y forma. Todo lo demás lo eligió Claude,
 y no se ha repasado punto por punto.
 
@@ -3424,13 +3424,29 @@ segundos parpadea en rojo, y un aro en el suelo marca hasta dónde llega.
 las hojas que lleva encima del nombre.
 - Porqué: lo pidió el usuario. Es lo contrario del pilla pilla: aquí nadie las lanza, hay que esquivarlas.
 - No se pueden patear. Las patadas a los rivales sí valen, y los dejan sin aguante.
-- El aro sale en cuanto la bomba toca el suelo, y antes avisa la sombra. Algo más de la mitad cae cerca de alguien, para que no valga quedarse quieto.
-- No hay tiempo que elegir. Empieza cayendo una cada segundo y medio, y en 75 segundos llega a más de tres por segundo, para que se acabe.
+- El aro sale en cuanto la bomba toca el suelo, y antes avisa la sombra.
+- Cada una cae donde más lejos queden las que ya hay, para que entre todas ocupen el claro. Tres de cada diez lo hacen cerca de alguien, para que no
+  valga quedarse quieto. Descartado: que más de la mitad fuera a por alguien, como al principio, porque se amontonaban y bastaba con ir dando vueltas.
+- No hay tiempo que elegir. Empieza cayendo una cada segundo y medio, y en dos minutos llega a tandas de seis cada medio segundo, para que se acabe
+  aunque se juegue muy bien. Repartirlas sin que cayeran más no bastaba: quien esquiva casi todo aguantaba igual.
+- Las de una tanda no caen en el mismo instante, sino en unas décimas: si no, estallarían todas con el mismo sonido a la vez.
 - Quien se queda sin vidas desaparece. Por equipos, un equipo sigue mientras le quede alguien.
 - Si la misma bomba fuera a dejar a todos fuera, esa no cuenta y se sigue. Descartado: el empate, porque siempre tiene que ganar alguien.
 - En el resultado, primero quien más aguantó.
 - Los NPC ven venir siete, ocho o casi todas de cada diez, según su nivel, y buscan el sitio seguro que tengan más a mano.
 - Las vidas, los ritmos y la puntería son provisionales.
+
+**D290. La lluvia de bombas se puede jugar en solitario, a batir el récord de tiempo.** Son las mismas reglas y las mismas tres vidas, y se acaba al
+perderlas.
+- Porqué: lo pidió el usuario, que a los NPC les gana siempre.
+- Se elige en la preparación, donde «Todos contra todos» y «Por equipos», y solo sale si hay una única persona. Es un atajo para quitar a los NPC:
+  no hay un modo guardado aparte que pueda contradecir a la gente que hay (como en la D268).
+- En la preparación, el récord va en un cartel propio, encima de los paneles, siempre que esté puesta la lluvia, aunque no se vaya a jugar solo.
+  Lo pidió el usuario: al principio iba dentro de la explicación y solo al elegir el solitario, y no se veía.
+- También se ve durante la partida, que avisa al pasarlo. Va en décimas y hay uno por ordenador, en `user://records.cfg`.
+- La cámara enseña el claro entero, sin acercarse: de cerca no se sabría dónde caen las demás bombas.
+- Si se cambia el ritmo de la lluvia, los récords de antes ya no se comparan bien. Por ahora no se borran.
+- Descartado: un récord por nombre, porque casi siempre se juega como J1.
 
 **D262. Una patada a un rival lo deja sin aguante, como si se hubiera cansado.** Si ya lo estaba, no vuelve a empezar.
 - Porqué: lo primero lo pidió el usuario. Lo segundo, para que nadie se quede atrapado a patadas.
@@ -3462,7 +3478,7 @@ reaccionar, lo que apuntan y las veces que esquivan.
 - Descartado: partir la pantalla, que con cuatro deja trozos pequeños y dibuja la escena cuatro veces.
 - En LAN, quien juega solo en su ordenador puede elegir otra (D285).
 
-**D266. Se recuerda lo último que se eligió y los nombres**, en `user://minijuegos.cfg`. No se guardan resultados.
+**D266. Se recuerda lo último que se eligió y los nombres**, en `user://minijuegos.cfg`. De los resultados solo se guarda el récord de la lluvia (D290).
 
 **D268. Pueden jugar solo los NPC, de dos a seis, para verlos.** Todas las personas se pueden quitar, también la última, y su sitio lo ocupa un NPC.
 Amplía la D256.
@@ -3511,6 +3527,11 @@ classDiagram
         +sumar(bando)
         +gana() int
     }
+    class RecordDeLluvia {
+        <<RefCounted>>
+        +mejor() float
+        +intentar(segundos) bool
+    }
     class Juego {
         <<Node3D>>
         punto(bando, autor, noticia)
@@ -3549,6 +3570,8 @@ classDiagram
     Juego --> Marcador : crea el suyo
     Marcador <|-- MarcadorDeVidas
     Lluvia --> MarcadorDeVidas
+    Encuentro ..> RecordDeLluvia : en solitario
+    Preparacion ..> RecordDeLluvia : lo enseña
     Concursante --> Participante
     Concursante *-- Jugador
     Concursante *-- FlechaDePatada

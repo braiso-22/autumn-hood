@@ -28,6 +28,8 @@ var _lleva := 0.0
 var _jugando := false
 var _deprisa := false
 var _paso_de_la_noticia: Tween
+## El que hay que batir al jugar en solitario. Cero si no hay, o si ya se ha avisado de que lo ha pasado.
+var _por_batir := 0.0
 
 @onready var _etiquetas: Control = %Etiquetas
 @onready var _panel: PanelDeMarcador = %Panel
@@ -81,6 +83,10 @@ func preparar(juego: Juego, partida: Partida, camara: CamaraDeGrupo) -> void:
 		_panel.poner_tiempo(_quedan)
 	else:
 		_panel.poner_lo_que_va(0.0)
+	if partida.en_solitario():
+		_por_batir = RecordDeLluvia.mejor()
+		if _por_batir > 0.0:
+			_panel.poner_record(RecordDeLluvia.en_texto(_por_batir))
 
 
 func empezar() -> void:
@@ -99,6 +105,10 @@ func _process(delta: float) -> void:
 		apremia = _quedan <= ajustes.ultimos_segundos
 	else:
 		_panel.poner_lo_que_va(_lleva)
+	if _por_batir > 0.0 and RecordDeLluvia.en_decimas(_lleva) > _por_batir:
+		_por_batir = 0.0
+		_tanto.play()
+		_contar_noticia("¡Has pasado tu récord! Aguanta")
 	if apremia and not _deprisa:
 		_deprisa = true
 		(_musica.get_stream_playback() as AudioStreamPlaybackInteractive).switch_to_clip(DEPRISA)
@@ -160,7 +170,10 @@ func _al_cambiar_algo(noticia: String) -> void:
 		_contar_noticia(noticia)
 
 
+## En solitario se ve el campo entero: de cerca no se sabría dónde caen las demás bombas.
 func _seguir_a_los_que_juegan() -> void:
+	if _partida.en_solitario():
+		return
 	var a_la_vista := _juego.a_la_vista()
 	for cada in _concursantes:
 		if not cada.fuera():
@@ -170,6 +183,8 @@ func _seguir_a_los_que_juegan() -> void:
 
 func _acabar() -> void:
 	_jugando = false
+	var antes := RecordDeLluvia.mejor()
+	var es_record := _partida.en_solitario() and RecordDeLluvia.intentar(_lleva)
 	_juego.parar()
 	_silbato.play()
 	_avisar("¡Fin!", 1.2)
@@ -185,6 +200,11 @@ func _acabar() -> void:
 			cada.cabeceo.empezar()
 		else:
 			cada.jugador.cansar()
+	if _partida.en_solitario():
+		if es_record:
+			_fiesta.play()
+		_final.abrir_en_solitario(_concursantes[0].datos, _lleva, antes, es_record)
+		return
 	_fiesta.play()
 	_ver_a_los_que_ganan()
 	_final.abrir(_marcador, _partida.bandos(), _partida.todos(), _partida.por_equipos())

@@ -7,6 +7,8 @@ enum Cual { FUTBOL, BOMBAS, LLUVIA }
 const PERSONAS := 4
 const EN_TOTAL := 6
 const EQUIPOS := 2
+## Los que juegan, contando a los NPC, al abrir la pantalla y al dejar de jugar en solitario.
+const DE_SERIE := 4
 
 var cual := Cual.FUTBOL
 ## Vale para los dos juegos de bombas. El fútbol va siempre por equipos.
@@ -28,7 +30,7 @@ func _init(ajustes: AjustesMinijuegos) -> void:
 		var npc := Participante.new()
 		npc.nombre = nombres[i % nombres.size()]
 		_npcs.append(npc)
-	poner_npcs(4)
+	poner_npcs(DE_SERIE)
 
 
 func npcs() -> int:
@@ -45,7 +47,25 @@ func caben() -> int:
 
 
 func por_equipos() -> bool:
-	return cual == Cual.FUTBOL or bombas_por_equipos
+	return cual == Cual.FUTBOL or (bombas_por_equipos and not en_solitario())
+
+
+## Una persona y nadie más: a ver cuánto aguanta. Solo en la lluvia, que se puede jugar sin rivales.
+func en_solitario() -> bool:
+	return cual == Cual.LLUVIA and personas.size() == 1 and _cuantos_npcs == 0
+
+
+## Se puede elegir jugar en solitario.
+func cabe_en_solitario() -> bool:
+	return cual == Cual.LLUVIA and personas.size() == 1
+
+
+## Quita a los NPC, o los devuelve si no quedaba ninguno.
+func jugar_en_solitario(solo: bool) -> void:
+	if solo:
+		poner_npcs(0)
+	elif en_solitario():
+		poner_npcs(DE_SERIE - personas.size())
 
 
 ## Si no, se juega hasta que solo quede un bando.
@@ -100,7 +120,7 @@ func bandos() -> Array[Distintivo]:
 ## Por qué no se puede empezar todavía. Vacío si se puede.
 func lo_que_falta() -> String:
 	var juntos := todos()
-	if juntos.size() < 2:
+	if juntos.size() < 2 and not en_solitario():
 		return "Hacen falta al menos dos"
 	if por_equipos():
 		for equipo in EQUIPOS:

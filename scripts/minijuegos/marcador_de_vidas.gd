@@ -1,6 +1,7 @@
 class_name MarcadorDeVidas
 extends Marcador
 ## El de los juegos en los que se sobrevive: los puntos de un bando son las vidas que le quedan entre todos los suyos, y gana el último en pie.
+## Con un solo bando no hay rival: se acaba cuando cae.
 
 var _vidas: Array[int] = []
 var _bando_de: Array[int] = []
@@ -21,9 +22,9 @@ func vidas(quien: int) -> int:
 	return _vidas[quien]
 
 
-## Si al quitarles una vida a esos ya no quedaría nadie.
+## Si al quitarles una vida a esos ya no quedaría nadie que ganase. Con un solo bando, nunca.
 func empatarian(quienes: Array[int]) -> bool:
-	return range(_vidas.size()).all(func(i: int) -> bool: return _vidas[i] - (1 if i in quienes else 0) <= 0)
+	return bandos() > 1 and range(_vidas.size()).all(func(i: int) -> bool: return _vidas[i] - (1 if i in quienes else 0) <= 0)
 
 
 ## Devuelve los que se quedan sin ninguna.
@@ -43,8 +44,10 @@ func quitar_vida(quienes: Array[int]) -> Array[int]:
 	return sin_vidas
 
 
-## El único bando en pie, o -1 si aún hay más de uno.
+## El único bando en pie, o -1 si aún hay más de uno. Si solo había uno, él cuando ya ha caído.
 func gana() -> int:
+	if bandos() == 1:
+		return 0 if _caidos.size() == 1 else -1
 	return range(bandos()).filter(func(b: int) -> bool: return puntos(b) > 0)[0] if _caidos.size() == bandos() - 1 else -1
 
 

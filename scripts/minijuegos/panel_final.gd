@@ -31,12 +31,33 @@ func abrir(marcador: Marcador, bandos: Array[Distintivo], quienes: Array[Partici
 	_emblema.distintivo = bandos[gana]
 	_titulo.text = "¡Gana el equipo %s!" % bandos[gana].nombre if por_equipos else "¡Gana %s!" % _nombres(quienes, gana)
 	for bando in marcador.clasificacion():
-		var fila: HBoxContainer = _molde.duplicate()
-		fila.show()
-		(fila.get_node(^"Emblema") as Emblema).distintivo = bandos[bando]
-		(fila.get_node(^"Nombres") as Label).text = _nombres(quienes, bando)
-		(fila.get_node(^"Puntos") as Label).text = str(marcador.puntos(bando))
-		_filas.add_child(fila)
+		_nueva_fila(bandos[bando], _nombres(quienes, bando), str(marcador.puntos(bando)))
+	_aparecer()
+
+
+## Lo que ha aguantado uno solo, y el récord de antes de empezar: cero si no había.
+func abrir_en_solitario(quien: Participante, tiempo: float, antes: float, es_record: bool) -> void:
+	_emblema.distintivo = quien.distintivo
+	_titulo.text = "¡Nuevo récord!" if es_record else "¡Buen intento, %s!" % quien.nombre
+	_nueva_fila(null, "Has aguantado", RecordDeLluvia.en_texto(tiempo))
+	if antes > 0.0:
+		_nueva_fila(null, "El récord de antes" if es_record else "Tu récord", RecordDeLluvia.en_texto(antes))
+	_aparecer()
+
+
+## Sin distintivo si no es de ningún bando.
+func _nueva_fila(distintivo: Distintivo, nombre: String, cuanto: String) -> void:
+	var fila: HBoxContainer = _molde.duplicate()
+	fila.show()
+	var emblema: Emblema = fila.get_node(^"Emblema")
+	emblema.distintivo = distintivo
+	emblema.visible = distintivo != null
+	(fila.get_node(^"Nombres") as Label).text = nombre
+	(fila.get_node(^"Puntos") as Label).text = cuanto
+	_filas.add_child(fila)
+
+
+func _aparecer() -> void:
 	var botones: Array[Button] = [_revancha, _cambiar, _al_menu]
 	for boton in botones:
 		boton.disabled = true
