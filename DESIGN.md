@@ -2809,8 +2809,8 @@ sequenceDiagram
 
 ## Menú de inicio y controles
 
-Intenciones: [0036](intenciones/0036-menu-de-inicio-y-controles.md) y [0056](intenciones/0056-menu-de-ajustes.md). Estado: implementado y aprobado por
-el usuario.
+Intenciones: [0036](intenciones/0036-menu-de-inicio-y-controles.md), [0056](intenciones/0056-menu-de-ajustes.md) y
+[0068](intenciones/0068-salir-al-menu-principal.md). Estado: implementado y aprobado por el usuario.
 
 Antes de empezar se ve el claro girando, borroso, con tres botones encima. Las teclas se pueden cambiar, también con la partida empezada.
 
@@ -2818,7 +2818,7 @@ Antes de empezar se ve el claro girando, borroso, con tres botones encima. Las t
 
 **D162. El juego se abre con un menú: empezar partida, controles y salir**, en ese orden de arriba abajo. De fondo, una panorámica que gira, borrosa.
 - Porqué: lo pidió el usuario. Después se añadieron el sonido (D171) y los minijuegos (D255), y los controles y el sonido pasaron a «Ajustes» (D267).
-- En la web no sale «Salir», porque una página no puede cerrarse sola.
+- En la web no sale «Salir», porque una página no puede cerrarse sola. En la pausa sí, desde la D291.
 
 **D163. Al empezar, la pantalla se funde a negro** y se aclara con el personaje dormido junto a las rocas, como hasta ahora.
 - Porqué: es el mismo fundido con el que se cambia de zona (D92).
@@ -2872,6 +2872,15 @@ Las demás quedan como de serie.
 - Porqué: lo pidió el usuario. Con los minijuegos, el primer menú ya tenía cinco botones.
 - Escape, el botón de volver del mando y «Volver» dan un solo paso atrás: de una lista a los ajustes, y de ahí al menú. Se queda elegido de donde se viene.
 
+**D291. «Salir» en la pausa lleva al menú de inicio, sin preguntar.** Vale para la historia y para los minijuegos. El juego solo se cierra desde el menú de
+inicio. Cambia la D166.
+- Porqué: lo pidió el usuario para la historia, y así el botón hace lo mismo en todas las pausas.
+- La historia no se guarda, así que se pierde, igual que antes al cerrar el juego. La siguiente partida empieza de cero.
+- En los minijuegos, «Dejar la partida» sigue llevando a la preparación.
+- Se queda a negro en 0,4 s, la mitad que al empezar la partida. Lo pidió el usuario tras probarlo.
+- En la web también sale, porque ya no tiene que cerrar la página.
+- Descartado: preguntar antes si se quiere perder la partida; que en los minijuegos siguiera cerrando el juego.
+
 ### Clases
 
 ```mermaid
@@ -2895,6 +2904,7 @@ classDiagram
     class Menu {
         <<Control>>
         +String primero
+        +bool de_inicio
         +abrir()
         +cerrar()
         +volver() bool
@@ -2932,12 +2942,13 @@ classDiagram
     Pausa --> Menu : Escape
     Panoramica --> Menu : abrir, elegido
     Panoramica --> Viaje : funde a negro
+    Menu --> Viaje : al_menu, al salir de la pausa
     Avisos *-- TeclaDeAccion : pelota, cruceta, acción, diálogo, correr
 ```
 
 - `Teclas` es la regla, sin nodos ni disco. `Controles`, siempre cargado, la aplica al juego y la guarda.
-- El menú de inicio y el de pausa son la misma escena, `Menu`, con otro texto en el primer botón. El de inicio lo abre la
-  `Panoramica`, que solo está en el claro, y el otro, `Pausa`, que está en todas las zonas.
+- El menú de inicio y el de pausa son la misma escena, `Menu`, con otro texto en el primer botón. `de_inicio` dice si «Salir» cierra el juego.
+  El de inicio lo abre la `Panoramica`, que solo está en el claro, y el otro, `Pausa`, que está en todas las zonas.
 - `TeclaDeAccion` dibuja la tecla que toque: una letra, la barra del espacio o un ratón con el botón marcado. Sustituye a `tecla_letra` y
   `tecla_espacio`. Solo la de la lista tiene `si_se_repite`, el borde rojo.
 - El resto del juego no cambia: ya pregunta por acciones (`patada`, `inventario`) y no por teclas. La acción `correr` es nueva, y la cámara escucha

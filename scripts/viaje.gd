@@ -44,6 +44,11 @@ func empezar_en(escena: String, al_irse: float) -> void:
 	a_oscuras(al_irse, _cambiar_de_escena.bind(escena))
 
 
+## Al menú de inicio, que está en la escena con la que se abre el juego.
+func al_menu(al_irse: float) -> void:
+	empezar_en(ProjectSettings.get_setting("application/run/main_scene"), al_irse)
+
+
 ## Funde a negro, hace algo mientras no se ve y se aclara. Lo que se tarda en quedarse a negro.
 func a_oscuras(al_irse: float, que: Callable) -> void:
 	if _yendose:

@@ -66,4 +66,4 @@ func _quitar_partido() -> void:
 
 
 func _volver_al_menu() -> void:
-	Viaje.empezar_en(ProjectSettings.get_setting("application/run/main_scene"), al_irse)
+	Viaje.al_menu(al_irse)

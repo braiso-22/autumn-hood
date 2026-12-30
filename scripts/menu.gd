@@ -11,6 +11,10 @@ signal segundo_elegido
 @export var primero := "Seguir"
 ## Vacío si no hay segundo botón.
 @export var segundo := ""
+## En el de inicio, salir cierra el juego. En los demás, lleva al de inicio.
+@export var de_inicio := false
+## Lo que tarda en quedarse a negro al salir hacia el menú de inicio.
+@export_range(0.1, 5.0, 0.1, "suffix:s") var al_irse := 0.4
 
 @onready var _botones: Control = %Botones
 @onready var _primero: Button = %Primero
@@ -31,13 +35,13 @@ func _ready() -> void:
 	_segundo.text = segundo
 	_segundo.visible = not segundo.is_empty()
 	# Una página no puede cerrarse sola.
-	_salir.visible = not OS.has_feature("web")
+	_salir.visible = not (de_inicio and OS.has_feature("web"))
 	_primero.pressed.connect(elegido.emit)
 	_segundo.pressed.connect(segundo_elegido.emit)
 	_abrir_ajustes.pressed.connect(_ver.bind(_ajustes, _abrir_controles))
 	_abrir_controles.pressed.connect(_ver_lista.bind(_controles))
 	_abrir_sonido.pressed.connect(_ver_lista.bind(_sonido))
-	_salir.pressed.connect(func() -> void: get_tree().quit())
+	_salir.pressed.connect(_al_salir)
 	_volver.pressed.connect(volver)
 	_controles.cerrada.connect(volver)
 	_sonido.cerrada.connect(volver)
@@ -63,6 +67,13 @@ func volver() -> bool:
 	else:
 		_ver(_ajustes, _abrir_sonido if _sonido.visible else _abrir_controles)
 	return true
+
+
+func _al_salir() -> void:
+	if de_inicio:
+		get_tree().quit()
+	else:
+		Viaje.al_menu(al_irse)
 
 
 ## Solo esa parte, con ese botón elegido.
