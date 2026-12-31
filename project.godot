@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Autumn Hood"
-config/version="0.7.1"
+config/version="0.7.2"
 run/main_scene="res://escenas/claro.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.png"
