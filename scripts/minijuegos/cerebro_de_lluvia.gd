@@ -22,7 +22,7 @@ func _init(yo: Concursante, nivel: AjustesNpc, juego: Lluvia) -> void:
 
 
 func _pensar() -> void:
-	var bombas := _juego.bombas().filter(func(b: BombaConDueno) -> bool: return b.viva() and _hace_caso(b, _nivel.ve_caer))
+	var bombas := _juego.bombas().filter(func(b: ProyectilConDueno) -> bool: return b.viva() and _hace_caso(b, _nivel.ve_caer))
 	_peligro = _riesgo(_aqui(), bombas) > 0.0
 	_patada_a = null
 	if _peligro:
@@ -52,7 +52,7 @@ func _actuar(_delta: float) -> void:
 ## Lo metido que está en alguna explosión, de 0 a 1 por cada una.
 func _riesgo(punto: Vector2, bombas: Array) -> float:
 	var total := 0.0
-	for bomba: BombaConDueno in bombas:
+	for bomba: ProyectilConDueno in bombas:
 		var alcance := bomba.radio() + HOLGURA_DE_LA_BOMBA
 		total += maxf(1.0 - punto.distance_to(_plano(bomba.cae_en())) / alcance, 0.0)
 	return total

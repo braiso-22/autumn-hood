@@ -8,6 +8,10 @@ signal punto(bando: int, autor: Concursante, noticia: String)
 signal novedad(noticia: String)
 
 @export var ajustes_de_la_patada: AjustesPatada
+## Cómo se mueven todos. Vacío si se mueven como siempre.
+@export var ajustes_del_jugador: AjustesJugador
+## Con sus dos partes, la tranquila y la rápida. Vacía si suena la de siempre.
+@export var musica: AudioStreamInteractive
 ## Tras cada punto se para, se celebra y se vuelve a colocar todo el mundo.
 @export var saca_tras_el_punto := false
 ## Lo que se ve al preparar la partida, por el suelo.

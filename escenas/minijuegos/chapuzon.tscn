@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/chapuzon.gd" id="chapuzon"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/chapuzon.wav" id="ruido"]
+
+[sub_resource type="StandardMaterial3D" id="agua"]
+albedo_color = Color(0.7, 0.88, 1, 1)
+roughness = 0.1
+emission_enabled = true
+emission = Color(0.15, 0.3, 0.45, 1)
+
+[sub_resource type="SphereMesh" id="gota"]
+material = SubResource("agua")
+radius = 0.07
+height = 0.16
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="espuma"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.8, 0.93, 1, 0.8)
+
+[sub_resource type="TorusMesh" id="aro"]
+inner_radius = 0.42
+outer_radius = 0.5
+rings = 32
+ring_segments = 6
+
+[node name="Chapuzon" type="Node3D" node_paths=PackedStringArray("gotas", "ruido", "onda")]
+script = ExtResource("chapuzon")
+gotas = NodePath("Gotas")
+ruido = NodePath("Ruido")
+onda = NodePath("Onda")
+
+[node name="Gotas" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 48
+lifetime = 1.0
+one_shot = true
+explosiveness = 0.95
+mesh = SubResource("gota")
+emission_shape = 1
+emission_sphere_radius = 0.3
+direction = Vector3(0, 1, 0)
+spread = 32.0
+initial_velocity_min = 2.5
+initial_velocity_max = 6.5
+scale_amount_min = 0.4
+scale_amount_max = 1.3
+
+[node name="Ruido" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("ruido")
+unit_size = 18.0
+bus = &"Golpes"
+
+[node name="Onda" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+material_override = SubResource("espuma")
+cast_shadow = 0
+mesh = SubResource("aro")

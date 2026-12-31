@@ -4,9 +4,11 @@ extends JuegoConBombas
 ## para nadie.
 
 ## Bombas a la vez por cada personaje, redondeando hacia arriba.
-@export_range(0.1, 2.0, 0.05) var por_cabeza := 0.6
+@export_range(0.1, 2.0, 0.05) var por_cabeza := 1.5
+## Las que hay aunque jueguen pocos.
+@export_range(1, 12) var al_menos := 5
 ## Lo que tarda en caer otra desde que falta una: mínimo y máximo, en segundos.
-@export var otra := Vector2(0.4, 1.4)
+@export var otra := Vector2(0.1, 0.5)
 ## No caen más cerca que esto de nadie ni de otra bomba, si se puede.
 @export_range(0.0, 5.0, 0.1, "suffix:m") var aparte := 1.8
 ## Lo que lanza a quien le da, hacia atrás y hacia arriba.
@@ -15,7 +17,7 @@ extends JuegoConBombas
 
 func empezar() -> void:
 	super()
-	for i in ceili(concursantes.size() * por_cabeza):
+	for i in maxi(ceili(concursantes.size() * por_cabeza), al_menos):
 		_soltar()
 
 
@@ -28,7 +30,7 @@ func _soltar() -> void:
 		return
 	var nueva := _tirar(_sitio_libre())
 	nueva.gastado.connect(_reponer)
-	(nueva.get_node(^"Dueno") as BombaConDueno).alcanza.connect(_al_alcanzar)
+	(nueva.get_node(^"Dueno") as ProyectilConDueno).alcanza.connect(_al_alcanzar)
 
 
 func _reponer() -> void:
@@ -50,7 +52,7 @@ func _sitio_libre() -> Vector3:
 func _al_patear(objetivo: Golpeable, quien: Concursante) -> void:
 	super(objetivo, quien)
 	if objetivo.get_parent() is Proyectil:
-		(objetivo.get_parent().get_node(^"Dueno") as BombaConDueno).poner(quien)
+		(objetivo.get_parent().get_node(^"Dueno") as ProyectilConDueno).poner(quien)
 
 
 func _al_alcanzar(victima: Concursante, autor: Concursante, rumbo: Vector3) -> void:

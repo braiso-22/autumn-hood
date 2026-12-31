@@ -4162,11 +4162,13 @@ una patada que rompe algo o aparecer en otro sitio la borran (`olvidar`).
 
 Intenciones: [0055](intenciones/0055-minijuegos-en-local.md), [0057](intenciones/0057-ver-jugar-a-los-npc.md),
 [0059](intenciones/0059-bombas-que-explotan-solas.md), [0060](intenciones/0060-lluvia-de-bombas.md),
-[0063](intenciones/0063-flecha-de-la-patada.md) y [0064](intenciones/0064-lluvia-en-solitario.md). Estado: implementado y probado por el usuario, a quien le gusta. Se sigue iterando.
+[0063](intenciones/0063-flecha-de-la-patada.md), [0064](intenciones/0064-lluvia-en-solitario.md) y
+[0070](intenciones/0070-minijuego-sobre-hielo.md). Estado: implementado y probado por el usuario, a quien le gusta. Se sigue iterando.
 Él pidió los dos juegos, que valgan para una a cuatro personas con NPC y que los equipos se distingan por color y forma. Todo lo demás lo eligió Claude,
 y no se ha repasado punto por punto.
 
-Desde el menú de inicio, «Minijuegos» lleva a una pantalla donde se elige a qué se juega y con quién. Hay fútbol, un pilla pilla con bombas y una lluvia de bombas.
+Desde el menú de inicio, «Minijuegos» lleva a una pantalla donde se elige a qué se juega y con quién. Hay fútbol, un pilla pilla con bombas, una lluvia
+de bombas y una batalla en el hielo.
 
 ### Decisiones
 
@@ -4201,6 +4203,8 @@ Desde el menú de inicio, «Minijuegos» lleva a una pantalla donde se elige a q
 **D261. En las bombas, el punto es de quien la patea, si le da a un rival antes de que se frene.** Mientras va deprisa lleva encima su distintivo.
 - Porqué: se ve de quién es y de cuál hay que apartarse. Una bomba parada no hace nada, y se puede pasar por su lado.
 - A los de tu equipo no les hace nada.
+- Hay bomba y media por personaje, cinco como mínimo, y la que falta se repone en medio segundo como mucho. Lo pidió el usuario: con menos de
+  una por cabeza caían muy pocas y muy de vez en cuando.
 - Quien la recibe sale volando y está a salvo 2,2 segundos, el tiempo de levantarse.
 
 **D273. Una bomba que a los 8 segundos de caer no le ha dado a nadie explota sola y empuja a quien esté a menos de 2,4 metros.** Los dos últimos
@@ -4378,9 +4382,9 @@ classDiagram
     Cerebro <|-- CerebroDeFutbol
     Cerebro <|-- CerebroDeBombas
     Cerebro <|-- CerebroDeLluvia
-    JuegoConBombas o-- BombaConDueno
-    BombaConDueno --> Proyectil : la bomba del gigante
-    BombaConDueno --> CuentaAtras
+    JuegoConBombas o-- ProyectilConDueno
+    ProyectilConDueno --> Proyectil : la bomba del gigante
+    ProyectilConDueno --> CuentaAtras : solo las bombas
     CuentaAtras --> Proyectil : la rompe
     JuegoConBombas --> CuentaAtras : oye estalla
 ```
@@ -4390,11 +4394,116 @@ classDiagram
 - `Aparato` copia las acciones del juego con su nombre detrás, como `correr@2_1`, cada una solo con los eventos de su mando. Se quitan al acabar.
 - `Juego` tiene una subclase por juego, y no datos, porque lo que cambia son las reglas. El reloj, el marcador y las pantallas son de `Encuentro`, así
   que otro juego sería una escena con su campo, su `Juego` y su `Cerebro`.
+- `ProyectilConDueno` se llamaba `BombaConDueno`. Vale igual para las bolas de nieve, que no llevan `CuentaAtras`.
 - `JuegoConBombas` tiene lo que comparten el pilla pilla y la lluvia: cómo caen, a quién empujan y las patadas. El campo es la misma escena, `claro`.
 - Cada `Juego` crea su marcador. En `MarcadorDeVidas` los puntos son vidas, y el resto del encuentro no nota la diferencia.
 - `Partida` y `Marcador` no saben de nodos ni de pantallas.
 - Para la historia se añade poco: `Patada` avisa de a qué da y puede tener intocables, `Proyectil` se puede romper desde fuera, y `Menu` admite un
   segundo botón, que la pausa usa para «Dejar la partida».
+
+### Batalla en el hielo
+
+Intención: [0070](intenciones/0070-minijuego-sobre-hielo.md). Lo que pidió el usuario: hielo rodeado de agua, resbalar un poco, bolas de nieve que
+congelan, empujar a los congelados, quien cae pierde y los demás siguen, y la música de siempre con cascabeles. Las decisiones D356 a D358 las eligió
+entre varias opciones el 2026-12-31. Los números son provisionales.
+
+**D356. Las bolas de nieve caen del cielo, se quedan en el hielo y se lanzan de una patada.** A quien le da la de un rival se queda congelado 2,2
+segundos.
+- Porqué: son los controles de siempre, con la flecha (D289), y hay que ir a por ellas.
+- También congela la que cae encima de alguien, que por algo avisa su sombra.
+- Congelado no lo congela otra, y al soltarse está a salvo 1,8 segundos, para que nadie se quede atrapado.
+- Descartado: que cada uno lance las suyas, que pide un control y una animación nuevos; que solo haya que esquivarlas, que ya es la lluvia.
+
+**D357. A un congelado se lo empuja andando contra él, y de una patada sale disparado.** Los de su equipo también pueden, pero solo con el cuerpo.
+- Porqué: con el cuerpo es lento y hay que arrimarse al borde; la patada es rápida, pero hay que apuntar.
+- De una patada resbala mucho: 6 metros con una floja, y con un castañazo cruza la pista. Lo pidió el usuario tras ver la primera versión, en la que
+  la floja lo movía uno. Mientras siga deslizándose, el bloque no se rompe, salvo que el de dentro forcejee (D362).
+- Cada patada resquebraja el bloque y lo suelta 0,7 segundos antes, para que no se le pueda tener encerrado a patadas.
+- Si choca con otro congelado, le pasa el empujón. Quien no está congelado lo para.
+- A quien no está congelado, la patada solo lo cansa (D262).
+
+**D362. Quien está congelado se suelta antes si aporrea la patada: en la mitad de tiempo, 1,1 segundos en vez de 2,2.** El bloque se va llenando de
+rajas, y al final se rompe.
+- Porqué: lo pidió el usuario. Así hay algo que hacer mientras se está dentro.
+- Cada pulsación dobla durante 0,3 segundos lo deprisa que se va el hielo. Pulsando seguido se llega justo a la mitad, y más rápido no baja de ahí, para
+  que no gane quien tenga mejor dedo ni quien use un botón turbo.
+- También vale mientras se resbala: de una patada floja se para a los 3 metros en vez de a los 6.
+- Las rajas salen aunque no se pulse nada, más despacio, y así los demás ven lo que le queda.
+- Los NPC también forcejean, más cuanto mejor es su nivel.
+
+**D358. El hielo se va rompiendo del borde hacia dentro, y al final no queda nada.** Cada trozo se agrieta y tiembla 2 segundos antes de hundirse.
+- Porqué: así siempre se acaba, en un minuto como mucho, y cada vez hay que jugar más juntos.
+- La música se acelera cuando queda menos de la mitad.
+- Descartado: que cayeran cada vez más bolas, que no obliga a acabar.
+
+**D359. Quien cae al agua se queda fuera a la primera, y gana el último bando en pie.** Es el `MarcadorDeVidas` de la lluvia, con una vida.
+- Si los últimos caen en el mismo instante, gana el que menos se había hundido: siempre tiene que ganar alguien.
+- Con la partida acabada ya no se pierde: a quien gana y se cae, el agua lo devuelve al hielo, y si ya no queda, reflota una placa.
+
+**D360. Resbalar es otro `AjustesJugador`, no otro personaje.** Con `patina`, la velocidad se acerca poco a poco a la que se pide, también esprintando.
+- Porqué: andando se tarda 0,9 metros en parar y esprintando 2,6. Se nota, pero se controla.
+- Cada `Juego` puede traer los suyos y su música. Si no trae, los de siempre.
+
+**D361. La música del hielo es la de los minijuegos con otros instrumentos:** campanas en la melodía y cascabeles donde había madera y maraca. El
+ritmo, las notas y los tambores son los mismos.
+- Porqué: lo pidió el usuario, para que suene a Navidad. Al principio eran los cascabeles encima de la de siempre, con su madera.
+- Sale del mismo guion que las demás, `fuentes/sonidos/musica_de_pelea.py`.
+
+```mermaid
+classDiagram
+    class Hielo {
+        <<Node3D>>
+        las reglas
+    }
+    class Pista {
+        <<Node3D>>
+        +hay_hielo(punto) bool
+        +aguanta(punto) bool
+        +agua_mas_cercana(punto) Vector2
+        +agrietar(cuantas)
+    }
+    class Placa {
+        <<StaticBody3D>>
+        entera, agrietada o hundida
+        +agrietar(aviso)
+    }
+    class BloqueDeHielo {
+        <<Node3D>>
+        +encerrar(segundos)
+        +resquebrajar(segundos)
+    }
+    class ProyectilConDueno {
+        <<Node>>
+        antes, BombaConDueno
+    }
+    Juego <|-- Hielo
+    Cerebro <|-- CerebroDeHielo
+    Hielo *-- Pista
+    Pista *-- Placa
+    Hielo *-- BloqueDeHielo : uno por concursante
+    Hielo o-- ProyectilConDueno : las bolas de nieve
+    Hielo --> MarcadorDeVidas
+    BloqueDeHielo --> Jugador : lo congela y lo suelta
+    CerebroDeHielo --> Pista : por dónde puede andar
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> Suelto
+    Suelto --> Congelado : le da una bola de nieve
+    Congelado --> Congelado : lo empujan y se desliza
+    Congelado --> ASalvo : pasan 2,2 s, o la mitad si forcejea
+    ASalvo --> Suelto : pasan 1,8 s
+    Suelto --> Fuera : cae al agua
+    ASalvo --> Fuera : cae al agua
+    Congelado --> Fuera : cae al agua
+    Fuera --> [*]
+```
+
+- Simulando a NPC, con cuatro o más dura de media entre 30 y 40 segundos. De dos en dos, unos diez.
+- La pista se hace al empezar, con hexágonos deformados que encajan entre sí. Cada partida se rompe de otra manera.
+- Los NPC no pisan lo que se está agrietando las mismas veces que ven caer una bomba, según su nivel, y a los congelados los llevan hacia el agua que
+  tengan más cerca.
 
 ### Un punto con una bomba
 
@@ -4403,7 +4512,7 @@ sequenceDiagram
     actor A as J1
     participant P as Patada
     participant B as Bombas
-    participant D as BombaConDueno
+    participant D as ProyectilConDueno
     participant V as Concursante rival
     participant E as Encuentro
     A->>P: patea

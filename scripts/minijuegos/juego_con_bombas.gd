@@ -37,11 +37,11 @@ func colocar() -> void:
 func parar() -> void:
 	super()
 	for cada in bombas():
-		cada.bomba.desaparecer()
+		cada.proyectil.desaparecer()
 
 
-func bombas() -> Array[BombaConDueno]:
-	var suyas: Array[BombaConDueno] = []
+func bombas() -> Array[ProyectilConDueno]:
+	var suyas: Array[ProyectilConDueno] = []
 	for suelta in caen_en.get_children():
 		if not suelta.is_queued_for_deletion():
 			suyas.append(suelta.get_node(^"Dueno"))

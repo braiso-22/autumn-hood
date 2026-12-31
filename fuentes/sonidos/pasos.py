@@ -1,4 +1,4 @@
-# Genera los pasos de un suelo: python3 fuentes/sonidos/pasos.py carpeta_de_salida hierba|arena|madera
+# Genera los pasos de un suelo: python3 fuentes/sonidos/pasos.py carpeta_de_salida hierba|arena|nieve|madera
 # Solo soplos de ruido que entran y salen despacio. Sin chasquidos (suenan a madera) ni golpes con tono (suenan a plastico), salvo en la madera, que retumba
 import sys, wave
 import numpy as np
@@ -7,6 +7,7 @@ FS=44100; VARIANTES=6
 # grave y agudo: limites del roce en Hz; entra y sale: segundos; mullido: peso del apoyo blando; vuelta: roce al levantar el pie; hasta: segundo en el que ya no se oye; claro: lo que devuelven los arboles de alrededor, con eco en dB por debajo del paso
 SUELOS={'hierba':dict(grave=750,agudo=7500,entra=.052,sale=.085,mullido=.10,vuelta=.45,nivel=.035,hasta=.25,claro=dict(tarda=.040,dura=.60,agudo=3200,eco=-8)),  # hierba alta y suave, casi solo aire, en un claro
         'arena':dict(grave=500,agudo=3200,entra=.028,sale=.060,mullido=.55,vuelta=.35,nivel=.035,hasta=.25,claro=dict(tarda=.040,dura=.60,agudo=3200,eco=-8)),  # roce mas seco, con algo de apoyo
+        'nieve':dict(grave=900,agudo=6200,entra=.016,sale=.046,mullido=.40,vuelta=.62,nivel=.035,hasta=.25,claro=dict(tarda=.040,dura=.60,agudo=3200,eco=-10)),  # nieve fina sobre el hielo: cruje al apretarla y otra vez al soltarla
         'madera':dict(grave=300,agudo=1900,entra=.012,sale=.040,mullido=.9,vuelta=.22,nivel=.035,hasta=.30,claro=None,tabla=1.5)}  # suela blanda en tablas huecas, bajo techo
 def rosa(azar,n): # ruido con menos agudos, mas natural que el blanco
     F=np.fft.rfft(azar.standard_normal(n)); f=np.fft.rfftfreq(n,1/FS); return np.fft.irfft(F/np.sqrt(np.maximum(f,40)),n)

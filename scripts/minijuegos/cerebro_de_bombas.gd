@@ -6,17 +6,13 @@ extends Cerebro
 ## A más distancia que esta no acierta: primero acerca la bomba.
 const TIRO := 7.5
 const AL_LADO := 1.0
-## Lo que mira hacia delante para ver si una bomba le va a dar, en segundos.
-const LA_VE_VENIR := 0.7
 ## Lo lejos que se queda de una que va a explotar.
 const LEJOS := 3.0
 
 var _juego: Bombas
-var _bomba: BombaConDueno
+var _bomba: ProyectilConDueno
 var _victima: Concursante
 var _patada_a: Concursante
-## La que ya ha decidido si esquiva o no.
-var _vista: BombaConDueno
 var _huye := Vector2.ZERO
 
 
@@ -26,12 +22,12 @@ func _init(yo: Concursante, nivel: AjustesNpc, juego: Bombas) -> void:
 
 
 func _pensar() -> void:
-	_mirar_si_le_viene_una()
+	_huye = _esquivar(_juego.bombas())
 	_mirar_si_explota_una()
 	var rivales := _juego.concursantes.filter(func(c: Concursante) -> bool: return c.es_rival(_yo) and not c.a_salvo())
 	_patada_a = null
 	for rival: Concursante in rivales:
-		if _hasta(rival) < AL_LADO and not rival.jugador.aguante.cansado() and randf() < _nivel.malas_pulgas:
+		if _hasta_el(rival) < AL_LADO and not rival.jugador.aguante.cansado() and randf() < _nivel.malas_pulgas:
 			_patada_a = rival
 	_bomba = null
 	_victima = null
@@ -54,7 +50,7 @@ func _actuar(delta: float) -> void:
 	if not _huye.is_zero_approx():
 		_ir(_aqui() + _huye * 2.0, true)
 		return
-	if _patada_a and _hasta(_patada_a) < ALCANCE and _para_patear <= 0.0:
+	if _patada_a and _hasta_el(_patada_a) < ALCANCE and _para_patear <= 0.0:
 		_patear(false)
 		_patada_a = null
 		return
@@ -71,29 +67,7 @@ func _actuar(delta: float) -> void:
 	_separarse(_juego.concursantes)
 
 
-## De cada bomba decide una sola vez si la esquiva: si no, a fuerza de mirar acabaría esquivándolas todas.
-func _mirar_si_le_viene_una() -> void:
-	_huye = Vector2.ZERO
-	for bomba in _juego.bombas():
-		if not bomba.peligrosa_para(_yo):
-			continue
-		var hacia := _aqui() - _plano(bomba.sitio())
-		var velocidad := _plano(bomba.velocidad())
-		var rumbo := velocidad.normalized()
-		var cerca := hacia.dot(rumbo)
-		if cerca < 0.0 or cerca > velocidad.length() * LA_VE_VENIR or absf(hacia.dot(rumbo.orthogonal())) > 0.8:
-			continue
-		if bomba == _vista:
-			continue
-		_vista = bomba
-		if randf() < _nivel.esquiva:
-			var lado := rumbo.orthogonal()
-			_huye = lado if hacia.dot(lado) >= 0.0 else -lado
-			# Lo que tarda en pasar.
-			_para_pensar = 0.35
-
-
-## Lo mismo con las que van a explotar.
+## Una sola vez por bomba, como con las que le vienen.
 func _mirar_si_explota_una() -> void:
 	if not _huye.is_zero_approx():
 		return
@@ -102,7 +76,3 @@ func _mirar_si_explota_una() -> void:
 		if bomba.a_punto() and hacia.length() < LEJOS and _hace_caso(bomba, _nivel.esquiva):
 			_huye = Vector2.RIGHT.rotated(randf() * TAU) if hacia.is_zero_approx() else hacia.normalized()
 			return
-
-
-func _hasta(quien: Concursante) -> float:
-	return _aqui().distance_to(_plano(quien.sitio()))

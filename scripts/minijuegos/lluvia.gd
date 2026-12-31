@@ -63,7 +63,7 @@ func _nuevo_cerebro(quien: Concursante, nivel: AjustesNpc) -> Cerebro:
 
 ## Donde más lejos queden las que ya hay, para que entre todas ocupen el claro y no se amontonen. Si va a por alguien, lo mismo, pero cerca de él.
 func _donde() -> Vector3:
-	var ocupados := bombas().filter(func(b: BombaConDueno) -> bool: return b.viva()).map(func(b: BombaConDueno) -> Vector3: return b.cae_en())
+	var ocupados := bombas().filter(func(b: ProyectilConDueno) -> bool: return b.viva()).map(func(b: ProyectilConDueno) -> Vector3: return b.cae_en())
 	var victima: Concursante = null
 	if randf() < punteria:
 		victima = concursantes.filter(func(c: Concursante) -> bool: return not c.fuera()).pick_random()

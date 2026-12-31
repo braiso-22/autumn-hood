@@ -2,7 +2,7 @@ class_name Partida
 extends RefCounted
 ## Reglas de lo que se puede jugar y con quién: hasta cuatro personas, o ninguna, y NPC para completar. No sabe nada de nodos, de pantallas ni del disco.
 
-enum Cual { FUTBOL, BOMBAS, LLUVIA }
+enum Cual { FUTBOL, BOMBAS, LLUVIA, HIELO }
 
 const PERSONAS := 4
 const EN_TOTAL := 6
@@ -11,7 +11,7 @@ const EQUIPOS := 2
 const DE_SERIE := 4
 
 var cual := Cual.FUTBOL
-## Vale para los dos juegos de bombas. El fútbol va siempre por equipos.
+## Vale para todos menos el fútbol. Ese va siempre por equipos.
 var bombas_por_equipos := false
 var minutos := 2
 var nivel := 1
@@ -70,7 +70,7 @@ func jugar_en_solitario(solo: bool) -> void:
 
 ## Si no, se juega hasta que solo quede un bando.
 func a_tiempo() -> bool:
-	return cual != Cual.LLUVIA
+	return cual != Cual.LLUVIA and cual != Cual.HIELO
 
 
 ## Ocupa el sitio de un NPC, si hay alguno, y va al equipo con menos personas. Null si no cabe o ese aparato ya está.

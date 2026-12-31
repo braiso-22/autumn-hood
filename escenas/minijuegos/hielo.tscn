@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/hielo.gd" id="juego"]
+[ext_resource type="Script" path="res://scripts/minijuegos/pista.gd" id="pista"]
+[ext_resource type="Script" path="res://scripts/terreno.gd" id="terreno"]
+[ext_resource type="PackedScene" path="res://escenas/minijuegos/lago.tscn" id="lago"]
+[ext_resource type="PackedScene" path="res://escenas/minijuegos/bola_de_nieve.tscn" id="bola"]
+[ext_resource type="PackedScene" path="res://escenas/minijuegos/bloque_de_hielo.tscn" id="bloque"]
+[ext_resource type="PackedScene" path="res://escenas/minijuegos/chapuzon.tscn" id="chapuzon"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/patada_nieve.tres" id="patada"]
+[ext_resource type="Resource" path="res://configuracion/minijuegos/jugador_en_hielo.tres" id="jugador"]
+[ext_resource type="AudioStream" path="res://configuracion/musica_navidad.tres" id="musica"]
+[ext_resource type="Material" path="res://materiales/hielo/pista.tres" id="hielo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/hielo_cruje.wav" id="crujido"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/pasos_nieve.tres" id="pasos"]
+
+[sub_resource type="BoxShape3D" id="terreno"]
+size = Vector3(30, 1, 24)
+
+[node name="Hielo" type="Node3D" node_paths=PackedStringArray("pista", "caen_en")]
+script = ExtResource("juego")
+pista = NodePath("Pista")
+bola = ExtResource("bola")
+bloque = ExtResource("bloque")
+chapuzon = ExtResource("chapuzon")
+caen_en = NodePath("CaenEn")
+ajustes_de_la_patada = ExtResource("patada")
+ajustes_del_jugador = ExtResource("jugador")
+musica = ExtResource("musica")
+vista_general = Rect2(-10.6, -7, 21.2, 14)
+
+[node name="Lago" parent="." instance=ExtResource("lago")]
+
+[node name="Pista" type="Node3D" parent="."]
+script = ExtResource("pista")
+pintura = ExtResource("hielo")
+crujido = ExtResource("crujido")
+
+[node name="Pasos" type="Area3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("terreno")
+pasos = ExtResource("pasos")
+
+[node name="Zona" type="CollisionShape3D" parent="Pasos"]
+shape = SubResource("terreno")
+
+[node name="CaenEn" type="Node3D" parent="."]

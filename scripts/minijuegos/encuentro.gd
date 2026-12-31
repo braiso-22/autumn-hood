@@ -71,6 +71,8 @@ func preparar(juego: Juego, partida: Partida, camara: CamaraDeGrupo) -> void:
 	_camara = camara
 	for quien in partida.todos():
 		_concursantes.append(_nuevo(quien))
+	if juego.musica:
+		_musica.stream = juego.musica
 	_juego.preparar(_concursantes, ajustes.niveles[partida.nivel])
 	_juego.punto.connect(_al_puntuar)
 	_juego.novedad.connect(_al_cambiar_algo)
@@ -118,6 +120,9 @@ func _process(delta: float) -> void:
 
 func _nuevo(quien: Participante) -> Concursante:
 	var nuevo: Concursante = concursante.instantiate()
+	if _juego.ajustes_del_jugador:
+		# Antes de que entre: al entrar los reparte entre sus piezas.
+		nuevo.jugador.ajustes = _juego.ajustes_del_jugador
 	_juego.add_child(nuevo)
 	nuevo.preparar(quien, _juego.ajustes_de_la_patada)
 	var suya: Etiqueta = etiqueta.instantiate()

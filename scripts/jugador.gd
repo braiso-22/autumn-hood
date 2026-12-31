@@ -10,6 +10,8 @@ signal esprinta
 signal encontrado(objeto: Objeto)
 ## Lo han tirado de culo. No avisa si ya estaba en el suelo.
 signal derribado
+## Congelado, ha pulsado la patada.
+signal forcejea
 ## Ha terminado la animación que le habían puesto. Las que se repiten no terminan.
 signal actuacion_acabada
 
@@ -46,6 +48,8 @@ var _tiempo_caminando := 0.0
 var _pulsa_para_esprintar := false
 ## Hablando, leyendo o llamando a una puerta: no se mueve ni puede usar nada.
 var _ocupado := false
+## Dentro de un bloque de hielo: no puede nada, pero se desliza si lo empujan.
+var _congelado := false
 ## La animación que lleva puesta mientras está ocupado. Vacía si no lleva ninguna en concreto.
 var _actuacion := &""
 var _parado := true
@@ -134,6 +138,8 @@ func pulsar_correr() -> void:
 
 
 func patear() -> void:
+	if _congelado and not _ocupado:
+		forcejea.emit()
 	if not _no_puede_nada():
 		_dar_patada()
 
@@ -314,13 +320,37 @@ func derribar(empujon: Vector3) -> void:
 		derribado.emit()
 
 
+## Se queda tieso como estaba, y se desliza con la velocidad que llevara.
+func congelar() -> void:
+	_congelado = true
+	_pulsa_para_esprintar = false
+	_patada.cancelar()
+	_resbalon.olvidar()
+	_animacion.pause()
+
+
+func descongelar() -> void:
+	_congelado = false
+
+
+func congelado() -> bool:
+	return _congelado
+
+
+## Al menos a esa velocidad hacia ahí, por el suelo. Lo que ya llevara de más, o hacia otro lado, lo conserva.
+func empujar(velocidad: Vector3) -> void:
+	var rumbo := velocidad.normalized()
+	velocity += rumbo * maxf(velocidad.length() - velocity.dot(rumbo), 0.0)
+	_resbalon.olvidar()
+
+
 func _al_acabar_una_animacion(cual: StringName) -> void:
 	if cual == _actuacion:
 		actuacion_acabada.emit()
 
 
 func _no_puede_nada() -> bool:
-	return _ocupado or _derribo.en_el_suelo()
+	return _ocupado or _congelado or _derribo.en_el_suelo()
 
 
 ## No cambia al primer paso: ni un tropiezo corta la carrera, ni arrimarse del todo a la pared cuenta como avanzar.
@@ -355,14 +385,16 @@ func _velocidad_en_el_suelo(entrada: Vector2, delta: float) -> Vector2:
 	var actual := _resbalon.de_partida()
 	if _derribo.en_el_suelo():
 		return actual.move_toward(Vector2.ZERO, ajustes.derribo_roce * delta)
+	if _congelado:
+		return actual.move_toward(Vector2.ZERO, ajustes.congelado_roce * delta)
+	if ajustes.patina:
+		return _patinar(actual, entrada, delta)
 	if aguante.esprintando():
 		# Gira sin perder velocidad, para que a tanta rapidez no derrape.
 		return entrada.normalized() * move_toward(actual.length(), ajustes.sprint_velocidad, ajustes.sprint_aceleracion * delta)
 	# Al acabar el sprint se vuelve de golpe a la velocidad normal, sin patinar.
 	actual = actual.limit_length(ajustes.velocidad * ajustes.aumento_al_correr)
-	var transicion := maxf(ajustes.transicion_a_correr, 0.001)
-	var carrera := smoothstep(0.0, 1.0, (_tiempo_caminando - ajustes.tiempo_hasta_correr) / transicion)
-	var maxima := ajustes.velocidad * lerpf(1.0, ajustes.aumento_al_correr, carrera)
+	var maxima := _maxima_sin_esprintar()
 	if entrada.is_zero_approx():
 		return actual.move_toward(Vector2.ZERO, ajustes.agarre * delta)
 	# Lo que ya lleva hacia donde se pulsa se conserva; lo que va de lado se corta enseguida para no derrapar.
@@ -371,6 +403,22 @@ func _velocidad_en_el_suelo(entrada: Vector2, delta: float) -> Vector2:
 	var de_lado := actual - rumbo * de_frente
 	var empuje := ajustes.agarre if de_frente < 0.0 else ajustes.aceleracion
 	return rumbo * move_toward(de_frente, entrada.length() * maxima, empuje * delta) + de_lado.move_toward(Vector2.ZERO, ajustes.agarre * delta)
+
+
+## Lo que anda, o corre si ya lleva un rato andando.
+func _maxima_sin_esprintar() -> float:
+	var transicion := maxf(ajustes.transicion_a_correr, 0.001)
+	var carrera := smoothstep(0.0, 1.0, (_tiempo_caminando - ajustes.tiempo_hasta_correr) / transicion)
+	return ajustes.velocidad * lerpf(1.0, ajustes.aumento_al_correr, carrera)
+
+
+## Lo que ya lleva cuesta quitárselo, vaya hacia donde vaya.
+func _patinar(actual: Vector2, entrada: Vector2, delta: float) -> Vector2:
+	if entrada.is_zero_approx():
+		return actual.move_toward(Vector2.ZERO, ajustes.agarre * delta)
+	if aguante.esprintando():
+		return actual.move_toward(entrada.normalized() * ajustes.sprint_velocidad, ajustes.sprint_aceleracion * delta)
+	return actual.move_toward(entrada.normalized() * entrada.length() * _maxima_sin_esprintar(), ajustes.aceleracion * delta)
 
 
 func _frenar(plano: Vector2) -> Vector2:
@@ -410,6 +458,8 @@ func _lo_que_mira(entrada: Vector2) -> Golpeable:
 
 
 func _animar() -> void:
+	if _congelado:
+		return
 	var rapidez := _rapidez()
 	if _derribo.en_el_suelo():
 		var velocidad := _animacion.get_animation(&"derribo").length * (1.0 - _derribo_desde) / ajustes.derribo_en_el_suelo

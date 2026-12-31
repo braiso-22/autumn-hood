@@ -6,6 +6,8 @@ extends RigidBody3D
 
 ## Ya no está: ha dado, ha explotado o se ha quedado sin usar.
 signal gastado
+## Ha pillado a alguien debajo.
+signal cae_encima(jugador: Jugador)
 
 ## Más despacio que esto ya no hace daño.
 const RAPIDEZ_MINIMA := 1.5
@@ -19,6 +21,8 @@ const ALTURA_DE_LA_SOMBRA := 0.12
 @export_range(0.0, 120.0, 0.5, "suffix:s") var dura := 11.0
 ## Lo que aguanta desde la última patada.
 @export_range(0.0, 30.0, 0.5, "suffix:s") var dura_pateada := 4.0
+## Tira a quien pille debajo. Si no, solo avisa.
+@export var tira := true
 ## Al caer encima del personaje, lo que lo manda hacia atrás y hacia arriba.
 @export var empujon := Vector2(4.5, 1.5)
 @export var modelo: Node3D
@@ -98,6 +102,9 @@ func _al_chocar(con: Node) -> void:
 
 
 func _caerle_encima(jugador: Jugador) -> void:
+	cae_encima.emit(jugador)
+	if not tira:
+		return
 	var hacia := jugador.global_position - global_position
 	hacia.y = 0.0
 	var rumbo := Vector3.BACK.rotated(Vector3.UP, randf() * TAU) if hacia.is_zero_approx() else hacia.normalized()

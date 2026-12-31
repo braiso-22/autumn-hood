@@ -74,8 +74,9 @@ func sitio() -> Vector3:
 	return jugador.global_position
 
 
+## Congelado también: no se le puede volver a dar.
 func a_salvo() -> bool:
-	return _a_salvo > 0.0
+	return _a_salvo > 0.0 or jugador.congelado()
 
 
 func fuera() -> bool:

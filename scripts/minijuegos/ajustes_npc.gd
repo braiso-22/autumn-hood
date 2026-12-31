@@ -17,6 +17,8 @@ extends Resource
 @export var descanso := Vector2(0.3, 0.6)
 ## Lo que aguanta buscando el sitio bueno antes de patear como sea.
 @export_range(0.1, 10.0, 0.1, "suffix:s") var paciencia := 1.6
+## Lo que aporrea la patada cuando lo congelan, en pulsaciones por segundo.
+@export_range(0.0, 10.0, 0.1) var forcejeo := 2.5
 @export_group("Con las bombas")
 ## Las veces, de cada una, que ve venir una bomba y se aparta.
 @export_range(0.0, 1.0, 0.01) var esquiva := 0.5

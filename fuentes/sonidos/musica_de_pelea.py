@@ -1,4 +1,5 @@
 # Genera la musica de la pelea con el gigante, un bucle de cuatro compases por ronda, y el compas de ejemplo del menu: python3 fuentes/sonidos/musica_de_pelea.py carpeta_de_salida
+# Tambien la de la batalla en el hielo, navidad_*: la de los minijuegos, bosque_*, con campanas en la melodia y cascabeles en lugar de la madera y de la maraca
 # Todas llevan el mismo ritmo: negra, dos corcheas y blanca. La maraca es la de los castañitos, assets/sonidos/sonajero.wav, sin cambiarle ni el tono ni la velocidad
 # Hacen falta numpy, scipy y ffmpeg. En la importacion de cada bucle van sus pulsos por minuto (los del nombre), 16 pulsos y 4 por compas
 import os, subprocess, sys
@@ -13,6 +14,7 @@ FUERZA = 1.6  # cuanto se aprieta el volumen al final
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SONAJERO = wavfile.read(f'{AQUI}/../../assets/sonidos/sonajero.wav')[1]/32768
 azar = np.random.default_rng(7)
+azar_de_navidad = np.random.default_rng(25)  # aparte, para que las demas no cambien
 
 
 def t(s): return np.arange(int(FS*s))/FS
@@ -35,6 +37,26 @@ def palo(f):
 def marimba(f):
     x = t(.7)
     return (np.sin(2*np.pi*f*x)*np.exp(-x*7)+.35*np.sin(2*np.pi*4*f*x)*np.exp(-x*22))*np.minimum(1, x*700)
+
+
+def campana(f):  # de torre: el golpe es brillante y se apaga pronto; lo que queda sonando es el tono y su octava de abajo
+    x = t(2.2)
+    y = sum(v*np.sin(2*np.pi*f*k*x)*np.exp(-x/c) for k, v, c in ((.5, .25, .5), (1, 1, .42), (1.004, .4, .4), (1.19, .12, .25), (1.5, .15, .22), (2, .6, .3), (2.74, .3, .2), (3.76, .2, .12), (5.4, .14, .06)))
+    return y*np.minimum(1, x*1200)*np.minimum(1, (2.2-x)*8)
+
+
+def cascabel():  # una bola de laton con su bolita dentro: tonos agudos que no casan entre si
+    x = t(.34); f = azar_de_navidad.uniform(3300, 6400)
+    y = sum(v*np.sin(2*np.pi*f*k*x+azar_de_navidad.uniform(0, 6))*np.exp(-x/c) for k, v, c in ((1, 1, .085), (1.34, .55, .06), (1.83, .5, .045), (2.41, .3, .03)))
+    return y*np.minimum(1, x*1250)
+
+
+def cascabeles():  # la correa entera: muchos casi a la vez, y un rebote mas flojo al volver
+    y = np.zeros(int(.5*FS))
+    for cuantos, desde, ancho, v in ((16, 0, .022, 1), (9, .055, .03, .35)):
+        for _ in range(cuantos):
+            i = int((desde+azar_de_navidad.random()*ancho)*FS); x = cascabel(); y[i:i+x.size] += x*v*azar_de_navidad.uniform(.4, 1)
+    return filtro(y, 2200, 'high')/6
 
 
 def cuerdas(f, s):
@@ -65,11 +87,19 @@ def grabar(estilo, ppm, melodia):
         i = int(FS*n*(compas*4+pulso)); y[i:i+x.size] += x*v
     for c in range(COMPASES):
         # En el ultimo pulso, mientras suena la blanca: avisa y cae el golpe del compas siguiente.
-        pon(cascabeleo(n), c, 3, MARACA[estilo])
-        if estilo == 'bosque':
+        if estilo == 'navidad':
+            for k in range(4): pon(cascabeles(), c, 3+k/4, .5+.3*k)
+        else:
+            pon(cascabeleo(n), c, 3, MARACA[estilo])
+        if estilo in ('bosque', 'navidad'):
             for p, v in zip(RITMO, [1, .62, .72, 1.1]):
-                pon(tambor(150, 62, .5 if p == 2 else .3), c, p, v); pon(palo(780 if p in (0, 2) else 1040), c, p, .28*v)
-            for p, f in zip(RITMO, [[110, 130.8, 146.8, 110], [110, 130.8, 164.8, 155.6]][c % 2]): pon(marimba(f*2), c, p, .55); pon(marimba(f), c, p, .4)
+                pon(tambor(150, 62, .5 if p == 2 else .3), c, p, v)
+                if estilo == 'bosque': pon(palo(780 if p in (0, 2) else 1040), c, p, .28*v)
+            for p, f in zip(RITMO, [[110, 130.8, 146.8, 110], [110, 130.8, 164.8, 155.6]][c % 2]):
+                if estilo == 'bosque': pon(marimba(f*2), c, p, .55); pon(marimba(f), c, p, .4)
+                else: pon(campana(f*4), c, p, .3); pon(campana(f*8), c, p, .12)
+            if estilo == 'navidad':
+                for k in range(6): pon(cascabeles(), c, k/2, .65 if k % 2 else 1.3)  # a corcheas, como el trote de un trineo; el ultimo pulso ya lo lleva
             for p in (3, 3.5): pon(tambor(260, 150, .16), c, p, .45)
             continue
         for p, v in zip(RITMO, [1, .55, .68, 1.2]):
@@ -91,7 +121,7 @@ def guardar(nombre, y):
 
 
 MARACA = {'bosque': 2.2, 'ritual': 2.6}
-for estilo, sala, humedad, rondas in [('bosque', .5, .12, [(116, None), (144, None)]), ('ritual', 1.5, .3, [(96, None), (116, MELODIA), (144, MELODIA_FINAL)])]:
+for estilo, sala, humedad, rondas in [('bosque', .5, .12, [(116, None), (144, None)]), ('ritual', 1.5, .3, [(96, None), (116, MELODIA), (144, MELODIA_FINAL)]), ('navidad', .9, .2, [(116, None), (144, None)])]:
     x = t(sala); eco = filtro(azar.standard_normal(x.size), 2500, 'low')*np.exp(-x/sala*5); eco /= np.sqrt((eco**2).sum())
     hechas = []
     for ppm, melodia in rondas:

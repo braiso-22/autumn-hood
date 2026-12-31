@@ -12,7 +12,7 @@ const SECCION := "partida"
 const NOMBRES := "nombres"
 const LARGO_DEL_NOMBRE := 12
 ## En el orden de Partida.Cual, igual que lo que se explica de cada uno.
-const NOMBRES_DE_LOS_JUEGOS: Array[String] = ["Fútbol", "Pilla pilla con bombas", "Lluvia de bombas"]
+const NOMBRES_DE_LOS_JUEGOS: Array[String] = ["Fútbol", "Pilla pilla con bombas", "Lluvia de bombas", "Batalla en el hielo"]
 const EXPLICACIONES: Array[String] = [
 	"Mete el balón en la portería del otro equipo. No hay fueras: el seto lo devuelve.",
 	(
@@ -20,6 +20,10 @@ const EXPLICACIONES: Array[String] = [
 		+ "Las que nadie aprovecha explotan solas."
 	),
 	"Las bombas explotan a los dos segundos de caer. Cada uno tiene tres vidas, y gana quien quede en pie. Una patada a un rival lo deja sin aguante.",
+	(
+		"Congela a un rival con una bola de nieve y échalo al agua, a empujones o a patadas. Si te congelan a ti, "
+		+ "aporrea la patada para soltarte antes."
+	),
 ]
 
 const EN_SOLITARIO := "Tú y las bombas: explotan a los dos segundos de caer y tienes tres vidas. Aguanta todo lo que puedas."

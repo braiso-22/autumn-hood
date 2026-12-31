@@ -12,6 +12,8 @@ extends Resource
 @export_range(0.1, 100.0, 0.5, "suffix:m/s²") var aceleracion := 18.0
 ## Lo fuerte que frena y cambia de dirección: más alto, menos derrape.
 @export_range(0.1, 100.0, 0.5, "suffix:m/s²") var agarre := 45.0
+## Sobre hielo: la velocidad se acerca poco a poco a la que se pide, también al cambiar de rumbo y esprintando.
+@export var patina := false
 ## Lo rápido que se gira hacia donde camina.
 @export_range(0.1, 30.0, 0.1) var giro := 20.0
 ## En marcha, cuánto se puede apartar de su rumbo algo golpeable para que aún lo mire.
@@ -47,3 +49,6 @@ extends Resource
 @export_range(0.1, 5.0, 0.05, "suffix:s") var derribo_en_el_suelo := 0.8
 ## Lo que lo frena mientras se desliza: más alto, menos lejos llega.
 @export_range(0.1, 100.0, 0.5, "suffix:m/s²") var derribo_roce := 14.0
+@export_group("Congelado", "congelado_")
+## Lo que lo frena mientras se desliza dentro del hielo.
+@export_range(0.1, 100.0, 0.1, "suffix:m/s²") var congelado_roce := 1.8

@@ -13,6 +13,8 @@ const RODEO := 1.1
 const LLEGADA := 0.2
 ## Lo rápido que calcula que va, para adelantarse a lo que se mueve.
 const RAPIDEZ := 5.0
+## Lo que mira hacia delante para ver si algo le va a dar, en segundos.
+const LO_VE_VENIR := 0.7
 ## Con menos sitio que este entre dos personajes, se separan.
 const HOLGURA := 1.1
 
@@ -27,6 +29,9 @@ var _impaciente := 0.0
 var _desvio := 0.0
 ## De cada cosa que le viene, si le hace caso o no, por el número de cada una.
 var _casos: Dictionary[int, bool] = {}
+
+## Lo último que le venía y ya ha decidido si lo esquiva o no.
+var _visto: ProyectilConDueno
 
 
 func _init(yo: Concursante, nivel: AjustesNpc) -> void:
@@ -98,6 +103,33 @@ func _separarse(de_quienes: Array[Concursante]) -> void:
 		var aparte := _aqui() - _plano(otro.sitio())
 		if aparte.length() < HOLGURA and not aparte.is_zero_approx():
 			_manejo.hacia = (_manejo.hacia + aparte.normalized() * (1.0 - aparte.length() / HOLGURA)).limit_length()
+
+
+## Hacia dónde apartarse de lo que le va a dar, o cero si no le viene nada. De cada uno decide una sola vez si lo esquiva: si no, a fuerza de mirar
+## acabaría esquivándolos todos.
+func _esquivar(proyectiles: Array[ProyectilConDueno]) -> Vector2:
+	for cada in proyectiles:
+		if not cada.peligrosa_para(_yo):
+			continue
+		var hacia := _aqui() - _plano(cada.sitio())
+		var velocidad := _plano(cada.velocidad())
+		var rumbo := velocidad.normalized()
+		var cerca := hacia.dot(rumbo)
+		if cerca < 0.0 or cerca > velocidad.length() * LO_VE_VENIR or absf(hacia.dot(rumbo.orthogonal())) > 0.8:
+			continue
+		if cada == _visto:
+			continue
+		_visto = cada
+		if randf() < _nivel.esquiva:
+			var lado := rumbo.orthogonal()
+			# Lo que tarda en pasar.
+			_para_pensar = 0.35
+			return lado if hacia.dot(lado) >= 0.0 else -lado
+	return Vector2.ZERO
+
+
+func _hasta_el(quien: Concursante) -> float:
+	return _aqui().distance_to(_plano(quien.sitio()))
 
 
 ## Una vez que esprinta sigue hasta casi quedarse sin aguante.
