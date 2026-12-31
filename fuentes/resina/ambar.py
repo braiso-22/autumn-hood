@@ -173,12 +173,12 @@ def importa(ruta,giro,escala,colores,hueso=None): # hueso: solo lo que se mueve 
     for n,m in piezas: m.transform(T); m.materials.clear(); m.materials.append(liso(n,*colores[n])); m.polygons.foreach_set('material_index',[0]*len(m.polygons)); o=bpy.data.objects.new(n,m); col.objects.link(o); res.append(o)
     return res
 def R(a,e): return Matrix.Rotation(math.radians(a),4,e)
-def bicho(): return importa('assets/escarabajo/escarabajo.glb',R(12,'Z')@R(28,'X')@R(-28,'Y')@R(-90,'X'),.95,dict(caparazon=('6A2C14',.35),cuerpo=('2A120C',.5),ojos=('FFD98A',.4,1.5)))
+def bicho(): return importa('assets/escarabajo/escarabajo.glb',R(12,'Z')@R(28,'X')@R(-28,'Y')@R(-90,'X'),.95,dict(caparazon=('6A2C14',.35),mascara=('6A2C14',.35),cuerpo=('2A120C',.5),ojos=('FFD98A',.4,1.5)))
 def cuerno(): return importa('assets/escarabajo/trozos.glb',R(0,'Z')@R(10,'X')@R(70,'Y')@R(-90,'X'),1.0,dict(cuerno=('5A2412',.35)))
 def hojita():
     o=hoja(); [q.data.transform(Matrix.Translation((.02,-.02,.22))@R(-16,'Z')@Matrix.Scale(.60,4)) for q in o]; return o
 def mascara(): # la del castanito, con su cuerno y sus ojos
-    o=importa('assets/escarabajo/escarabajo.glb',Matrix.Translation((.02,-.13,.06))@R(-7,'Z')@R(-4,'X')@R(-4,'Y')@R(-90,'X'),.52,dict(caparazon=('6E3418',.45,.05),ojos=('FFC23A',.4,1.1)),'cabeza')
+    o=importa('assets/escarabajo/escarabajo.glb',Matrix.Translation((.02,-.13,.06))@R(-7,'Z')@R(-4,'X')@R(-4,'Y')@R(-90,'X'),.52,dict(caparazon=('6E3418',.45,.05),mascara=('6E3418',.45,.05),ojos=('FFC23A',.4,1.1)),'cabeza')
     for q in o:
         if q.name.startswith('caparazon'): # sus colores de siempre, algo mas oscuros para que se lean a traves de la resina
             M=Mat('mascara'); v=M.n('VertexColor',layer_name=q.data.color_attributes[0].name).outputs[0]; v=M.n('MixRGB',{0:1,1:v,2:(.80,.52,.42,1)},blend_type='MULTIPLY').outputs[0]; q.data.materials[0]=M.fin(M.n('BsdfPrincipled',{'Base Color':v,'Roughness':.45}).outputs[0])

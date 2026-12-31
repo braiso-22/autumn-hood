@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://configuracion/ajustes_mastil.tres" id="ajustes_mastil"]
 [ext_resource type="Resource" path="res://configuracion/reacciones/farolillo.tres" id="ajustes_reaccion"]
 
+[ext_resource type="Script" path="res://scripts/farolillo_del_camino.gd" id="farolillo_del_camino"]
+
 [sub_resource type="CylinderShape3D" id="zona_del_golpe"]
 height = 1.0
 radius = 0.2
@@ -19,7 +21,10 @@ radius = 0.2
 height = 16.0
 radius = 0.2
 
-[node name="Farolillo" instance=ExtResource("1_modelo")]
+[node name="Farolillo" node_paths=PackedStringArray("luz", "cristal") instance=ExtResource("1_modelo")]
+script = ExtResource("farolillo_del_camino")
+luz = NodePath("mastil/Skeleton3D/Punta/Luz")
+cristal = NodePath("mastil/Skeleton3D/luz")
 
 [node name="madera" parent="mastil/Skeleton3D"]
 material_override = ExtResource("2_madera")

@@ -96,6 +96,22 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hueco"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 0.984, 0.937, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.353, 0.231, 0.165, 0.45)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra"]
 content_margin_top = 4.0
 content_margin_bottom = 4.0
@@ -132,5 +148,12 @@ HSlider/icons/grabber_highlight = ExtResource("2_elegida")
 HSlider/styles/grabber_area = SubResource("StyleBoxFlat_barra_llena")
 HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_barra_llena")
 HSlider/styles/slider = SubResource("StyleBoxFlat_barra")
+LineEdit/colors/caret_color = Color(0.788, 0.443, 0.18, 1)
+LineEdit/colors/font_color = Color(0.29, 0.184, 0.133, 1)
+LineEdit/colors/font_placeholder_color = Color(0.29, 0.184, 0.133, 0.55)
+LineEdit/colors/font_selected_color = Color(1, 0.965, 0.875, 1)
+LineEdit/colors/selection_color = Color(0.788, 0.443, 0.18, 1)
+LineEdit/styles/focus = SubResource("StyleBoxFlat_boton_elegido")
+LineEdit/styles/normal = SubResource("StyleBoxFlat_hueco")
 Label/colors/font_color = Color(0.29, 0.184, 0.133, 1)
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_papel")

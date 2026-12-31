@@ -20,6 +20,7 @@
 [ext_resource type="AudioStream" path="res://assets/sonidos/risa.wav" id="risa"]
 [ext_resource type="AudioStream" path="res://assets/sonidos/estruendo.wav" id="estruendo"]
 [ext_resource type="Resource" path="res://objetos/resina.tres" id="o_resina"]
+[ext_resource type="Script" path="res://scripts/cara.gd" id="cara"]
 
 [sub_resource type="Curve" id="se_encogen"]
 _data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.08, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -34,7 +35,7 @@ colors = PackedColorArray(0.3, 0.145, 0.07, 1, 0.19, 0.09, 0.048, 1, 0.42, 0.235
 radius = 1.15
 height = 2.6
 
-[node name="Gigante" type="CharacterBody3D" node_paths=PackedStringArray("cuerpo", "animacion", "choque", "colmillo", "ojos", "herida", "pisoton", "estruendo", "quejido", "risa", "sonajero", "hojas")]
+[node name="Gigante" type="CharacterBody3D" node_paths=PackedStringArray("cuerpo", "animacion", "choque", "colmillo", "cara", "herida", "pisoton", "estruendo", "quejido", "risa", "sonajero", "hojas")]
 motion_mode = 1
 script = ExtResource("gigante")
 bellota = ExtResource("bellota")
@@ -46,8 +47,7 @@ cuerpo = NodePath("Cuerpo")
 animacion = NodePath("Cuerpo/Modelo/AnimationPlayer")
 choque = NodePath("Choque")
 colmillo = NodePath("Cuerpo/Modelo/Escarabajo/Skeleton3D/Cabeza/Colmillos/Izquierdo")
-ojos = NodePath("Cuerpo/Modelo/Escarabajo/Skeleton3D/ojos")
-ojos_rojos = ExtResource("ojos_rojos")
+cara = NodePath("Cara")
 herida = NodePath("Herida")
 pisoton = NodePath("Pisoton")
 estruendo = NodePath("Estruendo")
@@ -73,11 +73,20 @@ material_override = ExtResource("caparazon")
 layers = 3
 material_override = ExtResource("cuerpo")
 
-[node name="ojos" parent="Cuerpo/Modelo/Escarabajo/Skeleton3D" index="2"]
+[node name="mascara" parent="Cuerpo/Modelo/Escarabajo/Skeleton3D" index="2"]
+layers = 3
+material_override = ExtResource("caparazon")
+
+[node name="mascara_contenta" parent="Cuerpo/Modelo/Escarabajo/Skeleton3D" index="3"]
+visible = false
+layers = 3
+material_override = ExtResource("caparazon")
+
+[node name="ojos" parent="Cuerpo/Modelo/Escarabajo/Skeleton3D" index="4"]
 layers = 3
 material_override = ExtResource("ojos")
 
-[node name="Cabeza" type="BoneAttachment3D" parent="Cuerpo/Modelo/Escarabajo/Skeleton3D" index="3"]
+[node name="Cabeza" type="BoneAttachment3D" parent="Cuerpo/Modelo/Escarabajo/Skeleton3D" index="5"]
 bone_name = "cabeza"
 bone_idx = 2
 
@@ -164,5 +173,12 @@ volume_db = 6.0
 pitch_scale = 0.75
 unit_size = 18.0
 bus = &"Enemigos"
+
+[node name="Cara" type="Node" parent="." node_paths=PackedStringArray("enfadada", "contenta", "ojos")]
+script = ExtResource("cara")
+enfadada = NodePath("../Cuerpo/Modelo/Escarabajo/Skeleton3D/mascara")
+contenta = NodePath("../Cuerpo/Modelo/Escarabajo/Skeleton3D/mascara_contenta")
+ojos = NodePath("../Cuerpo/Modelo/Escarabajo/Skeleton3D/ojos")
+ojos_rojos = ExtResource("ojos_rojos")
 
 [editable path="Cuerpo/Modelo"]

@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/campo_de_tiro.gd" id="campo"]
+[ext_resource type="Script" path="res://scripts/porteria.gd" id="porteria"]
+[ext_resource type="PackedScene" path="res://escenas/bellota_de_campo.tscn" id="bellota"]
+[ext_resource type="PackedScene" path="res://escenas/festejo.tscn" id="festejo"]
+[ext_resource type="PackedScene" path="res://assets/rocas/roca_a.glb" id="piedra_a"]
+[ext_resource type="PackedScene" path="res://assets/rocas/roca_b.glb" id="piedra_b"]
+[ext_resource type="PackedScene" path="res://assets/rocas/roca_c.glb" id="piedra_c"]
+
+[sub_resource type="BoxShape3D" id="hueco"]
+size = Vector3(3, 2, 1)
+
+[sub_resource type="BoxShape3D" id="valla"]
+size = Vector3(12.5, 2, 1)
+
+[node name="CampoDeTiro" type="Node3D" node_paths=PackedStringArray("porteria", "festejo", "caida")]
+script = ExtResource("campo")
+bellota = ExtResource("bellota")
+porteria = NodePath("Porteria")
+festejo = NodePath("Festejo")
+caida = NodePath("Caida")
+
+[node name="Porteria" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1, -12)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("porteria")
+solo_de_frente = true
+
+[node name="Hueco" type="CollisionShape3D" parent="Porteria"]
+shape = SubResource("hueco")
+
+[node name="Caida" type="Marker3D" parent="."]
+
+[node name="Luz" type="OmniLight3D" parent="Caida"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0.3)
+light_color = Color(1, 0.8, 0.52, 1)
+light_energy = 1.3
+light_specular = 0.0
+omni_range = 4.2
+
+[node name="Festejo" parent="." instance=ExtResource("festejo")]
+
+[node name="Valla" type="StaticBody3D" parent="." groups=["borde"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1, -2.35)
+collision_layer = 32
+collision_mask = 0
+
+[node name="Choque" type="CollisionShape3D" parent="Valla"]
+shape = SubResource("valla")
+
+[node name="Linde" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -1.95)
+
+[node name="Piedra1" parent="Linde" instance=ExtResource("piedra_a")]
+transform = Transform3D(-0.20728, 0, 0.159, 0, 0.209, 0, -0.159, 0, -0.20728, -5.5, 0, -0.039683)
+
+[node name="Piedra2" parent="Linde" instance=ExtResource("piedra_b")]
+transform = Transform3D(0.21366, 0, -0.12189, 0, 0.19679, 0, 0.12189, 0, 0.21366, -4.8444, 0, -0.0098409)
+
+[node name="Piedra3" parent="Linde" instance=ExtResource("piedra_c")]
+transform = Transform3D(-0.30082, 0, -0.070041, 0, 0.24709, 0, 0.070041, 0, -0.30082, -4.0403, 0, -0.027807)
+
+[node name="Piedra4" parent="Linde" instance=ExtResource("piedra_a")]
+transform = Transform3D(0.056854, 0, 0.24914, 0, 0.20443, 0, -0.24914, 0, 0.056854, -3.3566, 0, -0.039382)
+
+[node name="Piedra5" parent="Linde" instance=ExtResource("piedra_b")]
+transform = Transform3D(0.097297, 0, -0.29918, 0, 0.25168, 0, 0.29918, 0, 0.097297, -2.5233, 0, 0.030665)
+
+[node name="Piedra6" parent="Linde" instance=ExtResource("piedra_c")]
+transform = Transform3D(-0.031029, 0, -0.26608, 0, 0.21431, 0, 0.26608, 0, -0.031029, -1.8588, 0, 0.012698)
+
+[node name="Piedra7" parent="Linde" instance=ExtResource("piedra_a")]
+transform = Transform3D(-0.25155, 0, -0.1965, 0, 0.25536, 0, 0.1965, 0, -0.25155, -1.0422, 0, -0.041328)
+
+[node name="Piedra8" parent="Linde" instance=ExtResource("piedra_b")]
+transform = Transform3D(-0.28154, 0, 0.047593, 0, 0.22843, 0, -0.047593, 0, -0.28154, -0.26775, 0, -0.032221)
+
+[node name="Piedra9" parent="Linde" instance=ExtResource("piedra_c")]
+transform = Transform3D(-0.30987, 0, -0.095032, 0, 0.25929, 0, 0.095032, 0, -0.30987, 0.3728, 0, 0.036548)
+
+[node name="Piedra10" parent="Linde" instance=ExtResource("piedra_a")]
+transform = Transform3D(0.23715, 0, -0.21751, 0, 0.25744, 0, 0.21751, 0, 0.23715, 1.0619, 0, 0.0072367)
+
+[node name="Piedra11" parent="Linde" instance=ExtResource("piedra_b")]
+transform = Transform3D(-0.23264, 0, -0.16593, 0, 0.2286, 0, 0.16593, 0, -0.23264, 1.8769, 0, -0.0086054)
+
+[node name="Piedra12" parent="Linde" instance=ExtResource("piedra_c")]
+transform = Transform3D(0.096928, 0, -0.23534, 0, 0.20362, 0, 0.23534, 0, 0.096928, 2.5961, 0, -0.019489)
+
+[node name="Piedra13" parent="Linde" instance=ExtResource("piedra_a")]
+transform = Transform3D(-0.046191, 0, 0.23976, 0, 0.19534, 0, -0.23976, 0, -0.046191, 3.226, 0, 0.012635)
+
+[node name="Piedra14" parent="Linde" instance=ExtResource("piedra_b")]
+transform = Transform3D(0.28235, 0, -0.0057252, 0, 0.22593, 0, 0.0057252, 0, 0.28235, 3.969, 0, -0.015716)
+
+[node name="Piedra15" parent="Linde" instance=ExtResource("piedra_c")]
+transform = Transform3D(-0.18673, 0, -0.20481, 0, 0.22172, 0, 0.20481, 0, -0.18673, 4.6339, 0, -0.029733)
+
+[node name="Piedra16" parent="Linde" instance=ExtResource("piedra_a")]
+transform = Transform3D(-0.1166, 0, 0.24577, 0, 0.21762, 0, -0.24577, 0, -0.1166, 5.3175, 0, 0.024694)
+

@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="1_tema"]
+[ext_resource type="Script" path="res://scripts/charla.gd" id="2_charla"]
+[ext_resource type="Resource" path="res://configuracion/charla.tres" id="3_ajustes"]
+
+[node name="Charla" type="Control"]
+z_index = -1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_tema")
+script = ExtResource("2_charla")
+ajustes = ExtResource("3_ajustes")
+
+[node name="Nombre" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+
+[node name="TextoDelNombre" type="Label" parent="Nombre"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 18
+
+[node name="Caja" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(760, 84)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -104.0
+offset_right = 380.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Filas" type="VBoxContainer" parent="Caja"]
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Aviso" type="Label" parent="Caja/Filas"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 19
+
+[node name="Opciones" type="VBoxContainer" parent="Caja/Filas"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="Escribir" type="HBoxContainer" parent="Caja/Filas"]
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="Entrada" type="LineEdit" parent="Caja/Filas/Escribir"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+max_length = 120
+keep_editing_on_text_submit = true
+context_menu_enabled = false
+
+[node name="Decir" type="Button" parent="Caja/Filas/Escribir"]
+unique_name_in_owner = true
+text = "Decir"
+
+[node name="Adios" type="Button" parent="Caja/Filas/Escribir"]
+unique_name_in_owner = true
+text = "Irme"

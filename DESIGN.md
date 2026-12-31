@@ -511,6 +511,161 @@ sequenceDiagram
 - **Duerme con una pierna estirada y la otra doblada**, con el pie en el suelo, y al despertar la estira. Lo pidió el usuario. Para eso el esqueleto tiene
   rodillas, el hueso `espinilla`, que en las demás animaciones van rectas.
 
+## Norma se va al atardecer
+
+Intención: [0065](intenciones/0065-el-pueblo-y-un-principio-con-mas-intriga.md). Estado: implementado y aprobado por el usuario, menos la cara de Norma (D310).
+
+Antes de empezar a jugar se ve a Norma marcharse al pueblo. Cuando el protagonista se despierta, ya es de noche y no ha vuelto.
+
+### Decisiones
+
+**D291. La luz que se aleja es el farol de Norma, al atardecer.** Se va a comprar al pueblo, y por el camino de detrás de la casa.
+- Porqué: lo decidió el usuario. Cuenta la historia sin texto, da un sitio al que ir y se nota que lleva horas fuera.
+- Descartado: que fuera de un desconocido y ya de noche, que obligaba a explicar quién era.
+
+**D292. A Norma la ve quien juega, pero no el protagonista, que ya se está quedando dormido.**
+- Porqué: lo decidió el usuario. Está de espaldas a la casa, así que la D79 sigue valiendo y la carta conserva su sentido.
+- Descartado: que entreabriera los ojos y se la viera como la ve él.
+
+**D293. La carta sigue diciendo lo mismo.** No da a entender que Norma tema algo.
+- Porqué: lo decidió el usuario. Ella no sabe que la van a secuestrar.
+- Descartado: una posdata que hablara de no haber vuelto al anochecer, y otra a medias (D305).
+
+**D302. Norma pega la carta en la puerta, duda un momento mirándolo y entra en casa. Su farol sale por el camino de detrás y se aleja, aún de tarde. Se hace de noche
+cuando ya se ha ido (D311).** Él sigue dormido hasta que se pulsa una tecla, como ahora (D81).
+- Porqué: lo aprobó el usuario. Se ve que al bosque se llega cruzando la casa (D113).
+
+**D303. Se puede saltar con cualquier tecla de las que lo despiertan.** Esa pulsación lleva a la noche; la siguiente lo despierta, pero no mientras
+la pantalla siga a oscuras.
+- Porqué: lo aprobó el usuario. Quien vuelva a empezar no tiene que verla otra vez.
+
+**D304. A Norma se la ve de lejos y casi siempre de espaldas.** Lleva la capa roja, un cesto de mimbre a la espalda y el farolillo de mano.
+- Porqué: lo aprobó el usuario. El cesto va a la espalda porque así se ve desde lejos.
+
+**D305. La carta no lleva la línea «Voy al pueblo a por», que se quedaba a medias tras la firma.** Vuelve a ser la de antes.
+- Porqué: la aprobó el usuario y, el 2026-12-30, pidió quitarla. Que Norma iba al pueblo se descubre al llegar allí (D327).
+
+**D306. Se ve desde un poco a la derecha y más atrás que la cámara de dormir**, y al caer la noche la cámara se acerca hasta quedar como en la D80.
+- Porqué: lo aprobó el usuario. Desde la cámara de dormir no se ve la puerta; desde esta caben él, la casa y el camino.
+
+**D307. Norma va encendiendo los farolillos al pasar.**
+- Porqué: lo aprobó el usuario. Así le deja el camino alumbrado. Lo de salir cuando ya casi era de noche lo cambió la D311.
+
+**D308. La puerta de la casita se abre.** Es una pieza aparte, con el origen en la bisagra, y la carta va pegada a ella.
+- Porqué: lo aprobó el usuario. También servirá para cuando entre él.
+
+**D309. Dura 17 segundos**, y mientras la pantalla se aclara, algo menos de uno, no se puede saltar.
+- Porqué: con menos no da tiempo a verlo todo; eran 15 hasta la D311. Lo de no saltarla al principio es para que no se la salte el mismo clic con el que se elige empezar.
+
+**D310. Norma no lleva capucha: es pelirroja, con melena ondulada, ojos verdes, pecas y una sonrisa pequeña.** De horquilla, la hoja de arce con la que firma.
+- Porqué: lo pidió el usuario, que quería el pelo a la vista y una cara más bonita. La hoja la relaciona con la carta.
+- El cuerpo y la ropa son los del protagonista; la cabeza, la nariz y el pelo son suyos (`fuentes/norma/norma.py`). Todavía no pestañea: de lejos no se nota.
+- Descartado: el mismo modelo con capucha y otra capa, que fue como se hizo primero.
+- El pelo le gusta al usuario. La cara no, y habrá que rehacerla, pero de momento se queda así porque lo ha pedido.
+
+**D311. No empieza a oscurecer hasta que Norma se ha perdido de vista.** Se va con luz de atardecer, y la noche cae en unos tres segundos sobre el camino vacío.
+- Porqué: lo pidió el usuario. Así se entiende que ella se fue de tarde y que han pasado horas.
+- Descartado: que oscureciera mientras se alejaba, que fue como se hizo primero y parecía que se iba de noche.
+
+### Cómo se construye
+
+- **La escena es una animación de `AnimationPlayer`, `despedida`**, en el claro: mueve a Norma, la puerta, la carta, la luz y los farolillos. Los tiempos se cambian en el
+  editor, sin código. Saltarla es ir al último fotograma, así que se acaba siempre igual, se vea o no.
+- **`Atardecer` mezcla dos ambientes con un solo número**, `cuanto`: 1 es el atardecer y 0, la noche de ahora. Cambia el cielo, la niebla, el sol y la luna. Trabaja sobre
+  una copia, para no tocar `noche.tres`, que es de todas las zonas.
+- **`Despedida` solo empieza, salta y avisa de que ha acabado.** El menú de inicio se sigue viendo de noche: empieza con la pantalla en negro, al elegir «Empezar».
+- `Siesta` y `AvisoDeMoverse` esperan a que acabe. Entonces `Despedida` desaparece con todo lo suyo: Norma, el sol y la mezcla de luces.
+- Los farolillos ganan `alumbra`, de 0 a 1, que apaga la luz y el cristal. Encendidos si nadie dice otra cosa.
+- `Farolillo`, el que se lleva en la mano, ya no necesita un jugador: así lo usa también Norma.
+
+```mermaid
+classDiagram
+    class Despedida {
+        <<Node>>
+        +empezar()
+        +saltar()
+        acabada()
+    }
+    class Atardecer {
+        <<Node>>
+        atardecer: Environment
+        noche: Environment
+        cuanto: 0 a 1
+    }
+    class FarolilloDelCamino {
+        <<Node3D>>
+        alumbra: 0 a 1
+    }
+    class Norma {
+        <<escena>>
+        modelo propio, cesto y farol
+    }
+    class Siesta {
+        <<Marker3D>>
+        +lo_despierta(evento)$ bool
+        +dejar_despertar()
+    }
+    class AvisoDeMoverse {
+        <<Control>>
+        +empezar()
+    }
+    class CamaraSeguimiento {
+        <<Camera3D>>
+        +ver_desde(sitio, segundos)
+        +volver(segundos)
+    }
+    Panoramica --> Despedida : acabada
+    Despedida --> AnimationPlayer : despedida
+    AnimationPlayer --> Atardecer : cuanto
+    AnimationPlayer --> Norma : la mueve
+    AnimationPlayer --> FarolilloDelCamino : alumbra
+    Despedida --> CamaraSeguimiento
+    Despedida --> Siesta : acabada
+    Despedida --> AvisoDeMoverse : acabada
+```
+
+`Atardecer`, `FarolilloDelCamino` y `Despedida` son nuevas. `CamaraSeguimiento` no cambia.
+
+### La escena, paso a paso
+
+```mermaid
+sequenceDiagram
+    actor P as Quien juega
+    participant M as Panoramica
+    participant D as Despedida
+    participant A as AnimationPlayer
+    participant C as Cámara
+    participant S as Siesta
+    P->>M: Empezar, y funde a negro
+    M->>D: acabada
+    D->>C: ver_desde(casa y camino)
+    D->>A: despedida
+    Note over A: 0 s, naranja. Norma está en la puerta y pega la carta
+    Note over A: 2 s, se gira hacia él y duda
+    Note over A: 5 s, abre, entra y cierra
+    Note over A: 8 s, su farol sale al camino y va encendiendo los demás
+    Note over A: 13 s, se pierde entre los árboles y empieza a anochecer. Se oyen los grillos y la cámara se acerca. A los 16 ya es de noche
+    alt pulsa una tecla antes de que acabe
+        P->>D: saltar
+        D->>D: funde a negro
+        D->>A: ir al final
+        D->>C: volver, cerca de él
+    end
+    A->>D: ha terminado
+    D->>S: dejar_despertar()
+    P->>S: una tecla
+    S->>S: se despierta, como hoy
+```
+
+### Qué tener en cuenta al cambiarla
+
+- En la animación, los números van con decimales (`1.0`). Con enteros, Godot redondea lo que hay entre dos marcas y la luz salta de golpe.
+- `Atardecer` lee la energía del sol y de la luna al empezar, porque en la web `LucesEnWeb` ya las ha bajado.
+- El sol se apaga casi del todo antes de que salga la luna, para no dibujar dos sombras más de lo que dura el cambio.
+- Comprobado en el juego el 2026-12-29: verla entera, saltarla, y que después la luz, los farolillos y la carta queden como antes; también con el renderizador
+  de la web. A 1920 × 1080 va a 60 fotogramas por segundo, y la gráfica tarda como mucho 15 ms por fotograma, frente a 13,2 de noche.
+- La D79 decía que, despierto, habría visto a Norma marcharse. Sigue valiendo.
+
 ## Patada y pelota de tela
 
 Intención: [0017](intenciones/0017-golpear-cosas-y-enemigos.md). Estado: implementado y aprobado por el usuario.
@@ -1045,6 +1200,229 @@ sequenceDiagram
 - En la animación `asomar`, las pinzas van algo separadas de la cabeza, los brazos y las patas se encogen y el culo se gira hacia dentro de la piedra. Si no, asomaba
   algo por los lados.
 
+## Tramo de goles con bellotas
+
+Intención: [0066](intenciones/0066-tramo-de-goles-con-bellotas.md). Estado: implementado y aprobado por el usuario el 2026-12-30.
+
+Un camino en horizontal, antes del camino del bosque, en el que se marcan goles con bellotas y los castañitos lo celebran.
+
+### Decisiones
+
+**D294. Va entre la casita y el camino del bosque, y el camino va de lado.** Menos al principio (D323) y al final (D340).
+- Porqué: lo pidió el usuario. Se conoce a los castañitos de buenas antes de pelear, y dan menos ganas de matarlos. Además, enseña a apuntar con
+  bellotas, que es como se gana al gigante (D137).
+
+**D295. Con cada gol hay castañitos que lo celebran y luego se marchan (D324).** Son parte de la animación del gol: no se quedan en la zona ni se puede pelear con ellos.
+- Porqué: lo decidió el usuario.
+- Descartado: que se les pudiera matar y contara como maldad.
+
+**D296. Solo hay portero en el último campo: un castañito que se mueve de lado a lado en una portería ancha.** No se le puede matar.
+- Porqué: lo decidió el usuario el 2026-12-29. Primero dijo que el portero se quedaba, luego que no le veía sentido y, con los campos de entrenamiento, que sí en el
+  último.
+- Si se le da con la bellota, se enfada, pero no suma maldad (D128).
+- Descartado: una tercera portería lejos y estrecha, sin portero.
+
+**D312. Son campos de entrenamiento: se chuta desde lejos y no se puede uno acercar a la portería.** El suelo lo dice: tierra desde donde se puede chutar, y césped
+normal en el resto, hasta la portería.
+- Porqué: lo pidió el usuario. Así hay que apuntar, y no vale llevar la bellota con los pies hasta dentro (D28).
+
+**D313. Los campos se pueden saltar.** Nada cierra el paso: se puede ir derecho al bosque sin marcar.
+- Porqué: lo decidió el usuario. Marcar es una elección, y tiene consecuencias (D314).
+- Descartado: un tronco entre campo y campo, que los castañitos apartaban con cada gol.
+
+**D314. Quien marca en los tres campos no recibe ataques en el camino del bosque, salvo que pegue él primero.** Entonces se enfadan y atacan como siempre. A quien no ha
+marcado en los tres le atacan como hasta ahora (D42).
+- Porqué: lo decidió el usuario. Los goles se notan después, y pegar a quien te ha felicitado pesa más.
+
+**D315. Con el primer gol en cada portería, los castañitos lanzan una resina a la tierra. Solo una por portería.**
+- Porqué: lo decidió el usuario. Si no atacan, no hay de dónde sacarla sin pegarles, y para volver a casa hacen falta tres (D200).
+- Los demás goles en la misma portería se celebran igual, pero sin resina.
+- Descartado: una con cada gol, también con los repetidos, que daría resina sin fin.
+
+**D316. Si se pega a uno, se enfada solo ese. Si se mata a uno, se enfadan todos y ya no se les pasa.**
+- Porqué: lo aprobó el usuario. Así una patada sin querer no lo estropea todo.
+
+**D317. Mientras el portero está enfadado se queda quieto, protestando unos segundos.**
+- Porqué: lo aprobó el usuario. Es el momento de marcar: darle también sirve.
+- El enfado dura 2,5 s. La bellota siguiente (D321) está en el suelo a los 1,3 s, así que queda algo más de un segundo para chutarla.
+- Descartado: 5 s, porque al usuario le pareció demasiado rato.
+- Darle otra vez mientras protesta no lo alarga.
+
+**D318. Las tres resinas (D200) se piden en la puerta de la casa, y no al salir del bosque.**
+- Porqué: lo aprobó el usuario. Desde el bosque se puede volver a los campos y conseguirlas marcando.
+
+**D319. Cómo son los campos:**
+
+- El primer campo, de frente; el segundo, con una roca en medio; y el tercero, el del portero. La portería de este mide 5,7 m, y las otras, 3,4.
+- Las porterías, a más de 5 m de la tierra: una patada floja no llega (D24) y hace falta un castañazo, como con el gigante (D138).
+- El personaje se para en el borde del césped, en una hilera de piedras bajas. La bellota pasa por encima.
+- La bellota cae de un roble, con la sombra que ya tiene. Si se falla, cae otra, sin límite.
+- Sin troncos que abrir, la vuelta a casa es un paseo corto y no hace falta atajo.
+- La bellota que nadie toca no caduca. Si se la empuja al césped, donde ya no se llega, cuenta como fallada (D321).
+
+**D320. Los farolillos del tramo no dan sombra.** La de la luna sí.
+- Porqué: en el modo de la versión web, cada sombra de farolillo costaba casi tanto como el resto de la zona: unos 33 ms por fotograma con todas y unos 13 sin
+  ellas, menos que el camino del bosque (16). Apenas se nota la diferencia.
+- Descartado: que solo la dieran los que están cerca, porque en la web se calculan igual; y las sombras en dos direcciones en vez de seis, que allí apagan la luz.
+
+**D321. La bellota siguiente empieza a caer en cuanto se ve que el tiro no va a ser gol.** Entre 1,2 y 2,2 s después de chutar ya hay otra lista.
+- Porqué: lo pidió el usuario. Antes la fallada se quedaba 4 s en la hierba y había que esperar unos 6.
+- Se sabe que no entra si va hacia fuera de los palos, si se ha pasado de largo o si, ya en el césped, vuelve hacia atrás o se está parando.
+- Cae desde 6 m y no desde 8,5, como las del gigante, para tardar menos.
+
+**D322. Las bellotas chutadas se quedan 8 s por el campo, así que puede haber varias a la vez.** No retrasan a la siguiente (D321).
+- Porqué: lo pidió el usuario. Es más interesante, y desaparecer tan pronto no le gustaba.
+- Chocan entre ellas. Si una empuja a otra y la mete, también es gol.
+- La que marca también se queda. Solo cuenta entrar de frente, para que no marque otra vez al rodar hacia fuera.
+- El portero solo se enfada con un castañazo, no con una que le llegue rodando o que él mismo empuje.
+- Descartado: que la fallada desapareciera al chocar con algo.
+
+**D323. El camino empieza subiendo desde la casa y luego gira hacia los campos, en L con la curva redondeada.**
+- Porqué: lo pidió el usuario. De la casa se sale hacia arriba por la puerta de atrás (D113), y aparecer ya de lado no cuadraba.
+- La puerta de las tres resinas (D318) queda al pie de esa subida.
+- Descartado: en diagonal, porque los campos están en línea y la curva lleva mejor hasta el primero.
+
+**D324. Los castañitos celebran el gol saltando desde los arbustos, y uno salta a una piedra de la portería, baila y se va de otro salto fuera de la pantalla.**
+- Porqué: lo pidió el usuario. Que salieran hasta delante del personaje a darle la resina era demasiado lento.
+- Dura 3 s y no interrumpe: la bellota siguiente cae mientras celebran. Si se marca otro gol entretanto, suena el tanto y siguen a lo suyo.
+- La resina (D315) la lanza uno desde su arbusto, y cae en la tierra, al lado del personaje.
+- Llevan luz propia, como el bicho del claro, porque a oscuras apenas se les veía.
+- Descartado: usar el bicho rojo que baila en el claro, porque es otro personaje y su baile dura más de 7 s.
+
+**D340. Al final también gira, hacia arriba, y así se entra en el camino del bosque.** Es la misma curva que al principio.
+- Porqué: está en el mapa del usuario (D333), que aprobó hacerla. Se salía andando hacia la derecha y se aparecía andando hacia arriba.
+
+### Cómo se construye
+
+- **`CampoDeTiro` es una sola escena para los tres campos.** Cambia lo que se le pone dentro: una roca, un portero o nada. Pide una bellota al empezar y otra cada vez que se
+  falla o se marca.
+- **La bellota es la del gigante**, `Proyectil`, y la portería, la del claro, `Porteria`, que ahora reconoce las dos.
+- **`Sendero` es la tierra de un camino que no va recto**: hace la cinta a lo largo de un `Path3D`, con el mismo material de siempre. Servirá para el pueblo.
+- **El borde del césped es una capa física nueva**, `vallas`, con la que solo choca el personaje.
+- **`Festejo` es una animación**, como la despedida de Norma: los castañitos saltan en los arbustos, uno baila en la portería y otro lanza la resina con `Escondido`. No son `Bicho`, así que no se les
+  puede pegar.
+- **`Portero` va aparte de `Bicho`.** Solo sabe ir de lado a lado y enfadarse. Como no tiene `Golpeable` ni guarida, no se le puede matar ni suma maldad.
+- **`Entrenamiento` sabe en qué campos se ha marcado.** Con los tres, lo apunta en la `Memoria` del personaje, que ya va de una zona a otra.
+- **`Jugador` dice si es amigo de los castañitos**: marcó en los tres y no ha matado a ninguno. `Bicho` lo mira antes de avisar, e `Instinto` recuerda si a él le han pegado.
+
+```mermaid
+flowchart LR
+    C[Claro] <--> I[Casa por dentro]
+    I <-- "salir pide tres resinas" --> T[Tramo de goles]
+    T <--> B[Camino del bosque]
+```
+
+```mermaid
+classDiagram
+    class Entrenamiento {
+        <<Node>>
+        campos
+        completado()
+    }
+    class CampoDeTiro {
+        <<Node3D>>
+        +PackedScene bellota
+        +float dura_chutada
+        gol()
+    }
+    class Porteria {
+        <<Area3D>>
+        gol()
+    }
+    class Proyectil {
+        <<RigidBody3D>>
+        +caer_en(sitio)
+        +durar(segundos)
+    }
+    class Portero {
+        <<AnimatableBody3D>>
+        recorrido y rapidez
+        lo que le dura el enfado
+        +enfadarse()
+    }
+    class Cara {
+        <<Node>>
+        gesto: contento, enfadado o furioso
+    }
+    class Festejo {
+        <<Node3D>>
+        +PackedScene regalo
+        +celebrar(con_regalo)
+    }
+    class Jugador {
+        <<CharacterBody3D>>
+        +amigo_de_los_castanitos() bool
+    }
+    class Memoria {
+        <<RefCounted>>
+        ENTRENADO
+    }
+    class Bicho {
+        <<CharacterBody3D>>
+    }
+    class Instinto {
+        <<RefCounted>>
+        +enfadado() bool
+    }
+    Entrenamiento o-- "3" CampoDeTiro : gol
+    Entrenamiento --> Memoria : apunta ENTRENADO
+    CampoDeTiro *-- Porteria
+    CampoDeTiro *-- Festejo
+    CampoDeTiro o-- "0..1" Portero
+    Portero --> Cara
+    Bicho *-- Cara
+    CampoDeTiro --> Proyectil : deja caer otra
+    Jugador *-- Memoria
+    Jugador *-- Maldad
+    Bicho *-- Instinto
+    Bicho --> Jugador : le pregunta si es amigo
+```
+
+`Entrenamiento`, `CampoDeTiro`, `Portero` y `Festejo` son nuevas. `Sendero` también, pero es decorado.
+
+### Un tiro, paso a paso
+
+```mermaid
+sequenceDiagram
+    actor P as Quien juega
+    participant B as Bellota
+    participant K as Portero
+    participant C as CampoDeTiro
+    participant F as Festejo
+    participant E as Entrenamiento
+    C->>B: caer_en(la tierra)
+    P->>B: castañazo desde la tierra
+    alt da en el portero
+        B->>K: enfadarse()
+        K->>K: se para y protesta
+    else falla
+        B->>B: se va fuera, rebota o se para
+    else entra
+        B->>C: gol
+        C->>E: gol
+        C->>F: celebrar(es el primero)
+        F-->>P: celebran desde los arbustos y, si es el primero, lanzan una resina
+        opt ya van los tres campos
+            E->>E: apunta ENTRENADO en la Memoria
+        end
+    end
+    C->>B: durar(8 s), en cuanto se ve en qué acaba
+    C->>B: cae otra bellota
+```
+
+### Un castañito del bosque
+
+```mermaid
+stateDiagram-v2
+    [*] --> Mira : te acercas
+    state amigo <<choice>>
+    Mira --> amigo
+    amigo --> Tranquilo : marcaste en los tres y no has matado a ninguno
+    amigo --> Ataca : si no
+    Tranquilo --> Ataca : le pegas a él
+    Tranquilo --> Ataca : matas a uno
+```
+
 ## Patear árboles
 
 Intención: [0048](intenciones/0048-patear-arboles-y-mas-objetos.md). Estado: implementado y aprobado por el usuario.
@@ -1407,6 +1785,28 @@ de tonos marrones, como él, y no de los colores del suelo.
 `escarabajo`.
 - Porqué: lo pidió el usuario el 2026-12-24. El nombre de los archivos no se ve al jugar, y así se evitan eñes en las rutas.
 
+**D349. Tienen dos caras: contentos, con los ojos en arco hacia abajo (`∩ ∩`), y enfadados, como hasta ahora.** Los dos en el mismo amarillo.
+Intención: [0069](intenciones/0069-castanitos-con-ojos-contentos.md).
+
+| Quién | Contento | Enfadado |
+|---|---|---|
+| Los que celebran los goles (D295) | siempre | nunca |
+| El portero (D296) | siempre que no proteste | mientras protesta (D317), con los ojos rojos |
+| Los del camino del bosque | si es amigo (D314) y no se le ha pegado | si no; al matar a uno, todos (D316) |
+| El gigante (D139) | en el camino pacífico, toda la pelea | en el neutro y en el malvado |
+
+- Porqué: lo pidió el usuario. En el bosque, la cara sigue la misma regla que decide si atacan, así que nunca engaña.
+- Los que se van volando (D220) siguen enfadados: solo salen si se ha matado al gigante.
+
+**D350. Al embestir se les ponen los ojos rojos: desde la última sacudida (D65) hasta que acaba la embestida.** Son 0,2 s de aviso y lo que dure la
+carrera. Da igual cómo acabe: si frena, si se estampa o si le dan, vuelven al amarillo.
+- Porqué: lo pidió el usuario.
+
+**D351. La cara es `Cara`, un nodo con tres gestos: contento, enfadado y furioso, que es enfadado con los ojos rojos.** La usan el castañito, los de adorno,
+el portero y el gigante. Los ojos son huecos de la máscara, así que el modelo trae dos máscaras y se enseña una.
+- Porqué: con un solo gesto no se puede estar contento y con los ojos rojos a la vez.
+- Descartado: tapar parte del hueco de siempre desde el shader, porque alrededor del arco se vería el hueco viejo.
+
 ### Cómo se porta
 
 ```mermaid
@@ -1642,7 +2042,7 @@ aparte.
 ```mermaid
 flowchart TD
     E[exterior_de_noche.tscn<br/>cielo, luna, personaje, cámara, ambiente, interfaz]
-    C[pueblo_de_noche.tscn<br/>casita, pelota, llave, rocas, bosque] --> E
+    C[claro.tscn<br/>casita, pelota, llave, rocas, bosque] --> E
     B[camino_del_bosque.tscn<br/>camino, farolillo, árboles, rocas] --> E
     B --> T[Terreno<br/>suena a tierra]
     B --> G[Guarida x4]
@@ -1821,7 +2221,8 @@ La primera vez que se va al bosque no se puede volver a casa hasta haber consegu
 
 ### Decisiones
 
-**D200. Con menos de tres resinas, el personaje se para él solo antes de la salida del bosque**, como ante lo oscuro (D96). Con tres o más pasa sin frenarse.
+**D200. Con menos de tres resinas, el personaje se para él solo antes de la salida hacia casa**, como ante lo oscuro (D96). Era la del bosque hasta que se hizo
+el tramo de goles; ahora es la de este (D318). Con tres o más pasa sin frenarse.
 - Porqué: el tope lo pidió el usuario. Pararse así se nota menos que una pared, y usa el `Reparo` que ya hay (D98).
 - También se queda quien entre al bosque sin querer. No se atasca: siempre hay castañitos, y sueltan resina sin tener que matarlos (D100).
 
@@ -2012,8 +2413,9 @@ guardado en casa. Desde entonces la despensa destella, y al abrirla se encuentra
 flowchart LR
     C[Claro] -- puerta de delante, con la llave --> I[Interior]
     I -- puerta de delante --> C
-    I -- puerta trasera --> B[Camino del bosque]
-    B -- andando hacia el sur --> I
+    I -- puerta trasera --> T[Tramo de goles]
+    T -- con tres resinas --> I
+    T <--> B[Camino del bosque]
     B -. ver lo oscuro enciende la despensa .-> I
 ```
 
@@ -2758,7 +3160,7 @@ alrededor y ya se atreve a seguir.
 **D151. En la 0.3.0 la luz no gasta resina.** Se enciende al entrar en lo oscuro y se guarda al salir.
 - Porqué: solo se anda un tramo corto. Lo de gastarla (D102) se diseñará cuando haya algo al otro lado.
 
-**D152. Con la luz avanza un poco más, hasta que vuelve a frenarse como antes, y sale otro susurro:** «El camino sigue, pero eso será otra noche.» Debajo, más
+**D152. Sustituida por la D344: con la luz ya se llega a la ruta 2.** Decía: con la luz avanza un poco más, hasta que vuelve a frenarse como antes, y sale otro susurro: «El camino sigue, pero eso será otra noche.» Debajo, más
 pequeño: «La historia continúa en la versión 1.0.0.»
 - Porqué: lo pidió el usuario, y que diga la versión en la que continúa, también. Así se sabe que no falta nada por encontrar.
 - Se puede volver atrás andando, y pasa lo mismo cada vez que se entra. Decía la 0.4.0 y luego la 0.5.0, que han salido con otras cosas. Al hacer la versión en la que siga la historia hay que quitarlo.
@@ -2767,8 +3169,7 @@ pequeño: «La historia continúa en la versión 1.0.0.»
 **D153. Los susurros de la D122 siguen, con un `Requisito` más en la cadena, el del colmillo.** Quien no lo haya cogido ve el tercero, ya sin el aviso de la
 versión 0.3.0.
 
-**D154. Se hace con las piezas que ya hay.** `Reparo` gana `atreverse()`, que deja pasar hasta que el personaje se eche atrás; donde acaba la versión hay otro
-`Reparo`, y el mensaje es otro `Susurro`. Lo único nuevo es `Farolillo`, que lo pone en la mano, lo enciende y lo guarda.
+**D154. Se hace con las piezas que ya hay.** `Reparo` gana `atreverse()`, que deja pasar hasta que el personaje se eche atrás. Lo único nuevo es `Farolillo`, que lo pone en la mano, lo enciende y lo guarda.
 
 ### Entrar en lo oscuro
 
@@ -2778,8 +3179,7 @@ sequenceDiagram
     participant R as Reparo
     participant Q as Requisitos
     participant F as Farolillo
-    participant S as ReparoDelFinal
-    participant U as Susurro
+    participant S as PasoALaRuta2
     P->>R: anda hacia lo oscuro
     R->>Q: duda
     alt falta algo
@@ -2787,10 +3187,12 @@ sequenceDiagram
     else farolillo, resina y colmillo
         Q->>F: encender(), chasquido
         F->>R: encendido, atreverse()
-        P->>S: anda un poco más con la luz
-        S->>U: duda, «continúa en la versión 1.0.0»
-        P->>R: se da la vuelta
-        R->>F: desiste, guardar()
+        alt sigue con la luz
+            P->>S: entra en la ruta 2
+        else se da la vuelta
+            P->>R: sale de lo oscuro
+            R->>F: desiste, guardar()
+        end
     end
 ```
 
@@ -2807,6 +3209,386 @@ sequenceDiagram
   enseñaba un seto que lo cerraba. El muro invisible no se ha movido.
 - El sonido sale de `fuentes/sonidos/chasquido.py`: dos chasquidos y la llama.
 
+## El pueblo
+
+Intención: [0065](intenciones/0065-el-pueblo-y-un-principio-con-mas-intriga.md). Estado: en curso. La ruta 2 y el pueblo se pueden recorrer, hechos con bloques, y con los cinco
+vecinos se habla. Se juntan las tres pistas y se abre el camino hacia el bosque oscuro.
+
+Al otro lado de lo oscuro hay un pueblo en plena noche de mercado. Se pregunta por Norma y se juntan pistas.
+
+### Decisiones
+
+**D325. Es noche de mercado: hay luces, música y gente, y nadie está asustado.** Nadie sabe que ha pasado algo; quien juega es el primero que pregunta.
+- Porqué: lo aprobó el usuario. Explica que todos estén despiertos y contrasta con lo oscuro, de donde se viene.
+- Descartado: un pueblo asustado y a oscuras.
+
+**D326. Es una sola plaza, con puestos, una fuente y cuatro o cinco casas que se ven por fuera.** Sustituida por la D341: ahora es más grande y tiene forma de cruz.
+
+**D327. Norma fue a comprar huevos.**
+- Porqué: lo decidió el usuario.
+- Descartado: un regalo para el protagonista.
+
+**D328. A Norma se la llevaron dos tipos.** En el pueblo se descubre que se la han llevado y hacia dónde.
+- Porqué: lo decidió el usuario.
+
+**D329. Los vecinos son personas normales con caras variopintas, como en los juegos del profesor Layton.** Cada uno, con una forma de cabeza, una nariz y una silueta muy suyas.
+- Porqué: lo decidió el usuario. Se toma la idea de la caricatura; los personajes son propios.
+- Descartado: animales y bichos con ropa; encapuchados como el protagonista.
+
+**D330. Hay cinco vecinos y tres pistas.** Unos hablan sin más, y dos piden antes un favor que se resuelve a patadas. Con las tres pistas se abre el camino por el que seguir.
+- Porqué: lo aprobó el usuario.
+
+**D331. Los cinco vecinos son Clotilde, Fermín, Bruno, Tita y Eliseo.** A cada uno se le reconoce por la forma de la cabeza.
+- Porqué: los aprobó el usuario el 2026-12-30, con un boceto.
+
+| Vecino | Cómo es | Qué sabe | Qué pide |
+|---|---|---|---|
+| Clotilde, la huevera | Cabeza de huevo y moño | Pista 1: Norma le compró una docena, y dos tipos no le quitaban ojo | Nada |
+| Tita, una niña | Cara redonda, coletas y gafas enormes | Pista 2: vio a dos tipos cargar un saco que pataleaba | Que le bajen la cometa del tejado de un castañazo |
+| Bruno, el farolero | Mandíbula enorme, bigotón y gorra | Pista 3: alguien rompió el farol del cruce, y las cáscaras suben hacia el bosque oscuro (D338) | Que le arreglen el farol, atascado, de una patada |
+| Fermín, el relojero | Cara larguísima, monóculo y sombrero | A qué hora pasó todo, al segundo | Nada |
+| Eliseo, un anciano | Casi todo barba y cejas | Lo cuenta todo mal, porque estaba dormido | Nada |
+
+**D332. Los huevos que compró Norma se van rompiendo mientras se la llevan, y el rastro de cáscaras dice por dónde seguir.**
+- Porqué: lo aprobó el usuario. La compra (D327) pasa a ser la pista que lleva fuera del pueblo.
+
+**D333. Tras el camino del bosque viene la ruta 2, que sube hasta el bosque oscuro, y el pueblo queda en un desvío a la derecha.** Se entra y se sale por el mismo sitio.
+- Porqué: lo decidió el usuario el 2026-12-30, con un mapa dibujado por él.
+- Descartado: un pueblo de paso, con la entrada abajo y la salida a la derecha.
+
+```mermaid
+flowchart BT
+    C[Casa] --> R1[Ruta 1: tramo de goles, en L]
+    R1 --> K[Ruta 1, combate: camino del bosque y gigante]
+    K --> R2[Ruta 2]
+    R2 <--> P[Pueblo, a la derecha]
+    R2 --> B[Bosque oscuro]
+```
+
+**D334. A Norma se la llevaron al bosque oscuro.**
+- Porqué: lo decidió el usuario, en el mismo mapa. Es también adonde huye el gigante si no se le mata.
+
+**D335. La ruta 2 empieza a oscuras, y hace falta el farolillo para seguir.** Lo oscuro que cierra el camino del bosque (D95) se queda como está, y detrás ya se
+puede continuar.
+- Porqué: lo aprobó el usuario. El colmillo del gigante sirve en cuanto se consigue.
+
+**D336. A medio camino se ven las luces del pueblo y se oye la música, a la derecha.** Ahí está el desvío.
+- Porqué: lo aprobó el usuario. Llama sin que nadie lo explique.
+
+**D337. Hacia el bosque oscuro no se atreve hasta tener las tres pistas.** Se frena él solo, como en lo oscuro (D96), y un susurro dice algo como «Norma iba al pueblo. Miraré allí primero.»
+- Porqué: lo aprobó el usuario. `Reparo` y `Susurro` ya lo hacen.
+
+**D338. El farol roto de Bruno está en el cruce, y las cáscaras suben desde allí hacia el bosque oscuro.** Ya se ven un poco antes de encenderlo; encendido, se ve
+que siguen.
+- Porqué: lo aprobó el usuario, y lo de que se vean ya antes lo pidió él. Quien se fije las descubre por su cuenta.
+
+**D339. Hasta el cruce, la ruta 2 es tranquila, sin peleas.** Entre el cruce y el bosque oscuro habrá algo nuevo, por decidir.
+- Porqué: lo aprobó el usuario. Se viene de luchar contra el gigante.
+
+**D341. El pueblo tiene forma de cruz: la plaza de la fuente en el centro, y un camino hacia la izquierda, otro hacia arriba y otro hacia la derecha.** Los puestos
+del mercado bordean los caminos. Mide unos 40 por 30 m.
+- Porqué: lo pidió el usuario, y aprobó el dibujo.
+- Cada camino lleva a un sitio: a la izquierda, la entrada, con Bruno; arriba, la torre del reloj, con Fermín; y a la derecha, el gallinero, con el puesto de Clotilde al lado.
+- No hay camino hacia abajo, que es desde donde mira la cámara. Los edificios de ese lado son bajos y están separados del camino, para no tapar.
+- Descartado: una plaza ancha con los puestos en medio y las casas en fila arriba.
+
+**D342. En los huecos que dejan los caminos hay casas y edificios de trabajo sueltos:** panadería, posada, carpintería, herrería y un huerto. Se pasea entre ellos, y no se
+entra en ninguno de momento.
+- Porqué: lo pidió el usuario.
+- Salen de tres o cuatro modelos, cambiando colores, tejado y cartel.
+
+**D343. El callejón está entre la panadería y la posada, a oscuras y con un par de huevos rotos en el suelo.** Allí se llevaron a Norma. Nadie los señala.
+- Porqué: el usuario quiso el callejón, y entre dos edificios. Quien los vea entenderá las cáscaras del cruce (D338) antes que nadie.
+- Tita está justo delante, y por eso vio el saco. Su cometa está en el tejado de la posada. Se llega por el hueco que deja un puesto que falta.
+
+**D344. Al salir de lo oscuro se está en la ruta 2 con el farolillo ya encendido en la mano, y en el pueblo se guarda.** Se quita el susurro que decía que la historia
+continuaba en otra versión (D152), que ahora está al final de la ruta 2 (D354).
+- Porqué: el usuario pidió conectarlo todo para poder avanzar. La ruta está más oscura que las demás zonas, y el pueblo tiene luz de sobra.
+- Por ahora sigue sin gastar resina (D151).
+
+**D345. Primero, el pueblo con bloques sencillos, para probar el tamaño y los caminos antes de modelar nada.** Los vecinos son figuras con su nombre encima.
+- Porqué: lo aprobó el usuario el 2026-12-30. Ese día lo recorrió y le gustó la disposición.
+
+**D352. Los favores se pueden hacer antes de que los pidan.** Quien baje la cometa o encienda el farol por su cuenta no tiene que repetirlo, y el vecino contesta como corresponde.
+- Porqué: en un juego de dar patadas a todo, alguien lo hará antes de hablar. Obligar a pedirlo primero dejaría un farol que no responde sin explicar por qué.
+- Propuesto por Claude al implementarlo.
+
+**D353. La cometa solo baja con un castañazo, y el farol, con cualquier patada.** Con una floja, la cometa tiembla, para que se vea que es ahí.
+- Porqué: sigue lo acordado en la D331. Al encender el farol, un susurro dice que las cáscaras suben hacia el bosque oscuro.
+
+**D354. Con las tres pistas ya se atreve a subir, y un poco más arriba un susurro dice que la historia continuará.** Es el mismo de antes (D152).
+- Porqué: todavía no hay nada más allá, y sin decirlo parecería un fallo. Propuesto por Claude.
+
+### Plano
+
+```text
+                      [ Reloj ]
+   [Casa] [Carpint.]  p  2   p    [Casa]
+                      p  :   p  [Panadería]#[Posada]     #  callejón, a oscuras
+   [Casa]             p  :   p             4
+        p    p           :          p            p
+  5 : : : : : : : : : ( fuente ) : : : : : : : : : [Gallinero]
+        p    p         1            p    p 3
+
+    [Herrería]    [Casa]          [Casa]      [Huerto]
+
+  : :  camino     p  puesto     1 Eliseo, en un banco     2 Fermín     3 Clotilde     4 Tita     5 Bruno, en la entrada
+```
+
+### Cómo se construye
+
+Las dos zonas, los cinco vecinos, los favores y las pistas ya están. Faltan la música y los modelos definitivos.
+
+- **Un vecino son datos, no una clase por persona.** `Vecino` es una sola escena, y lo que cambia va en su `Ficha`: el nombre, el saludo y lo que sabe contestar. El
+  modelo se le pone dentro.
+- **Cada `Respuesta` lleva el texto y las maneras de preguntar por ella** (D346). También dice qué hace falta saber ya para que la dé, y qué se aprende con ella. Así
+  Bruno solo se decide cuando se tienen las otras dos pistas, sin código para él.
+- **Las pistas son hechos de la `Memoria`**, que ya va con el personaje de una zona a otra. No hace falta un cuaderno de pistas aparte.
+- **`Conversacion` son las reglas**: qué respuestas valen ahora y qué se apunta. No sabe de nodos ni de pantallas. `Charla` es la caja en la que se escribe o se habla.
+- **`Interprete` solo entiende la frase**: recibe lo que se ha dicho y las respuestas posibles, y devuelve las más parecidas y si está claro. Cambiarlo no toca lo demás.
+- **La conversación la guarda el vecino,** así que se acuerda de lo que ya se ha hablado y la segunda vez saluda de otra manera.
+- **Mientras se habla, la cámara va al `Plano` del vecino,** por encima del hombro del personaje, y se le ve la cara. Clotilde está de espaldas a la vista de juego, así que si no,
+  no se le vería.
+- **Lo que dice cada uno está en `dialogos/vecinos/`:** unas 30 respuestas por vecino, también sobre su vida, y entre 430 y 600 maneras de preguntar. Se puede cambiar desde Godot.
+- **Una respuesta deja de darse cuando ya hay otra mejor** (`ya_no_si`). Tita, sin la cometa, la pide; con ella, cuenta lo que vio. Es la misma pregunta con dos respuestas, y nunca valen las dos a la vez.
+- **Los favores no tienen código propio.** Una patada a un `Golpeable` apunta un hecho con `Recuerdo`, y él pone en marcha la animación. Al volver a la zona se repite solo, lejos de la vista, y todo queda como estaba.
+- **`LuzDeTita` solo la alumbra a ella,** para no gastar el cupo de luces del suelo en la web.
+- **Se aprovecha lo que ya hay:** `Interactuable` para acercarse a hablar, `CuadroDeDialogo` para lo que dice el vecino, `Golpeable` para los favores, `Reparo` y `Susurro` para no
+  atreverse a subir, y `Sendero` para los caminos.
+- **`RequisitoDeSaber` es como `Requisito`, pero mira la `Memoria` en vez de la mochila.** Lo usa el `Reparo` de la ruta 2 para las tres pistas.
+- **Son dos zonas nuevas:** `ruta_2.tscn` y `pueblo.tscn`. La escena del claro se llamaba `pueblo_de_noche.tscn` y ahora es `claro.tscn`, para no confundirlas.
+- **Los bloques usan el material pintado con un `tinte`,** nuevo en `shaders/pintado.gdshaderinc`. Es lo que permitirá variar las casas cambiando colores (D342).
+- **Casas y puestos están en el grupo `se_transparenta`,** así que se vuelven de trama cuando tapan al personaje.
+- **El suelo del pueblo va a losas de 14 m,** porque en la web cada malla admite un número limitado de luces.
+- **Medido como en la web:** el pueblo cuesta entre 6 y 8 ms por fotograma, menos que el camino del bosque; la ruta 2, entre 10 y 11, un poco más.
+
+```mermaid
+classDiagram
+    class Vecino {
+        <<Node3D>>
+        +Ficha ficha
+        +Marker3D plano
+        abordado(vecino)
+    }
+    class Interactuable {
+        <<Area3D>>
+        usado()
+    }
+    class Ficha {
+        <<Resource>>
+        +String nombre
+        +Dialogo saludo
+        +Dialogo al_volver
+        +Dialogo no_entiende
+    }
+    class Respuesta {
+        <<Resource>>
+        +Dialogo dialogo
+        +String pregunta
+        +ejemplos
+        +hace_falta
+        +ya_no_si
+        +se_aprende
+        +bool se_despide
+    }
+    class Charla {
+        <<Control>>
+        +hablar_con(vecino)
+    }
+    class Conversacion {
+        <<RefCounted>>
+        +saludar() Dialogo
+        +posibles() Respuestas
+        +sugerencias(cuantas) Respuestas
+        +dar(respuesta) Dialogo
+    }
+    class Interprete {
+        <<RefCounted>>
+        +entender(frase, posibles) Entendido
+    }
+    class Memoria {
+        <<RefCounted>>
+        VIO_CLOTILDE
+        VIO_TITA
+        FAROL_DEL_CRUCE
+        COMETA_BAJADA
+    }
+    class RequisitoDeSaber {
+        <<Node>>
+        se_cumple()
+        no_se_cumple()
+    }
+    Vecino *-- Interactuable
+    Vecino --> Ficha
+    Ficha *-- Respuesta
+    Charla --> CuadroDeDialogo : enseña lo que dice
+    Charla --> Interprete : qué ha preguntado
+    Vecino *-- Conversacion : se acuerda
+    Charla --> Conversacion
+    Charla --> AjustesCharla : cuándo duda
+    Vecino ..> Charla : abordado, en la escena
+    Conversacion --> Ficha
+    Conversacion --> Memoria : mira y apunta
+    RequisitoDeSaber --> Memoria : las tres pistas
+    Recuerdo --> Memoria : apunta los favores
+    Golpeable ..> Recuerdo : golpeado, en la escena
+```
+
+### Las tres pistas
+
+```mermaid
+flowchart TD
+    C[Clotilde: dos tipos no le quitaban ojo] --> B
+    K[Castañazo a la pared de la posada] --> T[Tita: cargaban un saco que pataleaba]
+    T --> B[Bruno: tropezaron con el farol del cruce]
+    B -.-> F[Patada al farol: las cáscaras suben]
+    C --> S{¿Las tres pistas?}
+    T --> S
+    F --> S
+    S --> O[Se atreve a subir hacia el bosque oscuro]
+```
+
+Lo que dice Bruno es una ayuda, y no hace falta: el farol se puede encender sin hablar con él (D352).
+
+### Preguntarle a Clotilde
+
+```mermaid
+sequenceDiagram
+    actor P as Quien juega
+    participant V as Vecino
+    participant C as Charla
+    participant I as Interprete
+    participant R as Conversacion
+    participant M as Memoria
+    P->>V: usar
+    V->>C: abordado, hablar_con(Clotilde)
+    C-->>P: su saludo, y la caja para escribir o hablar
+    P->>C: «¿Has visto a una chica pelirroja?»
+    C->>R: posibles()
+    R->>M: qué se sabe ya
+    C->>I: entender(la frase, las posibles)
+    alt está claro
+        I-->>C: la de Norma
+        C->>R: dar(la de Norma)
+        R->>M: apunta la pista
+        C-->>P: «Me compró una docena. Y dos tipos no le quitaban ojo.»
+    else hay duda
+        I-->>C: dos o tres parecidas
+        C-->>P: «¿Quieres decir...?», y elige
+    else no se parece a nada
+        C-->>P: «De eso no sé nada.»
+    end
+```
+
+### Por decidir
+
+- Quiénes son los dos tipos, cómo se la llevaron y por qué.
+- La música del mercado, que se tiene que oír desde el cruce (D336). Todavía no hay.
+- Qué hay entre el cruce y el bosque oscuro.
+- Qué es portarse mal en el pueblo (D128), si se puede dar patadas a los puestos o a los vecinos.
+
+## Hablar con los vecinos
+
+Intención: [0067](intenciones/0067-hablar-con-los-vecinos.md). Estado: en curso. Con los cinco vecinos ya se habla, escribiendo o con el mando. Faltan la voz, e5 y más respuestas.
+
+En el pueblo se escribe o se dice lo que se quiera, y el vecino contesta con una de sus respuestas.
+
+### Decisiones
+
+**D297. Las respuestas se escriben antes, con ayuda de Claude, y al jugar solo se elige una.**
+- Porqué: lo decidió el usuario. Es barato, y un vecino no puede inventarse pistas.
+- Descartado: un modelo que genere la respuesta mientras se juega.
+
+**D298. Sustituida por la D346.** Decía: la elige un modelo local, `multilingual-e5-small`, que compara lo que se escribe con unas 20 maneras de preguntar cada cosa, y se queda con la más
+parecida.
+- Porqué: lo decidió el usuario tras ver la prueba. No necesita servidor, clave ni conexión, y si algo falla se arregla añadiendo ejemplos.
+- Probado el 2026-12-29 fuera del juego, con un vecino de 15 respuestas y 26 frases que no coincidían con ningún ejemplo:
+
+  | | Acierta a la primera | La buena está entre las tres primeras | Tarda, en un M3 Pro |
+  |---|---|---|---|
+  | e5, con 20 maneras de preguntar cada cosa | 23 de 26 | 25 de 26 | 1,3 ms |
+  | GLiNER2.5-multi-Decide, solo con el nombre de cada respuesta | 15 de 26 | Sin medir | 77 ms |
+
+- Las frases y los ejemplos los escribió Claude, así que con gente de verdad acertará menos.
+- Descartado: Jev, de TypeSafe, a través de OpenRouter, que necesita conexión y un servidor que guarde la clave, porque el juego es público. Queda de reserva por
+  si e5 no va bien en Godot. GLiNER, que acierta menos y es más grande.
+
+**D299. También se les puede hablar por el micrófono.** Un modelo como Whisper pasa la voz a texto en el propio ordenador, y desde ahí todo sigue igual que si se
+hubiera escrito.
+- Porqué: lo pidió el usuario. Así con el mando también se dice lo que se quiera.
+
+```mermaid
+flowchart LR
+    M[Micrófono] --> W[Whisper<br/>voz a texto] --> T[Texto]
+    K[Teclado] --> T
+    T --> E[Interprete<br/>qué se ha preguntado] --> R[Respuesta ya escrita]
+```
+
+**D300. Para la voz se usa Whisper `small`, y se descarga aparte, solo si se quiere.** Ocupa unos 190 MB.
+- Porqué: lo decidió el usuario. Acierta casi lo mismo que escribiendo, y el juego no engorda para quien no vaya a hablar.
+- Descartado: `base`, que falla bastante más; incluirlo siempre en el juego.
+- Probado el 2026-12-29 fuera del juego, en un M3 Pro con su gráfica, leyendo con cuatro voces del Mac las mismas 26 frases de la D298. Escritas, e5
+  acierta 23 a la primera:
+
+  | | A la primera | Entre las tres primeras | A la primera, con ruido | Entre las tres, con ruido | Tarda | Ocupa |
+  |---|---|---|---|---|---|---|
+  | `base` | 17 | 22 | 9 | 17 | 0,07 s | 60 MB |
+  | `small` | 22 | 25 | 15 | 21 | 0,2 s | 190 MB |
+
+  Ayuda dejar medio segundo de silencio al principio y al final, y darle a Whisper una lista con los nombres del juego. Dos de las voces eran muy robóticas. Falta
+  probarlo con voces de verdad y dentro de Godot, con el plugin `godot-whisper`, que anuncia Mac, Windows y web.
+
+**D301. La caja en la que se escribe a un vecino lleva un botón de micrófono, y si no está descargado, al pulsarlo se pregunta si se quiere descargar**, diciendo que son
+unos 190 MB. También se activa en los ajustes.
+- Porqué: lo pidió el usuario, como la caja de Claude. Se descubre justo cuando hace falta.
+
+```mermaid
+stateDiagram-v2
+    state "Sin descargar" as Sin
+    state "Aviso: ¿descargar unos 190 MB?" as Aviso
+    [*] --> Sin
+    Sin --> Aviso : micrófono, o los ajustes
+    Aviso --> Sin : ahora no
+    Aviso --> Descargando : descargar
+    Descargando --> Sin : se cancela o falla
+    Descargando --> Listo : termina
+    Listo --> Escuchando : micrófono
+    Escuchando --> Listo : el texto sale en la caja
+```
+
+**D346. La elige un método propio, sin modelo ni descargas.** Parte las palabras en trozos de tres letras y busca la pregunta escrita que más se parece, dando más peso a los
+trozos raros.
+- Porqué: lo decidió el usuario el 2026-12-30. El plugin para usar e5 en Godot, NobodyWho, no tiene versión web, y el juego sí. Medido fuera del juego con los mismos
+  ejemplos y 71 frases que no están en ellos, 45 de ellas nuevas y con faltas de ortografía:
+
+  | | A la primera | Entre las tres primeras | Añade al juego | Web |
+  |---|---|---|---|---|
+  | e5 | 59 de 71 | 67 de 71 | Unos 120 MB, más el plugin | No |
+  | Sin modelo | 60 de 71 | 70 de 71 | Nada | Sí |
+
+- Todas las frases las escribió Claude, así que con gente de verdad acertará menos. Aguanta bien las faltas, pero no los sinónimos: se arregla añadiendo ejemplos.
+- Si se queda corto, `Interprete` es lo único que hay que cambiar.
+
+**Más adelante, e5 y más respuestas.** El usuario probó a Clotilde el 2026-12-30. Lo que hay le sirve de momento, pero no le gusta: quiere poner e5 y muchas más respuestas, para poder
+hablar con los vecinos de su vida y de lo que sea.
+
+**D347. Cuando no está claro, se enseñan hasta tres preguntas parecidas y elige quien juega.** Si no se parece a nada, el vecino dice que no sabe.
+- Porqué: lo aprobó el usuario. Es mejor preguntar que contestar otra cosa.
+- Desde qué parecido se duda está en `configuracion/charla.tres`.
+
+**D348. Con el mando no se escribe: se elige entre cuatro preguntas, primero las que aún no se han hecho.**
+- Porqué: lo aprobó el usuario. Cuando esté la voz (D299), también se podrá hablar.
+
+### Por decidir
+
+- Cómo poner e5 (D346): el plugin NobodyWho no tiene versión web, así que hay que buscar otra manera o usar e5 solo en Windows y Mac.
+- Mientras se descarga. Propuesta: se puede seguir jugando y escribiendo, con lo que falta a la vista junto al micrófono y en los ajustes.
+- Si se puede borrar desde los ajustes. Propuesta: sí.
+- Cómo se habla. Propuesta: mantener pulsado. El texto sale en la caja y se envía aparte, así que se puede corregir antes de que el vecino conteste.
+- El permiso del micrófono: en Mac hay que declararlo al exportar, y hoy no lo está.
+- Qué hace quien no tenga micrófono o no quiera hablar, y la web si los modelos no funcionan ahí. Propuesta: elegir de una lista de preguntas.
+- Con qué se ejecuta en Godot 4.8. El candidato es NobodyWho. Al probarlo, medir la memoria y lo que crece la descarga, unos 120 MB.
+
 ## Menú de inicio y controles
 
 Intenciones: [0036](intenciones/0036-menu-de-inicio-y-controles.md), [0056](intenciones/0056-menu-de-ajustes.md) y
@@ -2818,7 +3600,7 @@ Antes de empezar se ve el claro girando, borroso, con tres botones encima. Las t
 
 **D162. El juego se abre con un menú: empezar partida, controles y salir**, en ese orden de arriba abajo. De fondo, una panorámica que gira, borrosa.
 - Porqué: lo pidió el usuario. Después se añadieron el sonido (D171) y los minijuegos (D255), y los controles y el sonido pasaron a «Ajustes» (D267).
-- En la web no sale «Salir», porque una página no puede cerrarse sola. En la pausa sí, desde la D291.
+- En la web no sale «Salir», porque una página no puede cerrarse sola. En la pausa sí, desde la D355.
 
 **D163. Al empezar, la pantalla se funde a negro** y se aclara con el personaje dormido junto a las rocas, como hasta ahora.
 - Porqué: es el mismo fundido con el que se cambia de zona (D92).
@@ -2872,7 +3654,7 @@ Las demás quedan como de serie.
 - Porqué: lo pidió el usuario. Con los minijuegos, el primer menú ya tenía cinco botones.
 - Escape, el botón de volver del mando y «Volver» dan un solo paso atrás: de una lista a los ajustes, y de ahí al menú. Se queda elegido de donde se viene.
 
-**D291. «Salir» en la pausa lleva al menú de inicio, sin preguntar.** Vale para la historia y para los minijuegos. El juego solo se cierra desde el menú de
+**D355. «Salir» en la pausa lleva al menú de inicio, sin preguntar.** Vale para la historia y para los minijuegos. El juego solo se cierra desde el menú de
 inicio. Cambia la D166.
 - Porqué: lo pidió el usuario para la historia, y así el botón hace lo mismo en todas las pausas.
 - La historia no se guarda, así que se pierde, igual que antes al cerrar el juego. La siguiente partida empieza de cero.

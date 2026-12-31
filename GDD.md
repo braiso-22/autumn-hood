@@ -1,6 +1,6 @@
 # Autumn Hood: documento de diseño
 
-- Última revisión: 2026-12-24
+- Última revisión: 2026-12-30
 - Estado: borrador
 
 > **Cómo se rellena.** Las líneas con `>` son ayudas y se borran al terminar cada parte. Lo que no esté claro se deja como `Por decidir`. La
@@ -53,7 +53,7 @@ Fabricar sirve para avanzar: lo que se hace en casa abre zonas nuevas y acerca a
 
 > ¿Hay una meta? ¿Se puede perder? ¿El juego termina o sigue abierto?
 
-- **Meta:** descubrir qué le ha pasado a Norma, la hermana.
+- **Meta:** descubrir qué le ha pasado a Norma, la hermana, y rescatarla.
 - **Derrota:** solo contra los jefes. El protagonista se desmaya, despierta cerca y la pelea vuelve a empezar.
 - **Final:** por decidir. Hay una idea de finales diferentes según lo malo que se haya sido: «Maldad oculta», en la parte 2.
 
@@ -118,8 +118,7 @@ Para la versión 0.3.0, hecho y a falta del aspecto definitivo. Intención [0033
 - **Después:** si ha huido, vuelven los castañitos. Si ha muerto, los que quedaban se van volando a lo oscuro y
   el bosque se queda vacío.
 - **Qué da:** el colmillo chasqueante, que sirve para encender el farolillo con la resina.
-- **Final de la 0.3.0:** el personaje enciende el farolillo, entra en lo oscuro y, unos pasos más adentro, un susurro dice que la historia
-  continúa en la 1.0.0.
+- **Qué abre:** el personaje enciende el farolillo, entra en lo oscuro y sale a la ruta 2, que lleva al cruce del pueblo.
 - **Por decidir:** quién ha tirado la bomba, si es que se cuenta.
 - **Diseño detallado:** «El castañito gigante» en [DESIGN.md](DESIGN.md).
 
@@ -170,7 +169,14 @@ Por decidir
 
 | Zona | Qué hay | Para qué sirve | Cómo se llega |
 |---|---|---|---|
-| | | | |
+| El claro y la casita | La pelota, la carta y la llave | Refugio y principio | Se empieza aquí |
+| El tramo de goles | Tres campos para marcar goles con bellotas desde el camino, y castañitos que felicitan | Cogerles cariño antes de pelear, y conseguir resina sin pegar a nadie | Por detrás de la casita |
+| El camino del bosque | Castañitos, el gigante y lo oscuro | Pelear y conseguir luz | Desde el tramo de goles |
+| El pueblo, a medias | Una plaza con fuente y tres caminos en cruz, en noche de mercado, con cinco vecinos | Preguntar por Norma y juntar tres pistas | Por un desvío a la derecha de la ruta 2 |
+| La ruta 2 | Un camino a oscuras y tranquilo, y el cruce del pueblo, con un farol roto y cáscaras de huevo | Une el camino del bosque, el pueblo y el bosque oscuro | Al final del camino del bosque |
+| El bosque oscuro, sin hacer | Por decidir | Es adonde se llevaron a Norma | Al final de la ruta 2 |
+
+Después del pueblo la búsqueda sigue en el bosque oscuro.
 
 ## 5. Historia
 
@@ -178,8 +184,9 @@ Por decidir
 
 - **Qué ha pasado antes de empezar:** el protagonista y su hermana, Norma, viven juntos en la casita. Ella se ha marchado mientras él dormía
   fuera, junto a unas rocas, y ha dejado una carta en la puerta. El protagonista cree que se ha ido un rato.
-- **La verdad:** alguien o algo se la llevó, o la obligó a irse. Por decidir quién o qué, y por qué.
-- **Qué se descubre y en qué orden:**
+- **La verdad:** Norma fue a comprar huevos al pueblo, que estaba en noche de mercado, y allí la secuestraron dos tipos, que se la llevaron al bosque oscuro. Por decidir quiénes son, y por qué.
+- **Qué se descubre y en qué orden:** el protagonista se despierta de noche y Norma aún no ha vuelto. Cruza el bosque hasta el pueblo, pregunta si la han
+  visto y qué ha pasado, y sigue buscándola más allá hasta que la rescata.
 - **Cómo termina:** por decidir. Ideas en «Maldad oculta», en la parte 2.
 - **Cómo se cuenta:** cartas, diálogos, objetos, el propio lugar...
 
@@ -188,7 +195,9 @@ Por decidir
 | Nombre | Quién es | Qué quiere | Qué aporta al juego |
 |---|---|---|---|
 | Por decidir | El protagonista, el encapuchado | Por decidir | Es a quien se maneja |
-| Norma | Su hermana, que ha desaparecido | Por decidir | Es el misterio |
+| Norma | Su hermana, pelirroja y con pecas, secuestrada en el pueblo | Por decidir | Es el misterio, y a quien hay que rescatar |
+| Los dos tipos | Quienes secuestraron a Norma | Por decidir | Por decidir |
+| Los vecinos | Cinco personas del pueblo, con caras de caricatura | Por decidir | Dan las pistas y piden favores |
 | Castañitos | Bichos del bosque, unos escarabajos gordos y gruñones, sin relación con la historia | Por decidir | Son los enemigos |
 
 ## 7. Arte

@@ -1,0 +1,1092 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/exterior_de_noche.tscn" id="exterior"]
+[ext_resource type="PackedScene" path="res://escenas/farolillo.tscn" id="farolillo"]
+[ext_resource type="PackedScene" path="res://escenas/campo_de_tiro.tscn" id="campo"]
+[ext_resource type="PackedScene" path="res://escenas/portero.tscn" id="portero"]
+[ext_resource type="Script" path="res://scripts/entrenamiento.gd" id="s_entrenamiento"]
+[ext_resource type="Script" path="res://scripts/recuerdo.gd" id="s_recuerdo"]
+[ext_resource type="Material" path="res://materiales/suelo/pradera.tres" id="pradera"]
+[ext_resource type="Material" path="res://materiales/suelo/hierba.tres" id="hierba"]
+[ext_resource type="Material" path="res://materiales/suelo/tierra.tres" id="tierra"]
+[ext_resource type="Material" path="res://materiales/suelo/hojarasca.tres" id="hojarasca"]
+[ext_resource type="Script" path="res://scripts/hierba.gd" id="s_hierba"]
+[ext_resource type="Script" path="res://scripts/hojarasca.gd" id="s_hojarasca"]
+[ext_resource type="Script" path="res://scripts/sendero.gd" id="s_sendero"]
+[ext_resource type="Script" path="res://scripts/terreno.gd" id="s_terreno"]
+[ext_resource type="Script" path="res://scripts/borde.gd" id="s_borde"]
+[ext_resource type="Script" path="res://scripts/seto.gd" id="s_seto"]
+[ext_resource type="Script" path="res://scripts/sotobosque.gd" id="s_sotobosque"]
+[ext_resource type="Script" path="res://scripts/salida.gd" id="s_salida"]
+[ext_resource type="Script" path="res://scripts/reparo.gd" id="s_reparo"]
+[ext_resource type="Script" path="res://scripts/requisito.gd" id="s_requisito"]
+[ext_resource type="PackedScene" path="res://escenas/arboles/abeto.tscn" id="abeto"]
+[ext_resource type="PackedScene" path="res://escenas/arboles/abeto_viejo.tscn" id="abeto_viejo"]
+[ext_resource type="PackedScene" path="res://escenas/arboles/alto.tscn" id="alto"]
+[ext_resource type="PackedScene" path="res://escenas/arboles/redondo.tscn" id="redondo"]
+[ext_resource type="PackedScene" path="res://escenas/arboles/roble_viejo.tscn" id="roble_viejo"]
+[ext_resource type="PackedScene" path="res://escenas/arboles/arbusto.tscn" id="arbusto"]
+[ext_resource type="PackedScene" path="res://escenas/arboles/arbusto_ancho.tscn" id="arbusto_ancho"]
+[ext_resource type="PackedScene" path="res://escenas/arboles/arbusto_rosa.tscn" id="arbusto_rosa"]
+[ext_resource type="PackedScene" path="res://escenas/arboles/arbusto_lila.tscn" id="arbusto_lila"]
+[ext_resource type="PackedScene" path="res://escenas/arboles/matorral.tscn" id="matorral"]
+[ext_resource type="PackedScene" path="res://escenas/rocas/roca_c.tscn" id="roca_c"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/susurro_de_los_castanitos.tscn" id="susurro_castanitos"]
+[ext_resource type="Resource" path="res://objetos/resina.tres" id="o_resina"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/pasos_arena.tres" id="pasos_arena"]
+
+[sub_resource type="BoxShape3D" id="suelo"]
+size = Vector3(110, 1, 60)
+
+[sub_resource type="PlaneMesh" id="pradera_plana"]
+size = Vector2(190, 160)
+
+[sub_resource type="Curve3D" id="recorrido"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, -1, -3.5, 0, 24, 0, 0, 1, 0, 0, -1.767, -3.5, 0, 3.2, -1.767, 0, 0, 1, 0, 0, -0.3, 0, 0, -1.767, 0, 0, 1.767, 0, 0, 44.8, 0, 0, 0, 0, 1.767, 0, 0, -1, 48, 0, -3.2, 0, 0, 1, 0, 0, 0, 48, 0, -40),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="BoxShape3D" id="zona_del_principio"]
+size = Vector3(3.2, 4, 24)
+
+[sub_resource type="BoxShape3D" id="zona_del_camino"]
+size = Vector3(3.2, 4, 92)
+
+[sub_resource type="BoxShape3D" id="paso"]
+size = Vector3(4, 4, 5)
+
+[sub_resource type="BoxShape3D" id="hueco1"]
+size = Vector3(3.4, 2, 1)
+
+[sub_resource type="BoxShape3D" id="hueco2"]
+size = Vector3(3.4, 2, 1)
+
+[sub_resource type="BoxShape3D" id="hueco3"]
+size = Vector3(5.7, 2, 1)
+
+[sub_resource type="Curve3D" id="contorno"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -5.4, 0, 18.6, -0, 0, 0.6, 0, 0, -0.6, -5.4, 0, 9, -0.02, 0, 0.6, 0.016, 0, -0.478, -5.4, 0, 3.2, -0.148, 0, 0.455, 0.148, 0, -0.455, -5.15, 0, 1.624, -0.281, 0, 0.387, 0.281, 0, -0.387, -4.426, 0, 0.202, -0.387, 0, 0.281, 0.387, 0, -0.281, -3.298, 0, -0.926, -0.455, 0, 0.148, 0.455, 0, -0.148, -1.876, 0, -1.65, -0.478, 0, 0.032, 0.599, 0, -0.041, -0.3, 0, -1.9, -0.556, 0, 0.226, 0.348, 0, -0.142, 1.8, 0, -1.9, -0.03, 0, 0.375, 0.048, 0, -0.598, 2.4, 0, -3, -0.078, 0, 0.595, 0.072, 0, -0.548, 2.7, 0, -13, -0.547, 0, 0.081, 0.593, 0, -0.088, 3.9, 0, -14.4, -0.593, 0, -0.088, 0.547, 0, 0.081, 12.1, 0, -14.4, -0.072, 0, -0.548, 0.078, 0, 0.595, 13.3, 0, -13, -0.054, 0, -0.598, 0.035, 0, 0.39, 13.6, 0, -3, -0.36, 0, -0.152, 0.525, 0, 0.222, 14.3, 0, -1.9, -0.525, 0, 0.222, 0.36, 0, -0.152, 16.2, 0, -1.9, -0.035, 0, 0.39, 0.054, 0, -0.598, 16.9, 0, -3, -0.078, 0, 0.595, 0.072, 0, -0.548, 17.2, 0, -13, -0.547, 0, 0.081, 0.593, 0, -0.088, 18.4, 0, -14.4, -0.593, 0, -0.088, 0.547, 0, 0.081, 26.6, 0, -14.4, -0.072, 0, -0.548, 0.078, 0, 0.595, 27.8, 0, -13, -0.054, 0, -0.598, 0.035, 0, 0.39, 28.1, 0, -3, -0.36, 0, -0.152, 0.525, 0, 0.222, 28.8, 0, -1.9, -0.525, 0, 0.222, 0.36, 0, -0.152, 30.7, 0, -1.9, -0.035, 0, 0.39, 0.054, 0, -0.598, 31.4, 0, -3, -0.078, 0, 0.595, 0.072, 0, -0.548, 31.7, 0, -13, -0.547, 0, 0.081, 0.593, 0, -0.088, 32.9, 0, -14.4, -0.593, 0, -0.088, 0.547, 0, 0.081, 41.1, 0, -14.4, -0.072, 0, -0.548, 0.078, 0, 0.595, 42.3, 0, -13, -0.054, 0, -0.598, 0.035, 0, 0.39, 42.6, 0, -3, -0.35, 0, -0.175, 0.402, 0, 0.201, 43.3, 0, -1.9, -0.449, 0, 0.036, 0.201, 0, -0.016, 44.8, 0, -1.9, -0.175, 0, 0.101, 0.175, 0, -0.101, 45.45, 0, -2.074, -0.101, 0, 0.175, 0.101, 0, -0.175, 45.926, 0, -2.55, -0.005, 0, 0.202, 0.016, 0, -0.6, 46.1, 0, -3.2, -0, 0, 0.6, 0, 0, -0.6, 46.1, 0, -9, 0, 0, 0, 0, 0, 0, 46.1, 0, -28, 0, 0, 0, 0, 0, 0, 49.9, 0, -28, -0, 0, -0.6, 0, 0, 0.6, 49.9, 0, -9, 0.02, 0, -0.6, -0.016, 0, 0.478, 49.9, 0, -3.2, 0.148, 0, -0.455, -0.148, 0, 0.455, 49.65, 0, -1.624, 0.281, 0, -0.387, -0.281, 0, 0.387, 48.926, 0, -0.202, 0.387, 0, -0.281, -0.387, 0, 0.281, 47.798, 0, 0.926, 0.455, 0, -0.148, -0.455, 0, 0.148, 46.376, 0, 1.65, 0.479, 0, -0.003, -0.6, 0, 0.003, 44.8, 0, 1.9, 0.6, 0, -0.002, -0.202, 0, 0.001, -0.3, 0, 1.9, 0.175, 0, -0.101, -0.175, 0, 0.101, -0.95, 0, 2.074, 0.101, 0, -0.175, -0.101, 0, 0.175, -1.426, 0, 2.55, 0.005, 0, -0.202, -0.016, 0, 0.6, -1.6, 0, 3.2, -0, 0, -0.6, 0, 0, 0.6, -1.6, 0, 9, 0, 0, 0, 0, 0, 0, -1.6, 0, 18.6, 0, 0, 0, 0, 0, 0, -5.4, 0, 18.6),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 53
+
+[node name="TramoDeGoles" type="Node3D"]
+
+[node name="Suelo" type="StaticBody3D" parent="."]
+
+[node name="Choque" type="CollisionShape3D" parent="Suelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, -0.5, -10)
+shape = SubResource("suelo")
+
+[node name="Pradera" type="MeshInstance3D" parent="Suelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 0, -10)
+material_override = ExtResource("pradera")
+mesh = SubResource("pradera_plana")
+
+[node name="Hierba" type="Node3D" parent="."]
+script = ExtResource("s_hierba")
+material = ExtResource("hierba")
+zona = Rect2(-16, -26, 76, 31)
+densidad = 170
+difuminado = 6.0
+rectangulos = Array[Rect2]([Rect2(-4.85, 3.2, 2.7, 30), Rect2(-0.3, -1.35, 45.1, 2.7), Rect2(46.65, -40, 2.7, 36.8), Rect2(-1.55, -1.35, 1.25, 0.35), Rect2(-2.422, -1, 2.122, 0.35), Rect2(-2.983, -0.65, 2.683, 0.35), Rect2(-3.406, -0.3, 3.106, 0.35), Rect2(-3.743, 0.05, 3.443, 0.35), Rect2(-4.016, 0.4, 3.716, 0.35), Rect2(-4.24, 0.75, 3.94, 0.35), Rect2(-4.423, 1.1, 4.123, 0.35), Rect2(-4.569, 1.45, 3.298, 0.35), Rect2(-4.682, 1.8, 2.996, 0.35), Rect2(-4.765, 2.15, 2.835, 0.35), Rect2(-4.82, 2.5, 2.746, 0.35), Rect2(-4.847, 2.85, 2.705, 0.35), Rect2(46.642, -3.2, 2.705, 0.35), Rect2(46.574, -2.85, 2.746, 0.35), Rect2(46.43, -2.5, 2.835, 0.35), Rect2(46.186, -2.15, 2.996, 0.35), Rect2(45.771, -1.8, 3.298, 0.35), Rect2(44.8, -1.45, 4.123, 0.35), Rect2(44.8, -1.1, 3.94, 0.35), Rect2(44.8, -0.75, 3.716, 0.35), Rect2(44.8, -0.4, 3.443, 0.35), Rect2(44.8, -0.05, 3.106, 0.35), Rect2(44.8, 0.3, 2.683, 0.35), Rect2(44.8, 0.65, 2.122, 0.35), Rect2(44.8, 1, 1.25, 0.35)])
+
+[node name="HierbaDelPrincipio" type="Node3D" parent="."]
+script = ExtResource("s_hierba")
+material = ExtResource("hierba")
+zona = Rect2(-15, 5, 24, 14)
+densidad = 170
+semilla = 4
+difuminado = 0.01
+rectangulos = Array[Rect2]([Rect2(-4.85, 3.2, 2.7, 30), Rect2(-0.3, -1.35, 45.1, 2.7), Rect2(46.65, -40, 2.7, 36.8), Rect2(-1.55, -1.35, 1.25, 0.35), Rect2(-2.422, -1, 2.122, 0.35), Rect2(-2.983, -0.65, 2.683, 0.35), Rect2(-3.406, -0.3, 3.106, 0.35), Rect2(-3.743, 0.05, 3.443, 0.35), Rect2(-4.016, 0.4, 3.716, 0.35), Rect2(-4.24, 0.75, 3.94, 0.35), Rect2(-4.423, 1.1, 4.123, 0.35), Rect2(-4.569, 1.45, 3.298, 0.35), Rect2(-4.682, 1.8, 2.996, 0.35), Rect2(-4.765, 2.15, 2.835, 0.35), Rect2(-4.82, 2.5, 2.746, 0.35), Rect2(-4.847, 2.85, 2.705, 0.35), Rect2(46.642, -3.2, 2.705, 0.35), Rect2(46.574, -2.85, 2.746, 0.35), Rect2(46.43, -2.5, 2.835, 0.35), Rect2(46.186, -2.15, 2.996, 0.35), Rect2(45.771, -1.8, 3.298, 0.35), Rect2(44.8, -1.45, 4.123, 0.35), Rect2(44.8, -1.1, 3.94, 0.35), Rect2(44.8, -0.75, 3.716, 0.35), Rect2(44.8, -0.4, 3.443, 0.35), Rect2(44.8, -0.05, 3.106, 0.35), Rect2(44.8, 0.3, 2.683, 0.35), Rect2(44.8, 0.65, 2.122, 0.35), Rect2(44.8, 1, 1.25, 0.35)])
+
+[node name="Camino" type="MeshInstance3D" parent="." node_paths=PackedStringArray("recorrido")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.012, 0)
+cast_shadow = 0
+material_override = ExtResource("tierra")
+script = ExtResource("s_sendero")
+recorrido = NodePath("Recorrido")
+
+[node name="Recorrido" type="Path3D" parent="Camino"]
+curve = SubResource("recorrido")
+
+[node name="Terreno" type="Area3D" parent="Camino"]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("s_terreno")
+pasos = ExtResource("pasos_arena")
+
+[node name="Zona" type="CollisionShape3D" parent="Camino/Terreno"]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, 22, 0, 0)
+shape = SubResource("zona_del_camino")
+
+[node name="ZonaDelPrincipio" type="CollisionShape3D" parent="Camino/Terreno"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.5, 0, 13)
+shape = SubResource("zona_del_principio")
+
+[node name="ZonaDelFinal" type="CollisionShape3D" parent="Camino/Terreno"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 48, 0, -15)
+shape = SubResource("zona_del_principio")
+
+[node name="Hojarasca" type="Node3D" parent="."]
+script = ExtResource("s_hojarasca")
+material = ExtResource("hojarasca")
+zona = Rect2(-3, -2, 52.5, 4)
+densidad = 6.0
+
+[node name="HojarascaDelPrincipio" type="Node3D" parent="."]
+script = ExtResource("s_hojarasca")
+material = ExtResource("hojarasca")
+zona = Rect2(-5.5, 1, 4, 18)
+densidad = 6.0
+semilla = 5
+
+[node name="HojarascaDelFinal" type="Node3D" parent="."]
+script = ExtResource("s_hojarasca")
+material = ExtResource("hojarasca")
+zona = Rect2(46, -26, 4, 24)
+densidad = 6.0
+semilla = 7
+
+[node name="Exterior" parent="." instance=ExtResource("exterior")]
+
+[node name="Borde" type="Path3D" parent="."]
+curve = SubResource("contorno")
+script = ExtResource("s_borde")
+alto = 16.0
+
+[node name="Seto" type="Node3D" parent="." node_paths=PackedStringArray("borde")]
+script = ExtResource("s_seto")
+borde = NodePath("../Borde")
+arbustos = Array[PackedScene]([ExtResource("arbusto"), ExtResource("arbusto_ancho"), ExtResource("arbusto"), ExtResource("arbusto_ancho"), ExtResource("arbusto_rosa"), ExtResource("arbusto"), ExtResource("arbusto_ancho"), ExtResource("arbusto_lila")])
+
+[node name="Farolillos" type="Node3D" parent="."]
+
+[node name="Farolillo1" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(0.36236, 0, 0.93204, 0, 1, 0, -0.93204, 0, 0.36236, -5.85, 0, 7.2)
+
+[node name="Farolillo2" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(0.95534, 0, 0.29552, 0, 1, 0, -0.29552, 0, 0.95534, -2.9, 0, -1.75)
+
+[node name="Farolillo3" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.3, 0, -13.7)
+
+[node name="Farolillo4" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(0.98007, 0, 0.19867, 0, 1, 0, -0.19867, 0, 0.98007, 15.25, 0, -2.5)
+
+[node name="Farolillo5" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.8, 0, -13.7)
+
+[node name="Farolillo6" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(0.98007, 0, 0.19867, 0, 1, 0, -0.19867, 0, 0.98007, 29.75, 0, -2.5)
+
+[node name="Farolillo7" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 37.3, 0, -13.7)
+
+[node name="Farolillo8" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(0.98007, 0, 0.19867, 0, 1, 0, -0.19867, 0, 0.98007, 44.6, 0, -2.4)
+
+[node name="Farolillo9" parent="Farolillos" instance=ExtResource("farolillo")]
+transform = Transform3D(0.36236, 0, -0.93204, 0, 1, 0, 0.93204, 0, 0.36236, 50.35, 0, -5.8)
+
+[node name="Luz" parent="Farolillos/Farolillo1/mastil/Skeleton3D/Punta" index="0"]
+shadow_enabled = false
+
+[node name="Luz" parent="Farolillos/Farolillo2/mastil/Skeleton3D/Punta" index="0"]
+shadow_enabled = false
+
+[node name="Luz" parent="Farolillos/Farolillo3/mastil/Skeleton3D/Punta" index="0"]
+shadow_enabled = false
+
+[node name="Luz" parent="Farolillos/Farolillo4/mastil/Skeleton3D/Punta" index="0"]
+shadow_enabled = false
+
+[node name="Luz" parent="Farolillos/Farolillo5/mastil/Skeleton3D/Punta" index="0"]
+shadow_enabled = false
+
+[node name="Luz" parent="Farolillos/Farolillo6/mastil/Skeleton3D/Punta" index="0"]
+shadow_enabled = false
+
+[node name="Luz" parent="Farolillos/Farolillo7/mastil/Skeleton3D/Punta" index="0"]
+shadow_enabled = false
+
+[node name="Luz" parent="Farolillos/Farolillo8/mastil/Skeleton3D/Punta" index="0"]
+shadow_enabled = false
+
+[node name="Luz" parent="Farolillos/Farolillo9/mastil/Skeleton3D/Punta" index="0"]
+shadow_enabled = false
+
+[node name="Rocas" type="Node3D" parent="."]
+
+[node name="Palo1Izquierdo" parent="Rocas" instance=ExtResource("roca_c")]
+transform = Transform3D(0.8337, 0, 0.47943, 0, 1.15, 0, -0.45545, 0, 0.87758, 5.75, 0, -12)
+
+[node name="Palo1Derecho" parent="Rocas" instance=ExtResource("roca_c")]
+transform = Transform3D(-0.91846, 0, -0.25554, 0, 1.2, 0, 0.24276, 0, -0.9668, 10.25, 0, -12)
+
+[node name="Palo2Izquierdo" parent="Rocas" instance=ExtResource("roca_c")]
+transform = Transform3D(0.0672, 0, 0.99749, 0, 1.15, 0, -0.94762, 0, 0.070737, 20.25, 0, -12)
+
+[node name="Palo2Derecho" parent="Rocas" instance=ExtResource("roca_c")]
+transform = Transform3D(-0.29197, 0, -0.9516, 0, 1.2, 0, 0.90402, 0, -0.30733, 24.75, 0, -12)
+
+[node name="Palo3Izquierdo" parent="Rocas" instance=ExtResource("roca_c")]
+transform = Transform3D(-0.76109, 0, 0.59847, 0, 1.15, 0, -0.56855, 0, -0.80114, 33.6, 0, -12)
+
+[node name="Palo3Derecho" parent="Rocas" instance=ExtResource("roca_c")]
+transform = Transform3D(0.60296, 0, -0.77276, 0, 1.2, 0, 0.73413, 0, 0.63469, 40.4, 0, -12)
+
+[node name="EnMedio" parent="Rocas" instance=ExtResource("roca_c")]
+transform = Transform3D(-1.4049, 0, -0.32163, 0, 1.25, 0, 0.35874, 0, -1.2596, 22.6, 0, -6.3)
+
+[node name="Arboles" type="Node3D" parent="."]
+
+[node name="RobleViejo1" parent="Arboles" instance=ExtResource("roble_viejo")]
+transform = Transform3D(0.75002, 0, 0.27833, 0, 0.8, 0, -0.27833, 0, 0.75002, 0.5, 0, -4.6)
+
+[node name="RobleViejo2" parent="Arboles" instance=ExtResource("roble_viejo")]
+transform = Transform3D(0.74054, 0, 0.11874, 0, 0.75, 0, -0.11874, 0, 0.74054, 15.25, 0, -5.4)
+
+[node name="RobleViejo3" parent="Arboles" instance=ExtResource("roble_viejo")]
+transform = Transform3D(0.1875, 0, -0.75713, 0, 0.78, 0, 0.75713, 0, 0.1875, 29.75, 0, -5.2)
+
+[node name="Alto1" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.35924, 0, -0.93577, 0, 1.0024, 0, 0.93577, 0, 0.35924, 18.643, 0, -16.431)
+
+[node name="Redondo1" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.34389, 0, -1.0321, 0, 1.0879, 0, 1.0321, 0, -0.34389, 29.578, 0, -27.534)
+
+[node name="Redondo2" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.33975, 0, -1.002, 0, 1.058, 0, 1.002, 0, -0.33975, -10.376, 0, -24.019)
+
+[node name="Redondo3" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.64449, 0, -0.80943, 0, 1.0347, 0, 0.80943, 0, -0.64449, -14.608, 0, -3.9271)
+
+[node name="Abeto1" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.00086495, 0, 0.90706, 0, 0.90706, 0, -0.90706, 0, -0.00086495, -5.243, 0, -32.556)
+
+[node name="Alto2" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.45637, 0, -1.0039, 0, 1.1027, 0, 1.0039, 0, -0.45637, 1.5974, 0, -32.11)
+
+[node name="AbetoViejo1" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(0.22528, 0, -1.0788, 0, 1.1021, 0, 1.0788, 0, 0.22528, 19.044, 0, -24.766)
+
+[node name="Alto3" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.84937, 0, -0.19321, 0, 0.87107, 0, 0.19321, 0, 0.84937, 39.333, 0, -23.668)
+
+[node name="Alto4" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.71574, 0, -0.88398, 0, 1.1374, 0, 0.88398, 0, -0.71574, 44.069, 0, -21.148)
+
+[node name="Redondo4" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.25732, 0, 1.0526, 0, 1.0836, 0, -1.0526, 0, 0.25732, 61.409, 0, -21.236)
+
+[node name="AbetoViejo2" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(-1.0077, 0, -0.38129, 0, 1.0774, 0, 0.38129, 0, -1.0077, 3.8518, 0, -30.421)
+
+[node name="Alto5" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.46299, 0, 0.86853, 0, 0.98423, 0, -0.86853, 0, -0.46299, -13.149, 0, -9.4082)
+
+[node name="Redondo5" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.66301, 0, 0.58614, 0, 0.88495, 0, -0.58614, 0, -0.66301, -2.5546, 0, -11.336)
+
+[node name="AbetoViejo3" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(-0.42386, 0, -1.0053, 0, 1.091, 0, 1.0053, 0, -0.42386, 16.081, 0, -26.699)
+
+[node name="Redondo6" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.74389, 0, 0.47032, 0, 0.8801, 0, -0.47032, 0, 0.74389, -0.93247, 0, -21.329)
+
+[node name="Redondo7" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.24155, 0, 0.91742, 0, 0.94869, 0, -0.91742, 0, 0.24155, 62.133, 0, -26.688)
+
+[node name="Alto6" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.33424, 0, -0.96619, 0, 1.0224, 0, 0.96619, 0, -0.33424, 12.108, 0, -19.585)
+
+[node name="Redondo8" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-1.0429, 0, -0.33498, 0, 1.0953, 0, 0.33498, 0, -1.0429, 52.189, 0, -27.588)
+
+[node name="AbetoViejo4" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(-0.90473, 0, -0.087739, 0, 0.90898, 0, 0.087739, 0, -0.90473, 2.2094, 0, -27.382)
+
+[node name="Alto7" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.22233, 0, -0.85264, 0, 0.88115, 0, 0.85264, 0, -0.22233, 58.961, 0, -6.8872)
+
+[node name="Redondo9" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.75502, 0, 0.43352, 0, 0.87063, 0, -0.43352, 0, 0.75502, 30.314, 0, -24.314)
+
+[node name="Alto8" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.92546, 0, 0.12648, 0, 0.93407, 0, -0.12648, 0, 0.92546, 0.5001, 0, -16.443)
+
+[node name="Alto9" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.62855, 0, 0.75672, 0, 0.98371, 0, -0.75672, 0, 0.62855, 56.306, 0, -26.962)
+
+[node name="Alto10" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.77872, 0, -0.42983, 0, 0.88947, 0, 0.42983, 0, 0.77872, -13.103, 0, -27.783)
+
+[node name="Alto11" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.82541, 0, 0.33844, 0, 0.8921, 0, -0.33844, 0, 0.82541, 61.42, 0, -13.555)
+
+[node name="Redondo10" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.62401, 0, 0.95265, 0, 1.1388, 0, -0.95265, 0, -0.62401, -15.158, 0, -32.47)
+
+[node name="Redondo11" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.94517, 0, 0.030737, 0, 0.94567, 0, -0.030737, 0, 0.94517, -16.278, 0, -14.169)
+
+[node name="Redondo12" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.49901, 0, -1.0028, 0, 1.1201, 0, 1.0028, 0, -0.49901, 62.948, 0, -30.772)
+
+[node name="Redondo13" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.25756, 0, -0.98885, 0, 1.0218, 0, 0.98885, 0, -0.25756, 52.559, 0, -20.652)
+
+[node name="Alto12" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.10164, 0, 0.86813, 0, 0.87406, 0, -0.86813, 0, -0.10164, 32.622, 0, -21.683)
+
+[node name="Redondo14" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.36375, 0, 0.95752, 0, 1.0243, 0, -0.95752, 0, -0.36375, 53.263, 0, -11.445)
+
+[node name="Redondo15" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.98432, 0, 0.17165, 0, 0.99918, 0, -0.17165, 0, -0.98432, 30.704, 0, -18.764)
+
+[node name="Redondo16" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.61411, 0, 0.84921, 0, 1.048, 0, -0.84921, 0, -0.61411, 36.929, 0, -27.004)
+
+[node name="Abeto2" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.73609, 0, -0.81594, 0, 1.0989, 0, 0.81594, 0, 0.73609, -16.452, 0, -28.978)
+
+[node name="Alto13" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.080877, 0, -1.0612, 0, 1.0643, 0, 1.0612, 0, 0.080877, 20.487, 0, -27.711)
+
+[node name="Redondo17" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.22594, 0, -0.98043, 0, 1.0061, 0, 0.98043, 0, -0.22594, -3.493, 0, -24.938)
+
+[node name="Redondo18" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.6978, 0, -0.55077, 0, 0.88897, 0, 0.55077, 0, 0.6978, 55.405, 0, -30.419)
+
+[node name="Redondo19" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.87347, 0, -0.65041, 0, 1.089, 0, 0.65041, 0, 0.87347, 55.707, 0, -21.847)
+
+[node name="Abeto3" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.87632, 0, -0.60799, 0, 1.0666, 0, 0.60799, 0, -0.87632, 58.485, 0, -19.274)
+
+[node name="Redondo20" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.9365, 0, -0.13454, 0, 0.94612, 0, 0.13454, 0, -0.9365, 61.42, 0, -4.0702)
+
+[node name="Abeto4" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.42726, 0, -0.88448, 0, 0.98227, 0, 0.88448, 0, -0.42726, 55.709, 0, -7.6688)
+
+[node name="Abeto5" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.38476, 0, -1.0198, 0, 1.09, 0, 1.0198, 0, -0.38476, 21.483, 0, -32.159)
+
+[node name="Redondo21" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-1.0972, 0, -0.10216, 0, 1.102, 0, 0.10216, 0, -1.0972, -6.6195, 0, -28.599)
+
+[node name="Alto14" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.81732, 0, -0.47138, 0, 0.94351, 0, 0.47138, 0, 0.81732, 33.749, 0, -17.526)
+
+[node name="Alto15" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.092826, 0, -0.96572, 0, 0.97018, 0, 0.96572, 0, -0.092826, 31.023, 0, -32.178)
+
+[node name="Alto16" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.59439, 0, 0.96933, 0, 1.1371, 0, -0.96933, 0, 0.59439, 37.97, 0, -31.049)
+
+[node name="Redondo22" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.37386, 0, 0.91989, 0, 0.99296, 0, -0.91989, 0, 0.37386, -7.7156, 0, -20.163)
+
+[node name="AbetoViejo5" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(-0.17254, 0, -0.87193, 0, 0.88884, 0, 0.87193, 0, -0.17254, 7.6944, 0, -27.333)
+
+[node name="Abeto6" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.54488, 0, -0.90469, 0, 1.0561, 0, 0.90469, 0, 0.54488, 45.122, 0, -32.326)
+
+[node name="Abeto7" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.22597, 0, 1.0451, 0, 1.0693, 0, -1.0451, 0, 0.22597, 8.0887, 0, -22.482)
+
+[node name="Alto17" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-1.0773, 0, -0.016017, 0, 1.0774, 0, 0.016017, 0, -1.0773, 55.821, 0, -4.336)
+
+[node name="Abeto8" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.15856, 0, 1.003, 0, 1.0155, 0, -1.003, 0, -0.15856, -2.6904, 0, -30.912)
+
+[node name="Abeto9" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.89477, 0, -0.1721, 0, 0.91117, 0, 0.1721, 0, 0.89477, 23.701, 0, -16.165)
+
+[node name="Alto18" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.81672, 0, -0.70577, 0, 1.0794, 0, 0.70577, 0, 0.81672, -10.285, 0, -31.166)
+
+[node name="Alto19" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.31553, 0, -0.98077, 0, 1.0303, 0, 0.98077, 0, 0.31553, 8.473, 0, -19.178)
+
+[node name="Redondo23" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.38344, 0, 0.78224, 0, 0.87117, 0, -0.78224, 0, -0.38344, 44.149, 0, -10.349)
+
+[node name="Alto20" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.68758, 0, -0.73972, 0, 1.0099, 0, 0.73972, 0, -0.68758, 35.954, 0, -23.001)
+
+[node name="Abeto10" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.17116, 0, 0.94737, 0, 0.9627, 0, -0.94737, 0, -0.17116, 2.7873, 0, -21.114)
+
+[node name="Alto21" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.75275, 0, -0.86746, 0, 1.1485, 0, 0.86746, 0, -0.75275, 26.555, 0, -17.969)
+
+[node name="Abeto11" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.91963, 0, -0.655, 0, 1.129, 0, 0.655, 0, -0.91963, -11.828, 0, -15.313)
+
+[node name="Alto22" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.62586, 0, 0.82226, 0, 1.0334, 0, -0.82226, 0, -0.62586, -5.0455, 0, -19.036)
+
+[node name="Alto23" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.0054727, 0, 0.93504, 0, 0.93506, 0, -0.93504, 0, -0.0054727, 11.612, 0, -24.542)
+
+[node name="Redondo24" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.91266, 0, -0.47978, 0, 1.0311, 0, 0.47978, 0, 0.91266, 40.542, 0, -19.137)
+
+[node name="Abeto12" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.49727, 0, 0.70853, 0, 0.86562, 0, -0.70853, 0, 0.49727, -8.6774, 0, -14.522)
+
+[node name="Redondo25" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.52617, 0, -0.83466, 0, 0.98667, 0, 0.83466, 0, -0.52617, 24.776, 0, -29.32)
+
+[node name="AbetoViejo6" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(0.23126, 0, 1.1007, 0, 1.1247, 0, -1.1007, 0, 0.23126, 43.021, 0, -27.381)
+
+[node name="Alto24" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.83632, 0, 0.50615, 0, 0.97756, 0, -0.50615, 0, 0.83632, 53.181, 0, -31.831)
+
+[node name="Redondo26" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.23336, 0, 0.84181, 0, 0.87355, 0, -0.84181, 0, 0.23336, 16.64, 0, -22.07)
+
+[node name="Alto25" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.44382, 0, 1.0344, 0, 1.1256, 0, -1.0344, 0, 0.44382, 11.678, 0, -29.525)
+
+[node name="Alto26" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.97173, 0, 0.28707, 0, 1.0132, 0, -0.28707, 0, 0.97173, 53.353, 0, -24.669)
+
+[node name="Alto27" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.70339, 0, -0.58698, 0, 0.91613, 0, 0.58698, 0, 0.70339, -6.3459, 0, -10.925)
+
+[node name="Redondo27" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.036691, 0, 1.0822, 0, 1.0828, 0, -1.0822, 0, 0.036691, -13.204, 0, -23.87)
+
+[node name="Alto28" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.17884, 0, -1.0034, 0, 1.0192, 0, 1.0034, 0, 0.17884, -17, 0, -21.837)
+
+[node name="Alto29" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.44843, 0, -0.72863, 0, 0.85556, 0, 0.72863, 0, 0.44843, 61.538, 0, -9.6257)
+
+[node name="Abeto13" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.064214, 0, 1.0621, 0, 1.064, 0, -1.0621, 0, 0.064214, 26.409, 0, -22.564)
+
+[node name="Redondo28" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.86397, 0, -0.28306, 0, 0.90916, 0, 0.28306, 0, 0.86397, 61.929, 0, -17.725)
+
+[node name="Abeto14" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.23446, 0, 0.89312, 0, 0.92338, 0, -0.89312, 0, 0.23446, 58.536, 0, -14.437)
+
+[node name="Redondo29" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.7913, 0, 0.34027, 0, 0.86136, 0, -0.34027, 0, 0.7913, 3.3563, 0, -16.186)
+
+[node name="Alto30" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-1.0689, 0, -0.33863, 0, 1.1213, 0, 0.33863, 0, -1.0689, 55.325, 0, -17.431)
+
+[node name="Redondo30" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-1.0695, 0, 0.010965, 0, 1.0696, 0, -0.010965, 0, -1.0695, 7.9759, 0, -31.381)
+
+[node name="Redondo31" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.87283, 0, -0.50394, 0, 1.0079, 0, 0.50394, 0, 0.87283, 22.713, 0, -21.257)
+
+[node name="Alto31" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.79376, 0, 0.35745, 0, 0.87053, 0, -0.35745, 0, -0.79376, 1.371, 0, -23.934)
+
+[node name="Alto32" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.41687, 0, 0.76225, 0, 0.86879, 0, -0.76225, 0, -0.41687, -17.953, 0, -25.78)
+
+[node name="Abeto15" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.17695, 0, 0.8639, 0, 0.88183, 0, -0.8639, 0, -0.17695, 33.224, 0, -27.331)
+
+[node name="Alto33" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.97104, 0, -0.43288, 0, 1.0632, 0, 0.43288, 0, -0.97104, 18.058, 0, -30.662)
+
+[node name="Redondo32" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.77437, 0, -0.76305, 0, 1.0871, 0, 0.76305, 0, 0.77437, -2.0863, 0, -27.642)
+
+[node name="Alto34" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.71886, 0, -0.70838, 0, 1.0092, 0, 0.70838, 0, 0.71886, -10.711, 0, -3.9024)
+
+[node name="Abeto16" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.18017, 0, 0.97193, 0, 0.98849, 0, -0.97193, 0, 0.18017, -2.9048, 0, -6.4479)
+
+[node name="Alto35" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.046838, 0, 1.0809, 0, 1.0819, 0, -1.0809, 0, 0.046838, -4.6208, 0, -15.001)
+
+[node name="Abeto17" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.84925, 0, -0.69308, 0, 1.0962, 0, 0.69308, 0, -0.84925, 24.562, 0, -25.164)
+
+[node name="AbetoViejo7" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(-0.87485, 0, -0.181, 0, 0.89337, 0, 0.181, 0, -0.87485, -14.589, 0, -18.51)
+
+[node name="Redondo33" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-1.0448, 0, -0.3729, 0, 1.1093, 0, 0.3729, 0, -1.0448, 34.633, 0, -31.268)
+
+[node name="Alto36" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.88985, 0, 0.51026, 0, 1.0258, 0, -0.51026, 0, -0.88985, -12.902, 0, -21.031)
+
+[node name="Alto37" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-1.0518, 0, 0.45722, 0, 1.1468, 0, -0.45722, 0, -1.0518, 58.763, 0, -23.462)
+
+[node name="AbetoViejo8" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(-0.89876, 0, -0.6321, 0, 1.0988, 0, 0.6321, 0, -0.89876, 0.96375, 0, -8.1296)
+
+[node name="Alto38" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.13995, 0, 1.0638, 0, 1.073, 0, -1.0638, 0, 0.13995, 36.811, 0, -19.534)
+
+[node name="Alto39" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.95115, 0, 0.050192, 0, 0.95247, 0, -0.050192, 0, -0.95115, -7.2941, 0, -6.4971)
+
+[node name="Alto40" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.94667, 0, -0.15027, 0, 0.95852, 0, 0.15027, 0, 0.94667, 58.923, 0, -32.312)
+
+[node name="Redondo34" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-1.0172, 0, 0.20138, 0, 1.0369, 0, -0.20138, 0, -1.0172, 42.086, 0, -30.527)
+
+[node name="Abeto18" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.46781, 0, -0.74898, 0, 0.88308, 0, 0.74898, 0, -0.46781, 39.721, 0, -28.366)
+
+[node name="Redondo35" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.97534, 0, 0.018118, 0, 0.9755, 0, -0.018118, 0, 0.97534, 42.971, 0, -15.837)
+
+[node name="Alto41" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.69077, 0, 0.59338, 0, 0.91064, 0, -0.59338, 0, -0.69077, -9.4768, 0, -11.027)
+
+[node name="Alto42" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.69708, 0, 0.61831, 0, 0.93179, 0, -0.61831, 0, -0.69708, 5.736, 0, -25.515)
+
+[node name="Alto43" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.96798, 0, -0.28063, 0, 1.0078, 0, 0.28063, 0, -0.96798, -16.789, 0, -10.202)
+
+[node name="Redondo36" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(1.0509, 0, 0.44649, 0, 1.1418, 0, -0.44649, 0, 1.0509, 8.7638, 0, -16.174)
+
+[node name="Redondo37" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.76708, 0, -0.50541, 0, 0.91861, 0, 0.50541, 0, -0.76708, 10.624, 0, -32.322)
+
+[node name="Alto44" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.99668, 0, -0.54594, 0, 1.1364, 0, 0.54594, 0, -0.99668, 18.987, 0, -20.199)
+
+[node name="Redondo38" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.29352, 0, -0.81253, 0, 0.86392, 0, 0.81253, 0, -0.29352, 14.645, 0, -13.77)
+
+[node name="AbetoViejo9" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(-0.75392, 0, 0.47476, 0, 0.89095, 0, -0.47476, 0, -0.75392, 39.123, 0, -16.386)
+
+[node name="Redondo39" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.29567, 0, 0.84431, 0, 0.89458, 0, -0.84431, 0, 0.29567, 25.523, 0, -32.285)
+
+[node name="Alto45" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.86063, 0, -0.75583, 0, 1.1454, 0, 0.75583, 0, -0.86063, 29.237, 0, -30.182)
+
+[node name="Alto46" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.89998, 0, -0.66684, 0, 1.1201, 0, 0.66684, 0, 0.89998, 29.943, 0, -15.761)
+
+[node name="Alto47" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.24033, 0, 0.98362, 0, 1.0126, 0, -0.98362, 0, -0.24033, -17.247, 0, -6.7237)
+
+[node name="Alto48" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(1.1166, 0, -0.26403, 0, 1.1474, 0, 0.26403, 0, 1.1166, -17.918, 0, -32.942)
+
+[node name="AbetoViejo10" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(1.0298, 0, 0.47628, 0, 1.1346, 0, -0.47628, 0, 1.0298, -1.1143, 0, -13.959)
+
+[node name="Redondo40" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.58585, 0, 0.65268, 0, 0.87705, 0, -0.65268, 0, -0.58585, 52.312, 0, -15.999)
+
+[node name="Redondo41" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.55803, 0, -0.85492, 0, 1.0209, 0, 0.85492, 0, -0.55803, 15.495, 0, -17.742)
+
+[node name="Alto49" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.93148, 0, -0.54781, 0, 1.0806, 0, 0.54781, 0, 0.93148, -10.46, 0, -6.8348)
+
+[node name="Redondo42" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.66953, 0, 0.78623, 0, 1.0327, 0, -0.78623, 0, 0.66953, 55.956, 0, -12.97)
+
+[node name="Abeto19" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.82251, 0, 0.45605, 0, 0.94048, 0, -0.45605, 0, 0.82251, -2.1536, 0, -17.288)
+
+[node name="Redondo43" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-1.0966, 0, -0.1666, 0, 1.1092, 0, 0.1666, 0, -1.0966, 12.72, 0, -16.135)
+
+[node name="Alto50" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.69888, 0, 0.81071, 0, 1.0704, 0, -0.81071, 0, 0.69888, 44.223, 0, -24.463)
+
+[node name="AbetoViejo11" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(0.27643, 0, -0.80871, 0, 0.85465, 0, 0.80871, 0, 0.27643, 58.949, 0, -11.012)
+
+[node name="Redondo44" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-1.0057, 0, 0.53541, 0, 1.1394, 0, -0.53541, 0, -1.0057, -0.052633, 0, -29.228)
+
+[node name="Alto51" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.14468, 0, 1.0156, 0, 1.0259, 0, -1.0156, 0, -0.14468, -6.5788, 0, -25.406)
+
+[node name="Abeto20" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.4417, 0, -1.0494, 0, 1.1385, 0, 1.0494, 0, -0.4417, 13.787, 0, -32.944)
+
+[node name="Alto52" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.91787, 0, -0.23232, 0, 0.94681, 0, 0.23232, 0, 0.91787, -9.8299, 0, -27.875)
+
+[node name="Alto53" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(1.086, 0, 0.039698, 0, 1.0867, 0, -0.039698, 0, 1.086, 59.153, 0, -28.588)
+
+[node name="Redondo45" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.33551, 0, -0.90686, 0, 0.96694, 0, 0.90686, 0, -0.33551, 29.781, 0, -12.392)
+
+[node name="AbetoViejo12" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(0.74571, 0, -0.49692, 0, 0.89611, 0, 0.49692, 0, 0.74571, 5.4329, 0, -18.459)
+
+[node name="Abeto21" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.1122, 0, 0.90746, 0, 0.91437, 0, -0.90746, 0, -0.1122, 5.632, 0, -21.706)
+
+[node name="Alto54" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.44395, 0, 1.0213, 0, 1.1137, 0, -1.0213, 0, -0.44395, -4.9333, 0, -22.27)
+
+[node name="Redondo46" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.97684, 0, -0.586, 0, 1.1391, 0, 0.586, 0, -0.97684, -7.5878, 0, -31.201)
+
+[node name="Alto55" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(1.1323, 0, 0.19305, 0, 1.1486, 0, -0.19305, 0, 1.1323, 33.368, 0, -24.42)
+
+[node name="Redondo47" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.673, 0, -0.56858, 0, 0.88103, 0, 0.56858, 0, 0.673, -9.4491, 0, -17.82)
+
+[node name="Alto56" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.4606, 0, -0.75896, 0, 0.88779, 0, 0.75896, 0, 0.4606, 41.919, 0, -23.437)
+
+[node name="Redondo48" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-1.0776, 0, 0.21543, 0, 1.0989, 0, -0.21543, 0, -1.0776, 13.005, 0, -27.173)
+
+[node name="Redondo49" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.33531, 0, -0.80116, 0, 0.8685, 0, 0.80116, 0, 0.33531, -13.163, 0, -30.375)
+
+[node name="Abeto22" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.71377, 0, 0.88435, 0, 1.1365, 0, -0.88435, 0, 0.71377, 5.0849, 0, -28.118)
+
+[node name="Alto57" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.52954, 0, -0.87533, 0, 1.023, 0, 0.87533, 0, -0.52954, 14.446, 0, -24.048)
+
+[node name="Redondo50" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-1.0332, 0, 0.12757, 0, 1.041, 0, -0.12757, 0, -1.0332, 14.735, 0, -29.887)
+
+[node name="Redondo51" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.86209, 0, 0.53442, 0, 1.0143, 0, -0.53442, 0, -0.86209, 36.104, 0, -15.765)
+
+[node name="Redondo52" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.68172, 0, 0.64559, 0, 0.93889, 0, -0.64559, 0, 0.68172, 28.324, 0, -19.98)
+
+[node name="Abeto23" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.18501, 0, 1.116, 0, 1.1312, 0, -1.116, 0, -0.18501, 20.265, 0, -22.476)
+
+[node name="Abeto24" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.19695, 0, -0.86408, 0, 0.88624, 0, 0.86408, 0, -0.19695, 29.412, 0, -8.2727)
+
+[node name="Abeto25" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.8401, 0, 0.18539, 0, 0.86031, 0, -0.18539, 0, -0.8401, 15.529, 0, -9.6226)
+
+[node name="Redondo53" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.32666, 0, -0.91605, 0, 0.97255, 0, 0.91605, 0, 0.32666, -17.533, 0, -17.923)
+
+[node name="Abeto26" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.59834, 0, 0.66771, 0, 0.89657, 0, -0.66771, 0, -0.59834, 41.011, 0, -32.922)
+
+[node name="Alto58" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.58099, 0, -0.8218, 0, 1.0064, 0, 0.8218, 0, -0.58099, -15.335, 0, 9.335)
+
+[node name="Alto59" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.86398, 0, -0.61259, 0, 1.0591, 0, 0.61259, 0, 0.86398, -15.095, 0, 2.0833)
+
+[node name="Alto60" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(1.064, 0, 0.080252, 0, 1.067, 0, -0.080252, 0, 1.064, -12.665, 0, 11.554)
+
+[node name="Alto61" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.66798, 0, -0.53809, 0, 0.85775, 0, 0.53809, 0, 0.66798, -17.283, 0, 14.343)
+
+[node name="Redondo54" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.70163, 0, -0.63861, 0, 0.94874, 0, 0.63861, 0, -0.70163, -9.9492, 0, 17.164)
+
+[node name="Alto62" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.30017, 0, -0.88839, 0, 0.93773, 0, 0.88839, 0, -0.30017, -10.982, 0, 3.644)
+
+[node name="Abeto27" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.84753, 0, 0.53063, 0, 0.99994, 0, -0.53063, 0, 0.84753, -12.339, 0, 19.965)
+
+[node name="Redondo55" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.92496, 0, 0.080477, 0, 0.92846, 0, -0.080477, 0, 0.92496, -11.163, 0, 0.25506)
+
+[node name="Abeto28" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.47783, 0, -0.90003, 0, 1.019, 0, 0.90003, 0, -0.47783, -10.082, 0, 13.87)
+
+[node name="Alto63" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.53983, 0, -0.75729, 0, 0.93001, 0, 0.75729, 0, 0.53983, -7.211, 0, 2.4763)
+
+[node name="Alto64" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.73953, 0, 0.69164, 0, 1.0126, 0, -0.69164, 0, -0.73953, -13.09, 0, 16.62)
+
+[node name="Alto65" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.28397, 0, 0.86126, 0, 0.90687, 0, -0.86126, 0, 0.28397, -10.575, 0, 8.745)
+
+[node name="Redondo56" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.12364, 0, 1.0564, 0, 1.0636, 0, -1.0564, 0, 0.12364, -16.579, 0, -0.48375)
+
+[node name="Redondo57" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.55195, 0, 0.76714, 0, 0.94507, 0, -0.76714, 0, 0.55195, -16, 0, 5.3346)
+
+[node name="Alto66" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.5769, 0, -0.8857, 0, 1.057, 0, 0.8857, 0, 0.5769, -7.5329, 0, -1.9693)
+
+[node name="Alto67" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.91309, 0, 0.31841, 0, 0.96701, 0, -0.31841, 0, 0.91309, -16.392, 0, 19.794)
+
+[node name="Alto68" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(1.0028, 0, 0.28413, 0, 1.0423, 0, -0.28413, 0, 1.0028, -13.243, 0, 7.0099)
+
+[node name="Abeto29" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.86871, 0, -0.43109, 0, 0.96979, 0, 0.43109, 0, 0.86871, -17.819, 0, 17.225)
+
+[node name="Alto69" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.86674, 0, 0.60008, 0, 1.0542, 0, -0.60008, 0, 0.86674, -17.993, 0, 11.494)
+
+[node name="Redondo58" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(1.05, 0, -0.42912, 0, 1.1343, 0, 0.42912, 0, 1.05, 66.979, 0, -28.667)
+
+[node name="Alto70" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.050871, 0, -1.0063, 0, 1.0076, 0, 1.0063, 0, 0.050871, 66.037, 0, -8.5352)
+
+[node name="Redondo59" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.24248, 0, 0.86215, 0, 0.8956, 0, -0.86215, 0, -0.24248, 71.425, 0, -28.868)
+
+[node name="Alto71" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.65139, 0, -0.83445, 0, 1.0586, 0, 0.83445, 0, -0.65139, 65.173, 0, -12.944)
+
+[node name="Redondo60" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.30847, 0, 0.81155, 0, 0.8682, 0, -0.81155, 0, -0.30847, 67.359, 0, 0.063838)
+
+[node name="Redondo61" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.85399, 0, 0.068925, 0, 0.85677, 0, -0.068925, 0, 0.85399, 66.836, 0, -23.039)
+
+[node name="Alto72" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.90568, 0, 0.50155, 0, 1.0353, 0, -0.50155, 0, 0.90568, 59.424, 0, 0.35843)
+
+[node name="Alto73" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.061516, 0, -0.8559, 0, 0.85811, 0, 0.8559, 0, -0.061516, 70.579, 0, -14.511)
+
+[node name="Abeto30" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(1.0704, 0, -0.1551, 0, 1.0816, 0, 0.1551, 0, 1.0704, 63.19, 0, -23.861)
+
+[node name="Redondo62" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.7583, 0, -0.75769, 0, 1.072, 0, 0.75769, 0, 0.7583, 71.563, 0, -3.158)
+
+[node name="AbetoViejo13" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(-1.1316, 0, 0.18359, 0, 1.1464, 0, -0.18359, 0, -1.1316, 63.083, 0, 0.47803)
+
+[node name="Abeto31" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.043528, 0, -0.90797, 0, 0.90901, 0, 0.90797, 0, -0.043528, 70.695, 0, -20.238)
+
+[node name="Redondo63" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.81018, 0, -0.49562, 0, 0.94976, 0, 0.49562, 0, 0.81018, 64.754, 0, -16.269)
+
+[node name="Abeto32" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.57078, 0, 0.68041, 0, 0.88811, 0, -0.68041, 0, 0.57078, 54.64, 0, 0.1379)
+
+[node name="Alto74" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.67815, 0, -0.57529, 0, 0.8893, 0, 0.57529, 0, 0.67815, 71.429, 0, -9.9956)
+
+[node name="Abeto33" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.43342, 0, -0.87524, 0, 0.97668, 0, 0.87524, 0, -0.43342, 44.148, 0, -5.7351)
+
+[node name="Alto75" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.027732, 0, -0.92111, 0, 0.92153, 0, 0.92111, 0, -0.027732, 69.873, 0, -23.625)
+
+[node name="Redondo64" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.8993, 0, -0.70132, 0, 1.1404, 0, 0.70132, 0, 0.8993, 70.151, 0, -32.387)
+
+[node name="Abeto34" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.010194, 0, -0.87716, 0, 0.87721, 0, 0.87716, 0, 0.010194, 71.898, 0, -17.251)
+
+[node name="Alto76" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.3954, 0, -0.9264, 0, 1.0073, 0, 0.9264, 0, 0.3954, 68.73, 0, -6.762)
+
+[node name="Alto77" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.92481, 0, -0.32115, 0, 0.97898, 0, 0.32115, 0, 0.92481, 70.747, 0, 0.38687)
+
+[node name="Abeto35" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.40713, 0, 0.88034, 0, 0.96992, 0, -0.88034, 0, 0.40713, 67.544, 0, -3.9784)
+
+[node name="AbetoViejo14" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(0.56764, 0, -0.68895, 0, 0.89268, 0, 0.68895, 0, 0.56764, 65.587, 0, -32.568)
+
+[node name="Alto78" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.40859, 0, 0.86763, 0, 0.95902, 0, -0.86763, 0, -0.40859, 63.213, 0, -7.2125)
+
+[node name="AbetoViejo15" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(-0.83097, 0, 0.26638, 0, 0.87262, 0, -0.26638, 0, -0.83097, 67.376, 0, -19.876)
+
+[node name="Redondo65" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.15512, 0, 0.98374, 0, 0.9959, 0, -0.98374, 0, 0.15512, 52.021, 0, -7.4695)
+
+[node name="Redondo66" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.92205, 0, -0.36856, 0, 0.99298, 0, 0.36856, 0, -0.92205, 68.071, 0, -15.744)
+
+[node name="Alto79" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.41394, 0, -0.89641, 0, 0.98737, 0, 0.89641, 0, 0.41394, 68.31, 0, -11.743)
+
+[node name="Redondo67" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.99965, 0, -0.18241, 0, 1.0162, 0, 0.18241, 0, -0.99965, 64.473, 0, -18.941)
+
+[node name="AbetoViejo16" parent="Arboles" instance=ExtResource("abeto_viejo")]
+transform = Transform3D(0.25832, 0, 0.96246, 0, 0.99652, 0, -0.96246, 0, 0.25832, 57.552, 0, -1.8287)
+
+[node name="Redondo68" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.87625, 0, 0.52423, 0, 1.0211, 0, -0.52423, 0, 0.87625, 70.909, 0, -26.256)
+
+[node name="Abeto36" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.56405, 0, 0.76968, 0, 0.95423, 0, -0.76968, 0, 0.56405, 64.609, 0, -2.3424)
+
+[node name="Abeto37" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.64156, 0, 0.78426, 0, 1.0132, 0, -0.78426, 0, 0.64156, 65.09, 0, -26.222)
+
+[node name="Redondo69" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.55027, 0, -0.93678, 0, 1.0864, 0, 0.93678, 0, -0.55027, 52.985, 0, -36.914)
+
+[node name="Redondo70" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.6707, 0, -0.60038, 0, 0.90016, 0, 0.60038, 0, 0.6707, 57.232, 0, -42.753)
+
+[node name="Redondo71" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.083043, 0, -0.95219, 0, 0.95581, 0, 0.95219, 0, -0.083043, 36.631, 0, -39.102)
+
+[node name="Abeto38" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.98331, 0, -0.072067, 0, 0.98595, 0, 0.072067, 0, -0.98331, 55.427, 0, -39.065)
+
+[node name="Alto80" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(1.1093, 0, -0.18641, 0, 1.1249, 0, 0.18641, 0, 1.1093, 43.351, 0, -37.726)
+
+[node name="Abeto39" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(1.0792, 0, 0.3047, 0, 1.1214, 0, -0.3047, 0, 1.0792, 59.487, 0, -38.565)
+
+[node name="Abeto40" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.94376, 0, 0.43304, 0, 1.0384, 0, -0.43304, 0, -0.94376, 36.556, 0, -36.433)
+
+[node name="Abeto41" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.89976, 0, 0.031894, 0, 0.90032, 0, -0.031894, 0, -0.89976, 40.971, 0, -42.076)
+
+[node name="Abeto42" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(0.65944, 0, 0.84912, 0, 1.0751, 0, -0.84912, 0, 0.65944, 61.202, 0, -35.715)
+
+[node name="Redondo72" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(-0.98665, 0, -0.57478, 0, 1.1419, 0, 0.57478, 0, -0.98665, 51.623, 0, -42.299)
+
+[node name="Alto81" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.5172, 0, 0.89444, 0, 1.0332, 0, -0.89444, 0, -0.5172, 61.572, 0, -41.862)
+
+[node name="Alto82" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.082416, 0, -1.0474, 0, 1.0507, 0, 1.0474, 0, -0.082416, 63.374, 0, -38.433)
+
+[node name="Alto83" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.71287, 0, -0.63663, 0, 0.95577, 0, 0.63663, 0, -0.71287, 58.392, 0, -35.834)
+
+[node name="Alto84" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.10347, 0, -0.9218, 0, 0.92759, 0, 0.9218, 0, -0.10347, 44.634, 0, -35.299)
+
+[node name="Alto85" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-1.0594, 0, 0.32614, 0, 1.1084, 0, -0.32614, 0, -1.0594, 34.348, 0, -41.646)
+
+[node name="Abeto43" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-1.0456, 0, 0.074333, 0, 1.0483, 0, -0.074333, 0, -1.0456, 40.003, 0, -38.195)
+
+[node name="Abeto44" parent="Arboles" instance=ExtResource("abeto")]
+transform = Transform3D(-0.61765, 0, 0.8008, 0, 1.0113, 0, -0.8008, 0, -0.61765, 44.758, 0, -42.837)
+
+[node name="Redondo73" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.4869, 0, 0.85384, 0, 0.98291, 0, -0.85384, 0, 0.4869, 52.488, 0, -39.521)
+
+[node name="Redondo74" parent="Arboles" instance=ExtResource("redondo")]
+transform = Transform3D(0.23095, 0, -0.95366, 0, 0.98123, 0, 0.95366, 0, 0.23095, 34.062, 0, -35.219)
+
+[node name="Alto86" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.89655, 0, -0.11885, 0, 0.90439, 0, 0.11885, 0, 0.89655, 55.402, 0, -33.631)
+
+[node name="Alto87" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.76917, 0, 0.55895, 0, 0.95081, 0, -0.55895, 0, -0.76917, 39.129, 0, -35.031)
+
+[node name="Alto88" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(1.043, 0, -0.46691, 0, 1.1427, 0, 0.46691, 0, 1.043, 37.124, 0, -42.338)
+
+[node name="Alto89" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.70293, 0, 0.82944, 0, 1.0872, 0, -0.82944, 0, 0.70293, 50.845, 0, -34.185)
+
+[node name="Alto90" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(-0.67051, 0, -0.67398, 0, 0.9507, 0, 0.67398, 0, -0.67051, 63.404, 0, -34.271)
+
+[node name="Alto91" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.46337, 0, 0.91901, 0, 1.0292, 0, -0.91901, 0, 0.46337, 41.851, 0, -35.51)
+
+[node name="Alto92" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.64675, 0, 0.68079, 0, 0.93902, 0, -0.68079, 0, 0.64675, 54.409, 0, -41.745)
+
+[node name="Alto93" parent="Arboles" instance=ExtResource("alto")]
+transform = Transform3D(0.16545, 0, 0.95781, 0, 0.97199, 0, -0.95781, 0, 0.16545, 44.533, 0, -29.469)
+
+[node name="Sotobosque" type="Node3D" parent="." node_paths=PackedStringArray("borde", "arboles")]
+script = ExtResource("s_sotobosque")
+borde = NodePath("../Borde")
+arbustos = Array[PackedScene]([ExtResource("matorral"), ExtResource("arbusto_ancho"), ExtResource("matorral"), ExtResource("arbusto_rosa"), ExtResource("matorral"), ExtResource("arbusto_lila")])
+zona = Rect2(-15, -24, 74, 22)
+franja = Vector2(1.3, 12)
+arboles = NodePath("../Arboles")
+
+[node name="SotobosqueDelPrincipio" type="Node3D" parent="." node_paths=PackedStringArray("borde", "arboles")]
+script = ExtResource("s_sotobosque")
+borde = NodePath("../Borde")
+arbustos = Array[PackedScene]([ExtResource("matorral"), ExtResource("arbusto_ancho"), ExtResource("matorral"), ExtResource("arbusto_rosa"), ExtResource("matorral"), ExtResource("arbusto_lila")])
+zona = Rect2(-15, -2, 24, 21)
+franja = Vector2(1.3, 12)
+calvas = 0.15
+semilla = 6
+arboles = NodePath("../Arboles")
+
+[node name="SotobosqueDelFinal" type="Node3D" parent="." node_paths=PackedStringArray("borde", "arboles")]
+script = ExtResource("s_sotobosque")
+borde = NodePath("../Borde")
+arbustos = Array[PackedScene]([ExtResource("matorral"), ExtResource("arbusto_ancho"), ExtResource("matorral"), ExtResource("arbusto_rosa"), ExtResource("matorral"), ExtResource("arbusto_lila")])
+zona = Rect2(46, -2, 14, 8)
+franja = Vector2(1.3, 12)
+calvas = 0.15
+semilla = 8
+arboles = NodePath("../Arboles")
+
+[node name="Campo1" parent="." instance=ExtResource("campo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8, 0, 0)
+entra_hasta = 2.2
+
+[node name="Hueco" parent="Campo1/Porteria" index="0"]
+shape = SubResource("hueco1")
+
+[node name="Caida" parent="Campo1" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0.1)
+
+[node name="Palo" parent="Campo1/Festejo" index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.38, 1.76, -12.07)
+
+[node name="Campo2" parent="." instance=ExtResource("campo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.5, 0, 0)
+entra_hasta = 2.2
+
+[node name="Hueco" parent="Campo2/Porteria" index="0"]
+shape = SubResource("hueco2")
+
+[node name="Caida" parent="Campo2" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.6, 0, 0.1)
+
+[node name="Palo" parent="Campo2/Festejo" index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.27, 1.76, -12.2)
+
+[node name="Campo3" parent="." instance=ExtResource("campo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 37, 0, 0)
+entra_hasta = 3.35
+
+[node name="Hueco" parent="Campo3/Porteria" index="0"]
+shape = SubResource("hueco3")
+
+[node name="Caida" parent="Campo3" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0.1)
+
+[node name="Palo" parent="Campo3/Festejo" index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.24, 1.76, -12.13)
+
+[node name="Portero" parent="Campo3" instance=ExtResource("portero")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -11.05)
+
+[node name="Entrenamiento" type="Node" parent="." node_paths=PackedStringArray("campos")]
+script = ExtResource("s_entrenamiento")
+campos = [NodePath("../Campo1"), NodePath("../Campo2"), NodePath("../Campo3")]
+
+[node name="MarcarEnLosTres" type="Node" parent="Entrenamiento" node_paths=PackedStringArray("jugador")]
+script = ExtResource("s_recuerdo")
+hecho = 1
+jugador = NodePath("../../Exterior/Jugador")
+
+[node name="PasoACasa" type="Area3D" parent="."]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -3.5, 1, 14.1)
+collision_layer = 0
+monitorable = false
+
+[node name="Zona" type="CollisionShape3D" parent="PasoACasa"]
+shape = SubResource("paso")
+
+[node name="Salida" type="Node" parent="PasoACasa"]
+script = ExtResource("s_salida")
+destino = "res://escenas/interior_de_la_casa.tscn"
+llegada = &"LlegadaDetras"
+al_irse = 0.5
+
+[node name="PasoAlBosque" type="Area3D" parent="."]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, 48, 1, -11)
+collision_layer = 0
+monitorable = false
+
+[node name="Zona" type="CollisionShape3D" parent="PasoAlBosque"]
+shape = SubResource("paso")
+
+[node name="Salida" type="Node" parent="PasoAlBosque"]
+script = ExtResource("s_salida")
+destino = "res://escenas/camino_del_bosque.tscn"
+llegada = &"Llegada"
+al_irse = 0.5
+
+[node name="ReparoDeVolver" type="Node3D" parent="." node_paths=PackedStringArray("jugador")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -3.5, 0, 8.9)
+script = ExtResource("s_reparo")
+jugador = NodePath("../Exterior/Jugador")
+largo = 2.6
+le_queda_al_dudar = 2.6
+
+[node name="ConseguirResina" type="Node" parent="ReparoDeVolver" node_paths=PackedStringArray("jugador")]
+script = ExtResource("s_requisito")
+objeto = ExtResource("o_resina")
+cuantos = 3
+aunque_ya_no_los_lleve = true
+jugador = NodePath("../../Exterior/Jugador")
+
+[node name="Llegada" type="Marker3D" parent="." groups=["llegada"]]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -3.5, 0, 8)
+
+[node name="LlegadaDelBosque" type="Marker3D" parent="." groups=["llegada"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 48, 0, -5.5)
+
+[node name="SusurroDeLosCastanitos" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador") instance=ExtResource("susurro_castanitos")]
+jugador = NodePath("../../Jugador")
+
+[connection signal="completado" from="Entrenamiento" to="Entrenamiento/MarcarEnLosTres" method="apuntar"]
+[connection signal="body_entered" from="PasoACasa" to="PasoACasa/Salida" method="al_entrar"]
+[connection signal="body_entered" from="PasoAlBosque" to="PasoAlBosque/Salida" method="al_entrar"]
+[connection signal="duda" from="ReparoDeVolver" to="ReparoDeVolver/ConseguirResina" method="comprobar"]
+[connection signal="se_cumple" from="ReparoDeVolver/ConseguirResina" to="ReparoDeVolver" method="atreverse"]
+[connection signal="no_se_cumple" from="ReparoDeVolver/ConseguirResina" to="Exterior/Interfaz/SusurroDeLosCastanitos" method="mostrar"]
+[connection signal="desiste" from="ReparoDeVolver" to="Exterior/Interfaz/SusurroDeLosCastanitos" method="acabar"]
+
+[editable path="Exterior"]
+[editable path="Exterior/Jugador"]
+[editable path="Campo1"]
+[editable path="Campo2"]
+[editable path="Campo3"]
+[editable path="Campo1/Festejo"]
+[editable path="Campo2/Festejo"]
+[editable path="Campo3/Festejo"]
+[editable path="Farolillos/Farolillo1"]
+[editable path="Farolillos/Farolillo2"]
+[editable path="Farolillos/Farolillo3"]
+[editable path="Farolillos/Farolillo4"]
+[editable path="Farolillos/Farolillo5"]
+[editable path="Farolillos/Farolillo6"]
+[editable path="Farolillos/Farolillo7"]
+[editable path="Farolillos/Farolillo8"]
+[editable path="Farolillos/Farolillo9"]

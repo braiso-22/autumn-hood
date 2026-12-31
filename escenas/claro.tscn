@@ -48,6 +48,228 @@
 [ext_resource type="PackedScene" path="res://escenas/interfaz/aviso_de_moverse.tscn" id="59_moverse"]
 [ext_resource type="PackedScene" path="res://escenas/farolillo.tscn" id="farolillo"]
 
+[ext_resource type="Script" path="res://scripts/despedida.gd" id="despedida"]
+[ext_resource type="Script" path="res://scripts/atardecer.gd" id="s_atardecer"]
+[ext_resource type="Environment" path="res://configuracion/atardecer.tres" id="atardecer"]
+[ext_resource type="PackedScene" path="res://escenas/norma.tscn" id="norma"]
+
+[sub_resource type="Animation" id="Animation_despedida"]
+resource_name = "despedida"
+length = 17.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Norma:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.2, 2.9, 4.5, 5, 5.5, 5.75, 5.95, 6.45, 8, 8.696, 9.096, 17),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.4, 0.09, 2.5), Vector3(-0.4, 0.09, 2.5), Vector3(-0.95, 0, 3.2), Vector3(-0.95, 0, 3.2), Vector3(-0.62, 0, 3), Vector3(-0.62, 0, 3), Vector3(-0.66, 0.09, 2.55), Vector3(-0.7, 0.2, 2.05), Vector3(-0.72, 0.2, 0.85), Vector3(0.8, 0, -2), Vector3(0.8, 0, -3.6), Vector3(1.189, 0, -4.434), Vector3(8.872, 0, -20.91)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Norma/Modelo:rotation:y")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 2.2, 2.6, 2.95, 4.2, 4.7, 5, 7.9, 8.596, 8.996, 17),
+"transitions": PackedFloat32Array(1, 0.6, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [3.1416, 3.1416, 3.6, 0.7928, 0.7928, 2.8416, 3.1416, 3.1416, 3.1416, 2.7053, 2.7053]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Norma:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 6.5, 8, 13),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [true, false, true, false]
+}
+tracks/3/type = "animation"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Norma/Modelo/AnimationPlayer")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"clips": PackedStringArray("quieto", "andar", "quieto", "andar", "quieto", "andar", "quieto", "andar"),
+"times": PackedFloat32Array(0, 2.2, 2.9, 4.5, 5, 5.5, 6.5, 8)
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("../Casita/Puerta:rotation:y")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 4.95, 5.6, 6.35, 7),
+"transitions": PackedFloat32Array(1, -1.6, 1, -1.8, 1),
+"update": 0,
+"values": [0.0, 0.0, -1.75, -1.75, 0.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("../Casita/Puerta/Carta/Hoja:visible")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 1.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("../Casita/Puerta/Carta:encendido")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 17),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/7/type = "method"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("../Casita/Pomo/Puerta")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(4.95),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"play"
+}]
+}
+tracks/8/type = "method"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Norma/Modelo/Encapuchado/Skeleton3D/Farolillo")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(7.2),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"encender"
+}]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Atardecer:cuanto")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 13, 16.4),
+"transitions": PackedFloat32Array(1, -1.6, 1),
+"update": 0,
+"values": [1.0, 1.0, 0.0]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("../Exterior/Ambiente/Grillos:volume_db")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 13, 16.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [-60.0, -50.0, -24.0]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("../Farolillos/Farolillo1:alumbra")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 9.868, 9.988, 10.088, 10.468),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 0.75, 0.45, 1.0]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("../Farolillos/Farolillo2:alumbra")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 11.391, 11.511, 11.611, 11.991),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 0.75, 0.45, 1.0]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("../Farolillos/Farolillo3:alumbra")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 13.129, 13.249, 13.349, 13.729),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 0.75, 0.45, 1.0]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("../Farolillos/Farolillo4:alumbra")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 12.6, 12.72, 12.82, 13.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 0.75, 0.45, 1.0]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("../Farolillos/Farolillo5:alumbra")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 12.9, 13.02, 13.12, 13.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 0.75, 0.45, 1.0]
+}
+tracks/16/type = "method"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath(".")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(14.3),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"acercarse"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_despedida"]
+_data = {
+&"despedida": SubResource("Animation_despedida")
+}
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_porteria_izquierda"]
 size = Vector3(1.3, 0.8, 0.5)
 
@@ -70,7 +292,7 @@ size = Vector2(160, 160)
 [sub_resource type="PlaneMesh" id="PlaneMesh_camino"]
 size = Vector2(5, 26)
 
-[node name="PuebloDeNoche" type="Node3D" unique_id=1827590711]
+[node name="Claro" type="Node3D" unique_id=1827590711]
 
 [node name="Suelo" type="StaticBody3D" parent="." unique_id=751932177]
 
@@ -130,8 +352,11 @@ shadow_enabled = false
 
 [node name="Casita" parent="." unique_id=472055602 instance=ExtResource("5_ps7b8")]
 
-[node name="Carta" parent="Casita" instance=ExtResource("39_carta")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 0, 1.785)
+[node name="Puerta" parent="Casita"]
+physics_interpolation_mode = 2
+
+[node name="Carta" parent="Casita/Puerta" instance=ExtResource("39_carta")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39, 0, 0.025)
 
 [node name="Pomo" parent="Casita" instance=ExtResource("36_interactuable")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0, 1.82)
@@ -217,6 +442,39 @@ script = ExtResource("58_siesta")
 jugador = NodePath("../Exterior/Jugador")
 camara = NodePath("../Exterior/Camara")
 ojos = NodePath("../Exterior/Jugador/Pestaneo")
+
+[node name="Despedida" type="Node3D" parent="." node_paths=PackedStringArray("animacion", "camara", "vista")]
+physics_interpolation_mode = 2
+script = ExtResource("despedida")
+animacion = NodePath("Animacion")
+camara = NodePath("../Exterior/Camara")
+vista = NodePath("Vista")
+
+[node name="Animacion" type="AnimationPlayer" parent="Despedida"]
+libraries/ = SubResource("AnimationLibrary_despedida")
+
+[node name="Vista" type="Marker3D" parent="Despedida"]
+transform = Transform3D(0.910167, -0.00362515, 0.414227, 0, 0.999962, 0.00875127, -0.414242, -0.00796511, 0.910132, 11, 1.5, 17.6)
+
+[node name="Sol" type="DirectionalLight3D" parent="Despedida"]
+transform = Transform3D(0.422618, 0.309976, -0.851651, -0, 0.939693, 0.34202, 0.906308, -0.144544, 0.397131, 0, 0, 0)
+light_color = Color(1, 0.55, 0.28, 1)
+light_energy = 1.15
+light_angular_distance = 0.8
+shadow_enabled = true
+shadow_bias = 0.06
+shadow_normal_bias = 3.0
+shadow_blur = 1.4
+directional_shadow_max_distance = 40.0
+
+[node name="Atardecer" type="Node" parent="Despedida" node_paths=PackedStringArray("entorno", "sol", "luna")]
+script = ExtResource("s_atardecer")
+entorno = NodePath("../../Exterior/Noche")
+atardecer = ExtResource("atardecer")
+sol = NodePath("../Sol")
+luna = NodePath("../../Exterior/Luna")
+
+[node name="Norma" parent="Despedida" instance=ExtResource("norma")]
 
 [node name="Pelota" parent="." instance=ExtResource("53_pelota")]
 transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, 2.3, 0.2, 5)
@@ -794,10 +1052,13 @@ arboles = NodePath("../Arboles")
 rocas = [NodePath("../Rocas"), NodePath("../Muralla")]
 despejado = Array[Rect2]([Rect2(-1.11, -4.40, 4.20, 0.8), Rect2(-0.74, -5.20, 4.20, 0.8), Rect2(-0.37, -6.00, 4.20, 0.8), Rect2(0.01, -6.80, 4.20, 0.8), Rect2(0.38, -7.60, 4.20, 0.8), Rect2(0.75, -8.40, 4.20, 0.8), Rect2(1.12, -9.20, 4.20, 0.8), Rect2(1.50, -10.00, 4.20, 0.8), Rect2(1.87, -10.80, 4.20, 0.8), Rect2(2.24, -11.60, 4.20, 0.8), Rect2(2.62, -12.40, 4.20, 0.8), Rect2(2.99, -13.20, 4.20, 0.8), Rect2(3.36, -14.00, 4.20, 0.8), Rect2(3.74, -14.80, 4.20, 0.8), Rect2(4.11, -15.60, 4.20, 0.8), Rect2(4.48, -16.40, 4.20, 0.8), Rect2(4.86, -17.20, 4.20, 0.8), Rect2(5.23, -18.00, 4.20, 0.8), Rect2(5.60, -18.80, 4.20, 0.8), Rect2(5.97, -19.60, 4.20, 0.8), Rect2(6.35, -20.40, 4.20, 0.8), Rect2(6.72, -21.20, 4.20, 0.8), Rect2(7.09, -22.00, 4.20, 0.8), Rect2(7.47, -22.80, 4.20, 0.8), Rect2(7.84, -23.60, 4.20, 0.8), Rect2(8.21, -24.40, 4.20, 0.8), Rect2(8.59, -25.20, 4.20, 0.8), Rect2(8.96, -26.00, 4.20, 0.8), Rect2(9.33, -26.80, 4.20, 0.8), Rect2(9.70, -27.60, 4.20, 0.8), Rect2(10.08, -28.40, 4.20, 0.8)])
 
+[connection signal="acabada" from="Panoramica" to="Despedida" method="empezar"]
+[connection signal="acabada" from="Despedida" to="Siesta" method="dejar_despertar"]
+[connection signal="acabada" from="Despedida" to="Exterior/Interfaz/AvisoDeMoverse" method="empezar"]
 [connection signal="despierta" from="Siesta" to="Exterior/Interfaz/AvisoDeMoverse" method="acabar"]
-[connection signal="recogido" from="Casita/Carta/Recogible" to="Exterior/Jugador" method="guardar"]
-[connection signal="recogido" from="Casita/Carta/Recogible" to="Casita/Pomo" method="encender" unbinds=1]
-[connection signal="recogido" from="Casita/Carta/Recogible" to="Exterior/Interfaz/SusurroDeCorrer" method="mostrar" unbinds=1]
+[connection signal="recogido" from="Casita/Puerta/Carta/Recogible" to="Exterior/Jugador" method="guardar"]
+[connection signal="recogido" from="Casita/Puerta/Carta/Recogible" to="Casita/Pomo" method="encender" unbinds=1]
+[connection signal="recogido" from="Casita/Puerta/Carta/Recogible" to="Exterior/Interfaz/SusurroDeCorrer" method="mostrar" unbinds=1]
 [connection signal="esprinta" from="Exterior/Jugador" to="Exterior/Interfaz/SusurroDeCorrer" method="acabar"]
 [connection signal="encontrado" from="Exterior/Jugador" to="Exterior/Interfaz/SusurroDelInventario" method="mostrar" unbinds=1]
 [connection signal="abierto" from="Exterior/Interfaz/Inventario" to="Exterior/Interfaz/SusurroDelInventario" method="acabar"]
@@ -824,7 +1085,8 @@ despejado = Array[Rect2]([Rect2(-1.11, -4.40, 4.20, 0.8), Rect2(-0.74, -5.20, 4.
 [connection signal="se_va" from="Porterias/BailarinDerecha" to="Exterior/Interfaz/SusurroDelBailarin" method="acabar"]
 [connection signal="se_va" from="Porterias/BailarinDerecha" to="Exterior/Jugador/Modelo/Encapuchado/Skeleton3D/Cabeceo" method="parar"]
 
-[editable path="Casita/Carta"]
+[editable path="Casita"]
+[editable path="Casita/Puerta/Carta"]
 [editable path="Rocas/RocaA1"]
 [editable path="Rocas/RocaC2"]
 [editable path="Llave"]

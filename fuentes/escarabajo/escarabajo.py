@@ -82,7 +82,8 @@ for s,l in LADOS:
         if (q-L[-1]).length>.022: L.append(q)
     L[-1]=P[-1]; tubo('caparazon',L,[.0125]*len(L),lambda p: mezcla(MAS_B,MAS,ss(.08,.36,p.z))*(1+.3*nz(p,16)),seg=8,sub=2)
 
-# ---------- cabeza: la mascara, un pentagono abombado con la punta abajo, los ojos recortados y el cuerno partido
+# ---------- cabeza: la mascara, un pentagono abombado con la punta abajo, los ojos recortados y el cuerno partido. Hay dos, que se turnan: la de
+# siempre, con cara de enfado, y la contenta
 grupo('cabeza'); AN,AL,HON,GR=.144,.1126,.076,.013; CM=V((0,C.y-.138,C.z-.004)); INC=Matrix.Rotation(g(2),3,'X'); RC=(AN*AN+HON*HON)/(2*HON); W=lambda p: CM+INC@V(p)
 def penta(a): return .84*.955/sum(max(0,math.cos(a-g(q)))**15 for q in (90,18,-54,162,234))**(1/15)+.16 # el exponente redondea las esquinas, y la mezcla con el circulo comba los lados
 def contorno(a,rr=1): x,z=math.cos(a),math.sin(a); k=1+(penta(a)-1)*ss(.15,.9,rr); return V((AN*x*k,0,AL*1.03*z*k*(1+.07*ss(-.55,-1,z))))
@@ -99,16 +100,28 @@ for rr,d in perfil:
         if not d: p.y+=-.0040*math.exp(-(p.x/.010)**2)*ss(.95,.2,rr)+.0030*math.exp(-((rr-.84)/.035)**2)
         v.append(p)
 for j in range(len(perfil)-1): f+=[(j*n+i,(j+1)*n+i,(j+1)*n+(i+1)%n,j*n+(i+1)%n) for i in range(n)]
-ma=objeto(v,f); bpy.context.view_layer.objects.active=ma
-for s,l in LADOS:
+def media_luna(s): # de enfado: redonda por abajo, y recta e inclinada por arriba
     P=[]; inc=g(24); m=24
-    for k in range(m): # media luna: redonda por abajo, y recta e inclinada por arriba
+    for k in range(m):
         a=TAU*k/m; x,z=.0375*math.cos(a),min(.031*math.sin(a),.009); P.append(V((s*(.065+x*math.cos(inc)-z*math.sin(inc)),0,.002+x*math.sin(inc)+z*math.cos(inc))))
-    co=objeto([p+V((0,-.15,0)) for p in P]+[p+V((0,.05,0)) for p in P],[tuple(range(m)),tuple(range(m,2*m))[::-1]]+[(i,i+m,(i+1)%m+m,(i+1)%m) for i in range(m)])
-    mo=ma.modifiers.new('ojo','BOOLEAN'); mo.operation='DIFFERENCE'; mo.object=co; mo.solver='EXACT'; bpy.ops.object.modifier_apply(modifier='ojo'); bpy.data.objects.remove(co)
-mo=ma.modifiers.new('canto','BEVEL'); mo.width=.0022; mo.segments=2; mo.limit_method='ANGLE'; mo.angle_limit=g(50); bpy.ops.object.modifier_apply(modifier='canto')
-c=[mezcla(MAS_B,MAS,ss(-.09,.08,p.co.z))*(1+.35*nz(p.co,13))*(1-.35*ss(.80,1,en(p.co))) for p in ma.data.vertices]; it=iter(c)
-mete('caparazon',[W(p.co) for p in ma.data.vertices],[list(p.vertices) for p in ma.data.polygons],lambda p: next(it)); bpy.data.objects.remove(ma)
+    return P
+def arco(s): # de contento: una sonrisa del reves, con las puntas redondas
+    P=[]; m=16; q=6; RX_,RZ_,GO=.0290,.0300,.0082; eje=lambda a: V((RX_*math.cos(a),0,RZ_*math.sin(a))); A,B=g(4),g(176)
+    for k in range(m+1): a=A+(B-A)*k/m; P.append(eje(a)+V((math.cos(a),0,math.sin(a)))*GO)
+    for k in range(1,q): a=B+math.pi*k/q; P.append(eje(B)+V((math.cos(a),0,math.sin(a)))*GO)
+    for k in range(m+1): a=B+(A-B)*k/m; P.append(eje(a)-V((math.cos(a),0,math.sin(a)))*GO)
+    for k in range(1,q): a=A+math.pi+math.pi*k/q; P.append(eje(A)+V((math.cos(a),0,math.sin(a)))*GO)
+    return [V((s*(.062+p.x),0,p.z-.014)) for p in P]
+def mascara(pieza,ojo):
+    ma=objeto(v,f); bpy.context.view_layer.objects.active=ma
+    for s,l in LADOS:
+        P=ojo(s); m=len(P)
+        co=objeto([p+V((0,-.15,0)) for p in P]+[p+V((0,.05,0)) for p in P],[tuple(range(m)),tuple(range(m,2*m))[::-1]]+[(i,i+m,(i+1)%m+m,(i+1)%m) for i in range(m)])
+        mo=ma.modifiers.new('ojo','BOOLEAN'); mo.operation='DIFFERENCE'; mo.object=co; mo.solver='EXACT'; bpy.ops.object.modifier_apply(modifier='ojo'); bpy.data.objects.remove(co)
+    mo=ma.modifiers.new('canto','BEVEL'); mo.width=.0022; mo.segments=2; mo.limit_method='ANGLE'; mo.angle_limit=g(50); bpy.ops.object.modifier_apply(modifier='canto')
+    c=[mezcla(MAS_B,MAS,ss(-.09,.08,p.co.z))*(1+.35*nz(p.co,13))*(1-.35*ss(.80,1,en(p.co))) for p in ma.data.vertices]; it=iter(c)
+    mete(pieza,[W(p.co) for p in ma.data.vertices],[list(p.vertices) for p in ma.data.polygons],lambda p: next(it)); bpy.data.objects.remove(ma)
+mascara('mascara',media_luna); mascara('mascara_contenta',arco)
 v,f=[],[]; m=36 # la luz de los ojos: otro casquete por dentro
 for k in range(9):
     for i in range(m): p=contorno(TAU*i/m,k/8*.8)*(k/8*.8); v.append(W((p.x,bulto(p,k/8*.8)+GR*1.25,p.z)))
@@ -144,7 +157,7 @@ def accion(nombre,N,fn):
     for fr in range(N+1): fn(fr,TAU*fr/N,fr/N)
     tr=ad.nla_tracks.new(); tr.name=nombre; st=tr.strips.new(nombre,0,a); st.action_slot=a.slots[0]; ad.action=None
     for pb in rig.pose.bones: pb.matrix_basis=Matrix.Identity(4)
-BULTO=[(V(p)-EJE,q in ('cabeza','cuerno')) for p,q in list(zip(PARTS['caparazon']['v'],PARTS['caparazon']['g']))[::5]]
+BULTO=[(V(p)-EJE,q in ('cabeza','cuerno')) for p,q in [q for n in ('caparazon','mascara') for q in zip(PARTS[n]['v'],PARTS[n]['g'])][::5]]
 def apoyo(rots,cara): M=giro(rots); N=M@giro(cara); return max(0,-min(((N if q else M)@p).z for p,q in BULTO)-EJE.z) # lo que hay que subirlo para que no se hunda en el suelo
 def tapas(fr,abre): # se levantan por detras y se separan un poco
     for s,l in LADOS: pon(fr,'tapa.'+l,[(X,g(abre*.8)),(Y,-s*g(abre*.35)),(Z,-s*g(abre*.35))])

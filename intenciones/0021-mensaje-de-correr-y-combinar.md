@@ -1,6 +1,6 @@
 # Mensaje misterioso: correr y combinar
 
-- Estado: en curso
+- Estado: hecha
 - Fecha: 2026-12-24
 
 ## Qué se pidió
@@ -42,5 +42,5 @@
 - Separados en dos mensajes el 2026-12-24. El segundo sale a los 30 s, elegido por el usuario.
 - El de correr espera desde el 2026-12-24 a que el personaje se aparte de la puerta (D72).
 - Aprobado por el usuario el 2026-12-24.
-- La cuenta de 30 s empieza cuando ya se ha pateado y ya se ha corrido, en cualquier orden: hecho el 2026-12-24 (D72), a falta de que lo apruebe.
-- El mensaje de correr no sale si ya se ha corrido, y ya no pierde la trama cuando el otro está esperando (compartían material): hecho el 2026-12-24 (D72), a falta de que lo apruebe.
+- La cuenta de 30 s empieza cuando ya se ha pateado y ya se ha corrido, en cualquier orden: hecho el 2026-12-24 (D72) y aprobado por el usuario el 2026-12-28.
+- El mensaje de correr no sale si ya se ha corrido, y ya no pierde la trama cuando el otro está esperando (compartían material): hecho el 2026-12-24 (D72) y aprobado por el usuario el 2026-12-28.

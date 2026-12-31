@@ -3,6 +3,9 @@ extends Camera3D
 ## La vista del menú de inicio: gira despacio sobre sí misma con el juego parado. Al empezar, funde a negro y deja paso a la cámara del juego.
 ## Funciona con el juego parado, así que su modo de proceso en la escena es «Always».
 
+## Se ha elegido empezar, y con la pantalla a negro ya está puesta la cámara del juego.
+signal acabada
+
 @export var menu: Menu
 @export var camara_del_juego: Camera3D
 @export_file("*.tscn") var minijuegos: String
@@ -33,4 +36,5 @@ func _empezar() -> void:
 	camara_del_juego.make_current()
 	menu.cerrar()
 	menu.queue_free()
+	acabada.emit()
 	queue_free()

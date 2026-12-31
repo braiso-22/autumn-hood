@@ -29,6 +29,7 @@ const GOTAS_DESVIO := 0.35
 ## La última sacudida, más fuerte, justo antes de embestir.
 @export var sonajero_golpe: AudioStreamPlayer3D
 @export var hojas: EstallidoDeHojas
+@export var cara: Cara
 ## Lo que suelta al pelear: algo que se coge, con un Escondido y un Recogible. Vacío si no suelta nada.
 @export var gota: PackedScene
 
@@ -48,6 +49,7 @@ func _ready() -> void:
 	_instinto.suelta.connect(_soltar)
 	_giro = randf() * TAU
 	modelo.rotation.y = _giro
+	cara.gesto = _gesto()
 
 
 func _physics_process(delta: float) -> void:
@@ -57,10 +59,10 @@ func _physics_process(delta: float) -> void:
 			_pasear(delta)
 		Instinto.Estado.AVISANDO:
 			_mirar_hacia(_jugador.global_position)
-			if _instinto.le_queda() > ajustes.ultima_sacudida:
-				_ir(Vector3.ZERO)
-			else:
+			if _instinto.cogiendo_impulso():
 				_coger_impulso()
+			else:
+				_ir(Vector3.ZERO)
 		Instinto.Estado.EMBISTIENDO:
 			_embestir(delta)
 		Instinto.Estado.LANZADO, Instinto.Estado.VOLCADO:
@@ -75,6 +77,7 @@ func _physics_process(delta: float) -> void:
 		_mirar_si_choca(antes)
 	modelo.rotation.y = lerp_angle(modelo.rotation.y, _giro, 1.0 - exp(-ajustes.giro * delta))
 	_animar_paseo()
+	cara.gesto = _gesto()
 
 
 ## Sale andando desde un agujero hasta el sitio en el que empieza. Hasta que llega no ve, no choca ni se le puede golpear.
@@ -157,8 +160,22 @@ func _soltar(gotas: int) -> void:
 		Escondido.soltar.call_deferred(gota, hojas, get_parent(), _jugador, rumbo.rotated(Vector3.UP, giro))
 
 
-## Solo le importa quien entra en su zona. Una vez que avisa, hay que alejarse algo más para que lo deje.
+## Quien ha marcado en las porterías, mientras no le pegue.
+func _es_amigo() -> bool:
+	return _jugador.amigo_de_los_castanitos() and not _instinto.enfadado()
+
+
+## Rojo desde que coge impulso hasta que acaba de embestir.
+func _gesto() -> Cara.Gesto:
+	if _instinto.cogiendo_impulso() or _instinto.estado() == Instinto.Estado.EMBISTIENDO:
+		return Cara.Gesto.FURIOSO
+	return Cara.Gesto.CONTENTO if _es_amigo() else Cara.Gesto.ENFADADO
+
+
+## Solo le importa quien entra en su zona, y a los amigos los deja en paz mientras no le peguen. Una vez que avisa, hay que alejarse algo más para que lo deje.
 func _ve_al_jugador() -> bool:
+	if _es_amigo():
+		return false
 	var hasta := ajustes.ve_hasta
 	if _instinto.estado() == Instinto.Estado.AVISANDO:
 		hasta += ajustes.margen_para_dejarlo

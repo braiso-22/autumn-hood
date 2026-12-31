@@ -17,6 +17,8 @@ var _descanso := 0.0
 ## Lo que ha encajado, contado en patadas normales.
 var _encajado := 0
 var _se_ha_estampado := false
+## Le han pegado alguna vez. No se le pasa.
+var _enfadado := false
 
 
 func _init(ajustes: AjustesBicho) -> void:
@@ -27,9 +29,18 @@ func estado() -> Estado:
 	return _estado
 
 
+func enfadado() -> bool:
+	return _enfadado
+
+
 ## Lo que falta para que se le pase lo que está haciendo. Paseando o embistiendo es cero, porque no tienen hora.
 func le_queda() -> float:
 	return _queda
+
+
+## La última parte del aviso: coge impulso y ya sale.
+func cogiendo_impulso() -> bool:
+	return _estado == Estado.AVISANDO and _queda <= _ajustes.ultima_sacudida
 
 
 ## Recuperándose: ni pasea ni hace caso a nadie.
@@ -75,6 +86,7 @@ func parar() -> void:
 func recibir_patada(fuerte: bool) -> void:
 	if _estado == Estado.MUERTO:
 		return
+	_enfadado = true
 	var parry := _estado == Estado.EMBISTIENDO
 	_encajado += _ajustes.patadas_por_castanazo if fuerte or parry else 1
 	var debil := _estado == Estado.VOLCADO or _encajado >= _ajustes.castanazos * _ajustes.patadas_por_castanazo

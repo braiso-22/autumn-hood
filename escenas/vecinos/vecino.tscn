@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vecino.gd" id="1_vecino"]
+[ext_resource type="PackedScene" path="res://escenas/interactuable.tscn" id="2_interactuable"]
+
+[sub_resource type="BoxShape3D" id="desde_donde"]
+size = Vector3(1.8, 1.5, 1.6)
+
+[sub_resource type="CylinderShape3D" id="cuerpo"]
+height = 1.6
+radius = 0.3
+
+[node name="Vecino" type="Node3D" node_paths=PackedStringArray("plano")]
+script = ExtResource("1_vecino")
+plano = NodePath("Plano")
+
+[node name="Cuerpo" type="StaticBody3D" parent="."]
+
+[node name="Choque" type="CollisionShape3D" parent="Cuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("cuerpo")
+
+[node name="Interactuable" parent="." instance=ExtResource("2_interactuable")]
+sitio_del_aviso = Vector3(0, 1.85, 0)
+se_ve_desde = 9.0
+
+[node name="Zona" parent="Interactuable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0.9)
+shape = SubResource("desde_donde")
+
+[node name="Plano" type="Marker3D" parent="."]
+transform = Transform3D(0.8779, -0.11733, 0.46426, 0, 0.96952, 0.24502, -0.47885, -0.21511, 0.85113, 1.5, 1.7, 3.6)
+
+[connection signal="usado" from="Interactuable" to="." method="abordar"]
+
+[editable path="Interactuable"]

@@ -10,7 +10,10 @@ const BRAZO := &"brazo.D"
 const TORSO := &"torso"
 const MANTO_ABIERTO := &"manto_abierto"
 
+## Quien lo lleva, para que no se mueva mientras lo saca. Vacío si es de otro.
 @export var jugador: Jugador
+## En esta zona se llega con él ya encendido en la mano, sin sacarlo ni prenderlo.
+@export var ya_encendido := false
 ## Lo que cuelga de la mano, con el asa en su origen. Mira hacia donde el personaje.
 @export var farol: Node3D
 @export var llama: Node3D
@@ -51,8 +54,9 @@ var _paso: Tween
 
 
 func _ready() -> void:
-	farol.hide()
-	_alumbrar(0.0)
+	farol.visible = ya_encendido
+	_en_alto = 1.0 if ya_encendido else 0.0
+	_alumbrar(_en_alto)
 
 
 func _process(delta: float) -> void:
@@ -65,7 +69,8 @@ func _process(delta: float) -> void:
 
 ## Se queda quieto mientras lo saca y lo prende.
 func encender() -> void:
-	jugador.ocupar()
+	if jugador:
+		jugador.ocupar()
 	farol.show()
 	_empezar_de_nuevo()
 	_paso.tween_property(self, ^"_en_alto", 1.0, al_sacarlo).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -86,7 +91,8 @@ func guardar() -> void:
 
 
 func _ya_alumbra() -> void:
-	jugador.liberar()
+	if jugador:
+		jugador.liberar()
 	encendido.emit()
 
 

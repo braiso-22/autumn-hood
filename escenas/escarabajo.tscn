@@ -20,6 +20,8 @@
 [ext_resource type="ArrayMesh" path="res://assets/escarabajo/pata.res" id="18_pata"]
 [ext_resource type="ArrayMesh" path="res://assets/escarabajo/ala.res" id="19_ala"]
 [ext_resource type="PackedScene" path="res://escenas/resina.tscn" id="20_resina"]
+[ext_resource type="Script" path="res://scripts/cara.gd" id="cara"]
+[ext_resource type="Material" path="res://materiales/escarabajo/ojos_rojos.tres" id="ojos_rojos"]
 
 [sub_resource type="Curve" id="Curve_se_encogen"]
 _data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.08, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -37,7 +39,7 @@ height = 1.2
 [sub_resource type="SphereShape3D" id="SphereShape3D_golpeable"]
 radius = 0.35
 
-[node name="Escarabajo" type="CharacterBody3D" node_paths=PackedStringArray("modelo", "animacion", "golpeable", "golpe", "sonajero", "sonajero_golpe", "hojas")]
+[node name="Escarabajo" type="CharacterBody3D" node_paths=PackedStringArray("modelo", "animacion", "golpeable", "golpe", "sonajero", "sonajero_golpe", "hojas", "cara")]
 floor_max_angle = 0.35
 script = ExtResource("1_bicho")
 ajustes = ExtResource("2_ajustes")
@@ -48,6 +50,7 @@ golpe = NodePath("Golpe")
 sonajero = NodePath("Sonajero")
 sonajero_golpe = NodePath("SonajeroGolpe")
 hojas = NodePath("Hojas")
+cara = NodePath("Cara")
 gota = ExtResource("20_resina")
 
 [node name="Choque" type="CollisionShape3D" parent="."]
@@ -64,7 +67,16 @@ material_override = ExtResource("4_caparazon")
 layers = 3
 material_override = ExtResource("5_cuerpo")
 
-[node name="ojos" parent="Modelo/Escarabajo/Skeleton3D" index="2"]
+[node name="mascara" parent="Modelo/Escarabajo/Skeleton3D" index="2"]
+layers = 3
+material_override = ExtResource("4_caparazon")
+
+[node name="mascara_contenta" parent="Modelo/Escarabajo/Skeleton3D" index="3"]
+visible = false
+layers = 3
+material_override = ExtResource("4_caparazon")
+
+[node name="ojos" parent="Modelo/Escarabajo/Skeleton3D" index="4"]
 layers = 3
 material_override = ExtResource("6_ojos")
 
@@ -175,6 +187,13 @@ stream = ExtResource("11_hojas")
 volume_db = 5.0
 unit_size = 14.0
 bus = &"Enemigos"
+
+[node name="Cara" type="Node" parent="." node_paths=PackedStringArray("enfadada", "contenta", "ojos")]
+script = ExtResource("cara")
+enfadada = NodePath("../Modelo/Escarabajo/Skeleton3D/mascara")
+contenta = NodePath("../Modelo/Escarabajo/Skeleton3D/mascara_contenta")
+ojos = NodePath("../Modelo/Escarabajo/Skeleton3D/ojos")
+ojos_rojos = ExtResource("ojos_rojos")
 
 [connection signal="golpeado" from="Golpeable" to="." method="recibir"]
 

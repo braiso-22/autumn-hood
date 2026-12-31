@@ -1,7 +1,8 @@
 class_name Proyectil
 extends RigidBody3D
 ## Algo que cae del cielo y se puede patear: una bellota o una bomba. Mientras cae, una sombra avisa de dónde, y tira a quien pille debajo.
-## Con un castañazo, le hace daño al gigante si llega a darle.
+## Con un castañazo, le hace daño al gigante si llega a darle. Al portero de los campos solo lo enfada, y si llega
+## rodando ni eso.
 
 ## Ya no está: ha dado, ha explotado o se ha quedado sin usar.
 signal gastado
@@ -17,7 +18,7 @@ const ALTURA_DE_LA_SOMBRA := 0.12
 ## Lo que aguanta en el suelo sin que nadie la toque. Cero si es para siempre.
 @export_range(0.0, 120.0, 0.5, "suffix:s") var dura := 11.0
 ## Lo que aguanta desde la última patada.
-@export_range(0.5, 30.0, 0.5, "suffix:s") var dura_pateada := 4.0
+@export_range(0.0, 30.0, 0.5, "suffix:s") var dura_pateada := 4.0
 ## Al caer encima del personaje, lo que lo manda hacia atrás y hacia arriba.
 @export var empujon := Vector2(4.5, 1.5)
 @export var modelo: Node3D
@@ -61,7 +62,7 @@ func caer_en(sitio: Vector3) -> void:
 ## El golpe manda: lo que llevara se olvida, como en la pelota.
 func recibir(impulso: Vector3, fuerte: bool) -> void:
 	_castanazo = fuerte
-	_queda = dura_pateada
+	_queda = dura_pateada if dura_pateada > 0.0 else INF
 	linear_velocity = impulso / mass
 	if not fuerte:
 		bote.play()
@@ -92,6 +93,8 @@ func _al_chocar(con: Node) -> void:
 	elif con is Gigante and _castanazo:
 		(con as Gigante).recibir(self)
 		romper.call_deferred()
+	elif con is Portero and _castanazo:
+		(con as Portero).enfadarse()
 
 
 func _caerle_encima(jugador: Jugador) -> void:
@@ -123,6 +126,12 @@ func desaparecer() -> void:
 		return
 	sombra.hide()
 	_encogerse()
+
+
+## Desde ahora le queda ese rato, y si vuelven a darle, otra vez ese rato.
+func durar(segundos: float) -> void:
+	dura_pateada = segundos
+	_queda = segundos
 
 
 ## Estalla, o se parte. Si se pide desde un choque, hay que esperar a que acabe ese paso.

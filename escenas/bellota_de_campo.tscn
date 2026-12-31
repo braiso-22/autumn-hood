@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/bellota.tscn" id="bellota"]
+
+[node name="BellotaDeCampo" instance=ExtResource("bellota")]
+collision_mask = 3
+altura = 6.0
+dura = 0.0
+dura_pateada = 0.0

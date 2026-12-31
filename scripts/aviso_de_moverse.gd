@@ -1,6 +1,6 @@
 class_name AvisoDeMoverse
 extends Control
-## Enseña a moverse: si al empezar pasa un rato sin que nadie haga nada, saca la cruceta WASD al lado del personaje, o un stick
+## Enseña a moverse: si desde que se empieza pasa un rato sin que nadie haga nada, saca la cruceta WASD al lado del personaje, o un stick
 ## si se juega con mando.
 ## Se va para siempre en cuanto ya no hace falta.
 
@@ -25,6 +25,13 @@ var _acabado := false
 func _ready() -> void:
 	Controles.cambiados.connect(_segun_con_que_se_juegue)
 	_segun_con_que_se_juegue()
+	hide()
+	set_process(false)
+
+
+## Desde aquí cuenta la espera.
+func empezar() -> void:
+	set_process(true)
 
 
 func acabar() -> void:

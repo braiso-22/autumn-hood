@@ -159,18 +159,24 @@ stones((-W-.02,FY,0),(W+.02,FY,0),1); stones((-W,-FY,0),(W,-FY,0),0); stones((W,
 
 # ---------- puerta
 DX=-.72; Dw,Dh=1.02,1.86; z0=.2
-add(prism(arch(Dw,Dh,14),.1,r=0),'wood',DARK*.6,T(DX,FY-.02,z0),grad=0)
+add(prism(arch(Dw,Dh,14),.1,r=0),'wood',DARK*.06,T(DX,FY+.10,z0),grad=0) # lo oscuro de dentro, que se ve al abrirla
+GRUPO='puerta_'; BISAGRA=np.array([DX-Dw/2,FY-.11,0]) # la hoja se exporta aparte, con el origen en su bisagra
+add(prism(arch(Dw-.02,Dh-.01,14),.05,r=0),'wood',DARK*.6,T(DX,FY-.03,z0),grad=0)
+add(prism(arch(Dw-.03,Dh-.015,14),.02,r=0),'wood',WOOD*.9,T(DX,FY+.0,z0),grad=.2); [add(rbox(.86,.04,.13,r=.015),'wood',WOOD*.62,T(DX,FY+.025,z0+zz)) for zz in (.38,1.12)] # por dentro, madera sin pintar y dos travesanos
 np_=5; pw=Dw/np_
 for i in range(np_):
     a,b=-Dw/2+i*pw+.012,-Dw/2+(i+1)*pw-.012; ar=lambda x: Dh-Dw/2+math.sqrt(max((Dw/2)**2-x*x,0))
     p=[(a,.02),(b,.02)]+[(x,ar(x)-.01) for x in np.linspace(b,a,5)]
     add(prism(p,.1,r=.022),'wood',vary(TEAL,.07,.03),T(DX,FY-.06,z0),grad=.22)
+GRUPO=''
 add(ring(arch(Dw,Dh,14,grow=.17),arch(Dw,Dh,14),.24,r=.045),'wood',WOOD,T(DX,FY-.06,z0),grad=.2)
+GRUPO='puerta_'
 for zz in (.42,1.12): add(rbox(.62,.05,.10,r=.03),'metal',hexc('55504E'),T(DX-.18,FY-.12,z0+zz))
 add(ball(.062,2),'metal',GOLD,T(DX+.34,FY-.17,z0+.86))
 c=[(.135*math.cos(t),.135*math.sin(t)) for t in [2*math.pi*i/20 for i in range(20)]]
 add(prism(c,.03,r=0),'glass',NEGRO,T(DX,FY-.12,z0+1.42),grad=0)
 add(ring([(x*1.42,z*1.42) for x,z in c],c,.07,r=.018),'wood',WOOD,T(DX,FY-.125,z0+1.42))
+GRUPO=''
 # escalones
 add(rbox(1.62,.62,.2,r=.08,seg=4,wob=.01),'stone',vary(STONE*1.08,.03),T(DX,FY-.42,.10),grad=.2)
 add(rbox(2.0,.52,.1,r=.05,seg=4,wob=.01),'stone',vary(STONE,.03),T(DX,FY-.86,.04),grad=.2)
@@ -425,6 +431,7 @@ for q in ((-2.34,FY-.26,1.28,.36,.32,5),(1.92,FY-.22,1.78,.40,.34,6),(2.42,FY-.0
 ROUGH=dict(musgo=1,chimenea=.9,brick=.95,plaster=.95,wood=.75,tile=.7,stone=.9,leaf=.85,leafblob=.9,petal=.7,glass=.25,metal=.45,glow=.6)
 tris=0; arbol=bpy.data.objects.new('arbol',None); bpy.context.collection.objects.link(arbol); buzon=mastil.huesos(TRAMOS)
 for name,P in PARTS.items():
+    if name.startswith('puerta_'): P['v']=[tuple(np.array(v)-BISAGRA) for v in P['v']]
     me=bpy.data.meshes.new(name); me.from_pydata(P['v'],[],P['f']); me.update()
     N=np.zeros((len(P['v']),3))
     for pl in me.polygons: N[list(pl.vertices)]+=np.array(pl.normal)*pl.area   # normales ponderadas por area: planos limpios y bordes suaves
@@ -447,12 +454,12 @@ for name,P in PARTS.items():
     m=bpy.data.materials.new(name); 
     if not m.node_tree: m.use_nodes=True
     nt=m.node_tree; b=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED'); at=nt.nodes.new('ShaderNodeVertexColor'); at.layer_name='Col'
-    nt.links.new(at.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=ROUGH[name.removeprefix('arbol_').removeprefix('buzon_')]
+    nt.links.new(at.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=ROUGH[name.removeprefix('arbol_').removeprefix('buzon_').removeprefix('puerta_')]
     if name in('glass','glow'): nt.links.new(at.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.55 if name=='glass' else 2.2
     me.materials.append(m); me.calc_loop_triangles(); k=len(me.loop_triangles); tris+=k; print('PIEZA',name,k)
 print('TRIANGULOS',tris)
-for nombre in ('casita','buzon'):
-    for ob in bpy.data.objects: ob.select_set((ob==buzon or ob.name.startswith('buzon_'))==(nombre=='buzon'))
+for nombre in ('casita','buzon','puerta'):
+    for ob in bpy.data.objects: ob.select_set(nombre==('buzon' if ob==buzon else next((n for n in ('buzon','puerta') if ob.name.startswith(n+'_')),'casita')))
     bpy.ops.export_scene.gltf(filepath=OUT+f'/{nombre}.glb',use_selection=True,export_format='GLB',export_vertex_color='ACTIVE',export_normals=True,export_yup=True)
 bpy.ops.wm.save_as_mainfile(filepath=OUT+'/casita.blend')
 

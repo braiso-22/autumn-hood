@@ -245,6 +245,11 @@ func guardar(objeto: Objeto) -> void:
 		_recoger.play()
 
 
+## Ha marcado en los tres campos y no ha matado a ninguno. Mientras lo sea, solo le atacan aquellos a los que pegue.
+func amigo_de_los_castanitos() -> bool:
+	return memoria.sabe(Memoria.Hecho.ENTRENADO) and maldad.muertes() == 0
+
+
 func ocupar() -> void:
 	_ocupado = true
 	_pulsa_para_esprintar = false

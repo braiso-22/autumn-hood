@@ -197,4 +197,4 @@ for s in (-1,1):
     v,f,uv=loft(P,A,B,seg=36,radio=lambda i,t:1+.125*ss(0,.12,1-dz(i,t))*(1-.75*(1-dz(i,t)))*(1 if i<n-3 else .4)); v=[Vector((p.x,p.y,max(p.z,0))) for p in v]; osc=[.38+.72*ss(0,.34,fr(i//37,2*math.pi*(i%37)/36)) for i in range(len(v))]; add('venda',v,f,lin(VENDA),uv,osc)
     v,f,uv=esfera((s*(PX-.002),.013,.034),(.036,.036,.033),None,20,14); add('venda',v,f,lin(VENDA)*.9,[(a*.25,b*.12) for a,b in uv])
 from esqueleto import monta, peso, anima
-rig=monta(brazo_pt); anima(rig); exporta('encapuchado',{'cabeza':cara()},rig,peso)
+if __name__=='__main__': rig=monta(brazo_pt); anima(rig); exporta('encapuchado',{'cabeza':cara()},rig,peso) # norma.py lo aprovecha todo menos esto

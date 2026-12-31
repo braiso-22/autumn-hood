@@ -22,6 +22,7 @@
 [ext_resource type="Resource" path="res://configuracion/ajustes_sacudida.tres" id="ajustes_sacudida"]
 [ext_resource type="PackedScene" path="res://escenas/arboles/hojas_de_arbol.tscn" id="hojas_de_arbol"]
 [ext_resource type="PackedScene" path="res://escenas/buzon.tscn" id="buzon"]
+[ext_resource type="PackedScene" path="res://assets/casita/puerta.glb" id="puerta"]
 
 [sub_resource type="CylinderShape3D" id="golpeable_del_arbol"]
 height = 1.0
@@ -133,6 +134,18 @@ material_override = ExtResource("16_musgo")
 [node name="chimenea" parent="Modelo" index="13"]
 material_override = ExtResource("17_chimenea")
 
+[node name="Puerta" parent="." instance=ExtResource("puerta")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0, 1.76)
+
+[node name="puerta_glass" parent="Puerta"]
+material_override = ExtResource("3_2sxxs")
+
+[node name="puerta_metal" parent="Puerta"]
+material_override = ExtResource("7_sbli7")
+
+[node name="puerta_wood" parent="Puerta"]
+material_override = ExtResource("12_vit0y")
+
 [node name="LuzFarol" type="OmniLight3D" parent="." unique_id=1542015055]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 1.6, 2.15)
 light_color = Color(1, 0.7058824, 0.36862746, 1)
@@ -186,3 +199,4 @@ shape = SubResource("CylinderShape3D_ygoyp")
 [connection signal="golpeado" from="Modelo/arbol/Golpeable" to="Modelo/arbol/Sacudida" method="sacudir"]
 
 [editable path="Modelo"]
+[editable path="Puerta"]

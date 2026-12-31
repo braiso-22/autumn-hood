@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/vecinos/vecino.tscn" id="1_vecino"]
+[ext_resource type="Resource" path="res://dialogos/vecinos/tita.tres" id="2_ficha"]
+[ext_resource type="Material" path="res://materiales/pueblo/toldo_naranja.tres" id="toldo_naranja"]
+[ext_resource type="Material" path="res://materiales/pueblo/piel.tres" id="piel"]
+[ext_resource type="Material" path="res://materiales/pueblo/yema.tres" id="yema"]
+[ext_resource type="Material" path="res://materiales/pueblo/hueso.tres" id="hueso"]
+[ext_resource type="Material" path="res://materiales/pueblo/tinta.tres" id="tinta"]
+
+[sub_resource type="CylinderMesh" id="malla_1"]
+top_radius = 0.13
+bottom_radius = 0.3
+height = 0.5
+radial_segments = 24
+rings = 1
+
+[sub_resource type="SphereMesh" id="malla_2"]
+radius = 0.27
+height = 0.5
+radial_segments = 24
+rings = 12
+
+[sub_resource type="SphereMesh" id="malla_3"]
+radius = 0.285
+height = 0.5
+radial_segments = 24
+rings = 12
+
+[sub_resource type="SphereMesh" id="malla_4"]
+radius = 0.09
+height = 0.3
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="malla_5"]
+top_radius = 0.115
+bottom_radius = 0.115
+height = 0.03
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="malla_6"]
+inner_radius = 0.1
+outer_radius = 0.128
+rings = 24
+ring_segments = 8
+
+[sub_resource type="SphereMesh" id="malla_7"]
+radius = 0.036
+height = 0.085
+radial_segments = 24
+rings = 12
+
+[sub_resource type="BoxMesh" id="malla_8"]
+size = Vector3(0.1, 0.018, 0.02)
+
+[node name="Tita" instance=ExtResource("1_vecino")]
+ficha = ExtResource("2_ficha")
+
+[node name="Interactuable" parent="."]
+sitio_del_aviso = Vector3(0, 1.25, 0)
+
+[node name="Plano" parent="."]
+transform = Transform3D(0.88822, -0.11319, 0.44526, 0, 0.96917, 0.24638, -0.45942, -0.21884, 0.86084, 1.25, 1.45, 3.1)
+
+[node name="Modelo" type="Node3D" parent="."]
+
+[node name="Vestido" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, -0, 0, 0, 1, -0, 0, 0, 1, 0, 0.27, 0)
+layers = 3
+material_override = ExtResource("toldo_naranja")
+mesh = SubResource("malla_1")
+
+[node name="Cabeza" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, -0, 0, 0, 1, -0, 0, 0, 1, 0, 0.74, 0)
+layers = 3
+material_override = ExtResource("piel")
+mesh = SubResource("malla_2")
+
+[node name="Pelo" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, -0, 0, 0, 1, -0, 0, 0, 1, 0, 0.8, -0.045)
+layers = 3
+material_override = ExtResource("yema")
+mesh = SubResource("malla_3")
+
+[node name="ColetaD" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(0.87758, 0.47943, 0, -0.47943, 0.87758, -0, -0, 0, 1, -0.34, 0.72, -0.03)
+layers = 3
+material_override = ExtResource("yema")
+mesh = SubResource("malla_4")
+
+[node name="ColetaI" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(0.87758, -0.47943, 0, 0.47943, 0.87758, -0, 0, 0, 1, 0.34, 0.72, -0.03)
+layers = 3
+material_override = ExtResource("yema")
+mesh = SubResource("malla_4")
+
+[node name="CristalD" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, -0, 0, 0, 6.1232e-17, -1, 0, 1, 6.1232e-17, -0.12, 0.77, 0.255)
+layers = 3
+material_override = ExtResource("hueso")
+mesh = SubResource("malla_5")
+
+[node name="CristalI" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, -0, 0, 0, 6.1232e-17, -1, 0, 1, 6.1232e-17, 0.12, 0.77, 0.255)
+layers = 3
+material_override = ExtResource("hueso")
+mesh = SubResource("malla_5")
+
+[node name="GafaD" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, -0, 0, 0, 6.1232e-17, -1, 0, 1, 6.1232e-17, -0.12, 0.77, 0.265)
+layers = 3
+material_override = ExtResource("tinta")
+mesh = SubResource("malla_6")
+
+[node name="GafaI" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, -0, 0, 0, 6.1232e-17, -1, 0, 1, 6.1232e-17, 0.12, 0.77, 0.265)
+layers = 3
+material_override = ExtResource("tinta")
+mesh = SubResource("malla_6")
+
+[node name="OjoD" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, -0, 0, 0, 1, -0, 0, 0, 1, -0.11, 0.76, 0.275)
+layers = 3
+material_override = ExtResource("tinta")
+mesh = SubResource("malla_7")
+
+[node name="OjoI" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, -0, 0, 0, 1, -0, 0, 0, 1, 0.11, 0.76, 0.275)
+layers = 3
+material_override = ExtResource("tinta")
+mesh = SubResource("malla_7")
+
+[node name="Boca" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, -0, 0, 0, 1, -0, 0, 0, 1, 0, 0.6, 0.235)
+layers = 3
+material_override = ExtResource("tinta")
+mesh = SubResource("malla_8")
+

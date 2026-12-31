@@ -53,11 +53,18 @@ material_override = ExtResource("4_caparazon")
 layers = 3
 material_override = ExtResource("5_cuerpo")
 
-[node name="ojos" parent="Modelo/Escarabajo/Skeleton3D" index="2"]
+[node name="mascara" parent="Modelo/Escarabajo/Skeleton3D" index="2"]
+layers = 3
+material_override = ExtResource("4_caparazon")
+
+[node name="mascara_contenta" parent="Modelo/Escarabajo/Skeleton3D" index="3"]
+visible = false
+
+[node name="ojos" parent="Modelo/Escarabajo/Skeleton3D" index="4"]
 layers = 3
 material_override = ExtResource("6_ojos")
 
-[node name="Espalda" type="BoneAttachment3D" parent="Modelo/Escarabajo/Skeleton3D" index="3"]
+[node name="Espalda" type="BoneAttachment3D" parent="Modelo/Escarabajo/Skeleton3D" index="5"]
 bone_name = "cuerpo_2"
 bone_idx = 1
 

@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materiales/pueblo/hueso.tres" id="1_hueso"]
+
+[sub_resource type="SphereMesh" id="media"]
+radius = 0.11
+height = 0.14
+radial_segments = 14
+rings = 5
+is_hemisphere = true
+
+[sub_resource type="BoxMesh" id="trozo"]
+size = Vector3(0.09, 0.012, 0.07)
+
+[node name="CascaraDeHuevo" type="Node3D"]
+
+[node name="Media" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, -0.34, 0, 0.34, 0.94, 0, 0.02, 0)
+material_override = ExtResource("1_hueso")
+mesh = SubResource("media")
+
+[node name="Trozo1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, 0.19, 0.02, 0.05)
+material_override = ExtResource("1_hueso")
+mesh = SubResource("trozo")
+
+[node name="Trozo2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.3, 0, 0.95, 0, 1, 0, -0.95, 0, 0.3, 0.06, 0.02, 0.2)
+material_override = ExtResource("1_hueso")
+mesh = SubResource("trozo")

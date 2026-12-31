@@ -3,6 +3,7 @@
 #include "res://shaders/trama.gdshaderinc"
 #endif
 uniform sampler2D ruido : repeat_enable, filter_linear_mipmap;
+uniform vec3 tinte : source_color = vec3(1.0); // tiñe el color de la malla: para variar casas y puestos
 uniform float rugosidad = 0.8;
 uniform float pincel = 0.16;      // fuerza de las pinceladas
 uniform vec3 escala = vec3(0.35); // estirar en un eje da veta o trazo
@@ -25,7 +26,7 @@ void fragment() {
 	float a = tri(wp * escala, wn) - 0.5;
 	float b = tri(wp * escala * 4.3 + 0.37, wn) - 0.5;
 	float m = a * 1.3 + b * 0.7;
-	vec3 c = COLOR.rgb * (1.0 + m * pincel * 2.0);
+	vec3 c = COLOR.rgb * tinte * (1.0 + m * pincel * 2.0);
 	c = mix(c, c * vec3(1.06, 1.0, 0.92), clamp(m * 2.0, 0.0, 1.0)); // luces calidas, sombras frias
 	c = mix(c, c * vec3(0.93, 0.98, 1.08), clamp(-m * 2.0, 0.0, 1.0));
 	float g = tri(wp * vec3(1.1, 0.35, 1.1) + 0.7, wn) * 0.65 + tri(wp * 3.1 + 0.2, wn) * 0.35;

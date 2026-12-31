@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/portero.gd" id="portero"]
+[ext_resource type="PackedScene" path="res://escenas/escarabajo_de_adorno.tscn" id="modelo"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/sonajero.wav" id="sonajero"]
+[ext_resource type="AudioStream" path="res://assets/sonidos/bote_variado.tres" id="golpe"]
+
+[sub_resource type="BoxShape3D" id="choque"]
+size = Vector3(1.2, 1.6, 0.7)
+
+[node name="Portero" type="AnimatableBody3D" node_paths=PackedStringArray("animacion", "sonajero", "golpe", "cara")]
+script = ExtResource("portero")
+animacion = NodePath("Modelo/AnimationPlayer")
+sonajero = NodePath("Sonajero")
+golpe = NodePath("Golpe")
+cara = NodePath("Modelo/Cara")
+
+[node name="Choque" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("choque")
+
+[node name="Modelo" parent="." instance=ExtResource("modelo")]
+transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Modelo" index="1"]
+autoplay = &"andar"
+
+[node name="Sonajero" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+stream = ExtResource("sonajero")
+volume_db = -3.0
+unit_size = 14.0
+bus = &"Enemigos"
+
+[node name="Golpe" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("golpe")
+unit_size = 14.0
+bus = &"Golpes"
+
+[editable path="Modelo"]

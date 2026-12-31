@@ -1,7 +1,7 @@
 class_name Siesta
 extends Marker3D
 ## El personaje empieza la partida dormido aquí, mirando hacia donde mire este nodo, con la cámara cerca.
-## Se despierta con la primera tecla de moverse, usar, correr o patear. Hasta que no se pone de pie no se le puede mover.
+## Desde que se deja, se despierta con la primera tecla de moverse, usar, correr o patear. Hasta que no se pone de pie no se le puede mover.
 
 ## Empieza a despertarse.
 signal despierta
@@ -29,13 +29,27 @@ func _ready() -> void:
 	jugador.actuar(DORMIDO)
 	camara.encuadrar(zoom, bajada)
 	ojos.dormir()
+	set_process_unhandled_input(false)
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if LO_DESPIERTA.any(func(accion: StringName) -> bool: return evento.is_action_pressed(accion)):
-		get_viewport().set_input_as_handled()
-		set_process_unhandled_input(false)
-		_despertar()
+	if not lo_despierta(evento):
+		return
+	get_viewport().set_input_as_handled()
+	# Con la pantalla a oscuras no se despierta: no se le vería dormido. Pasa si se pulsa dos veces al saltarse la despedida.
+	if Viaje.visible:
+		return
+	set_process_unhandled_input(false)
+	_despertar()
+
+
+static func lo_despierta(evento: InputEvent) -> bool:
+	return LO_DESPIERTA.any(func(accion: StringName) -> bool: return evento.is_action_pressed(accion))
+
+
+## Hasta que no se llama, no hay tecla que lo despierte.
+func dejar_despertar() -> void:
+	set_process_unhandled_input(true)
 
 
 func _despertar() -> void:

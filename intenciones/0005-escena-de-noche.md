@@ -15,7 +15,7 @@
 - El personaje es el encapuchado (0004) y la casa, la casita (0003). El ángulo es el de la vista de juego de la casita.
 - Primera escena jugable del proyecto. Se monta directamente porque el usuario lo pidió; las decisiones de diseño quedan por acordar
   en `DESIGN.md`.
-- Hecho el 2026-12-22: `escenas/pueblo_de_noche.tscn` (escena principal), que usa `casita.tscn` y `encapuchado.tscn`. Los números
+- Hecho el 2026-12-22: `escenas/claro.tscn` (escena principal; antes, `pueblo_de_noche.tscn`), que usa `casita.tscn` y `encapuchado.tscn`. Los números
   del movimiento están en `configuracion/ajustes_jugador.tres` y el ambiente nocturno en `configuracion/noche.tres`.
 - El paso queda cerrado a la altura de la parte trasera de la casa, que no está modelada.
 - Ampliada el 2026-12-23: la zona de delante, contada desde la fachada, pasa de 16 x 6,2 m a 32 x 18,6 m. La hierba crece con ella.

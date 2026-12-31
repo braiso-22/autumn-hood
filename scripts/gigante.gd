@@ -47,8 +47,7 @@ const SALTITO := 0.3
 @export var choque: CollisionShape3D
 ## El que se le rompe al perder.
 @export var colmillo: Node3D
-@export var ojos: MeshInstance3D
-@export var ojos_rojos: BaseMaterial3D
+@export var cara: Cara
 ## De donde sale la resina. Se coloca donde le hayan dado.
 @export var herida: Node3D
 @export var pisoton: AudioStreamPlayer3D
@@ -83,6 +82,7 @@ func _ready() -> void:
 	_furia.golpea.connect(_golpear_el_suelo)
 	_furia.vence.connect(vence.emit)
 	_jugador.derribado.connect(_al_tirarlo)
+	cara.gesto = ajustes.gesto
 	animacion.play(&"quieto")
 
 
@@ -144,7 +144,7 @@ func _al_cambiar(estado: Furia.Estado) -> void:
 		Furia.Estado.SALTANDO:
 			_sitio = _otro_sitio()
 			_saltar(_sitio, ajustes.salto_altura, ajustes.salto_duracion, _aterrizar)
-			if _enfadado() and ojos.material_override != ojos_rojos:
+			if _enfadado() and cara.gesto != Cara.Gesto.FURIOSO:
 				_enrojecer()
 		Furia.Estado.HUYENDO:
 			_romper_colmillo()
@@ -214,7 +214,8 @@ func _tirar_al_jugador(rumbo: Vector3) -> void:
 
 ## Con un destello, para que se vea aunque esté en el aire.
 func _enrojecer() -> void:
-	ojos.material_override = ojos_rojos
+	cara.gesto = Cara.Gesto.FURIOSO
+	var ojos_rojos: BaseMaterial3D = cara.ojos_rojos
 	var brillo := ojos_rojos.emission_energy_multiplier
 	create_tween().tween_property(ojos_rojos, ^"emission_energy_multiplier", brillo, ajustes.salto_duracion * 1.5).from(brillo * 5.0)
 

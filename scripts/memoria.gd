@@ -6,6 +6,16 @@ extends RefCounted
 enum Hecho {
 	## El final del camino está tan oscuro que sin luz no se puede seguir.
 	LO_OSCURO,
+	## Ha marcado en los tres campos de entrenamiento.
+	ENTRENADO,
+	## Clotilde vio a dos tipos que no le quitaban ojo a Norma.
+	VIO_CLOTILDE,
+	## Tita vio a dos tipos cargar un saco que pataleaba.
+	VIO_TITA,
+	## Con el farol del cruce encendido, se ve que las cáscaras suben hacia el bosque oscuro.
+	FAROL_DEL_CRUCE,
+	## Le ha bajado la cometa a Tita.
+	COMETA_BAJADA,
 }
 
 var _hechos: Array[Hecho] = []

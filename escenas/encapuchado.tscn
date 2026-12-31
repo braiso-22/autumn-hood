@@ -58,6 +58,7 @@ height = 0.9
 radius = 1.05
 
 [node name="Encapuchado" type="CharacterBody3D" unique_id=1046304468 groups=["jugador"]]
+collision_mask = 33
 script = ExtResource("1_7m8ox")
 ajustes = ExtResource("2_wocfd")
 ajustes_de_maldad = ExtResource("ajustes_maldad")

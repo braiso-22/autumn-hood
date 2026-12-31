@@ -1,6 +1,6 @@
 # Carta en la puerta y llamar con los nudillos
 
-- Estado: en curso
+- Estado: hecha
 - Fecha: 2026-12-23
 
 ## Qué se pidió
@@ -27,4 +27,4 @@
 - Carta con el aviso nuevo y mensaje al cerrarla: hecho el 2026-12-24 (D72 y D75). El usuario pidió ordenar mejor el texto y eligió la versión
   que empieza por «He tenido que marcharme».
 - Aprobado por el usuario el 2026-12-24.
-- El segundo párrafo invita a jugar con la pelota: «Puedes jugar con la pelota mientras no vuelvo, pero no te pases corriendo.». Hecho el 2026-12-24 (D75), a falta de que lo apruebe.
+- El segundo párrafo invita a jugar con la pelota: «Puedes jugar con la pelota mientras no vuelvo, pero no te pases corriendo.». Hecho el 2026-12-24 (D75) y aprobado por el usuario el 2026-12-28.

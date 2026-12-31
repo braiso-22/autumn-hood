@@ -37,9 +37,11 @@ func _ready() -> void:
 func _plantar(trozo: Rect2, brizna: Mesh, azar: RandomNumberGenerator) -> void:
 	var centro := trozo.get_center()
 	var briznas: Array[Transform3D] = []
+	# Solo los que lo tocan: con muchos, mirarlos todos en cada brizna tardaría demasiado.
+	var pelados := rectangulos.filter(func(r: Rect2) -> bool: return r.intersects(trozo))
 	for i in int(trozo.get_area() * densidad):
 		var p := Vector2(azar.randf_range(trozo.position.x, trozo.end.x), azar.randf_range(trozo.position.y, trozo.end.y))
-		if azar.randf() > _espesor(p) or not _es_libre(p):
+		if azar.randf() > _espesor(p) or not _es_libre(p, pelados):
 			continue
 		var base := Basis(Vector3.UP, azar.randf() * TAU).scaled_local(Vector3(1.4, azar.randf_range(alto.x, alto.y), 1.4))
 		briznas.append(Transform3D(base, Vector3(p.x - centro.x, 0.0, p.y - centro.y)))
@@ -65,8 +67,8 @@ func _espesor(p: Vector2) -> float:
 	return smoothstep(0.0, maxf(difuminado, 0.001), al_borde)
 
 
-func _es_libre(p: Vector2) -> bool:
-	for r in rectangulos:
+func _es_libre(p: Vector2, pelados: Array[Rect2]) -> bool:
+	for r in pelados:
 		if r.has_point(p):
 			return false
 	for l in losas:

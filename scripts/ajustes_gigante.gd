@@ -9,6 +9,8 @@ extends Resource
 @export var hay_que_matarlo := false
 ## Las veces que puede tirar al personaje antes de que se desmaye y haya que empezar de nuevo. Cero si da igual.
 @export_range(0, 50) var caidas_que_aguanta_el_jugador := 5
+## La cara con la que pelea.
+@export var gesto := Cara.Gesto.ENFADADO
 ## En la última ronda se le ponen los ojos rojos.
 @export var ojos_rojos_al_final := true
 ## Lo rápido que va en la última ronda, comparado con las demás. No cambian ni la risa ni lo que tardan en caer las bellotas.

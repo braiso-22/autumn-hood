@@ -66,7 +66,7 @@ shape = SubResource("ante_la_puerta")
 
 [node name="Salida" type="Node" parent="Pomo"]
 script = ExtResource("salida")
-destino = "res://escenas/camino_del_bosque.tscn"
+destino = "res://escenas/tramo_de_goles.tscn"
 al_irse = 1.0
 
 [node name="Puerta" type="AudioStreamPlayer3D" parent="Pomo"]
@@ -86,7 +86,7 @@ shape = SubResource("paso_al_claro")
 
 [node name="Salida" type="Node" parent="PasoAlClaro"]
 script = ExtResource("salida")
-destino = "res://escenas/pueblo_de_noche.tscn"
+destino = "res://escenas/claro.tscn"
 al_irse = 0.5
 
 [node name="LlegadaDelante" type="Marker3D" parent="." groups=["llegada"]]

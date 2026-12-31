@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/escarabajo/escarabajo.glb" id="modelo"]
+[ext_resource type="Material" path="res://materiales/escarabajo/caparazon.tres" id="caparazon"]
+[ext_resource type="Material" path="res://materiales/escarabajo/cuerpo.tres" id="cuerpo"]
+[ext_resource type="Material" path="res://materiales/escarabajo/ojos.tres" id="ojos"]
+[ext_resource type="Script" path="res://scripts/cara.gd" id="cara"]
+[ext_resource type="Material" path="res://materiales/escarabajo/ojos_rojos.tres" id="ojos_rojos"]
+
+[node name="EscarabajoDeAdorno" instance=ExtResource("modelo")]
+
+[node name="caparazon" parent="Escarabajo/Skeleton3D" index="0"]
+layers = 3
+material_override = ExtResource("caparazon")
+
+[node name="cuerpo" parent="Escarabajo/Skeleton3D" index="1"]
+layers = 3
+material_override = ExtResource("cuerpo")
+
+[node name="mascara" parent="Escarabajo/Skeleton3D" index="2"]
+layers = 3
+material_override = ExtResource("caparazon")
+
+[node name="mascara_contenta" parent="Escarabajo/Skeleton3D" index="3"]
+visible = false
+layers = 3
+material_override = ExtResource("caparazon")
+
+[node name="ojos" parent="Escarabajo/Skeleton3D" index="4"]
+layers = 3
+material_override = ExtResource("ojos")
+
+[node name="Cara" type="Node" parent="." node_paths=PackedStringArray("enfadada", "contenta", "ojos")]
+script = ExtResource("cara")
+gesto = 0
+enfadada = NodePath("../Escarabajo/Skeleton3D/mascara")
+contenta = NodePath("../Escarabajo/Skeleton3D/mascara_contenta")
+ojos = NodePath("../Escarabajo/Skeleton3D/ojos")
+ojos_rojos = ExtResource("ojos_rojos")

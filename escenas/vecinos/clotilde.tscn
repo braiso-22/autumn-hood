@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/vecinos/vecino.tscn" id="1_vecino"]
+[ext_resource type="Resource" path="res://dialogos/vecinos/clotilde.tres" id="2_ficha"]
+[ext_resource type="Material" path="res://materiales/pueblo/toldo_rojo.tres" id="vestido"]
+[ext_resource type="Material" path="res://materiales/pueblo/piel.tres" id="piel"]
+[ext_resource type="Material" path="res://materiales/pueblo/hueso.tres" id="pelo"]
+[ext_resource type="Material" path="res://materiales/pueblo/tinta.tres" id="tinta"]
+
+[sub_resource type="BoxShape3D" id="tras_el_puesto"]
+size = Vector3(3.2, 1.5, 1.8)
+
+[sub_resource type="CapsuleMesh" id="cuerpo"]
+radius = 0.3
+height = 0.95
+
+[sub_resource type="SphereMesh" id="cabeza"]
+radius = 0.26
+height = 0.68
+
+[sub_resource type="SphereMesh" id="mono"]
+radius = 0.15
+height = 0.28
+
+[sub_resource type="SphereMesh" id="ojo"]
+radius = 0.032
+height = 0.075
+
+[sub_resource type="SphereMesh" id="nariz"]
+radius = 0.05
+height = 0.1
+
+[node name="Clotilde" instance=ExtResource("1_vecino")]
+ficha = ExtResource("2_ficha")
+
+[node name="Zona" parent="Interactuable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3.1)
+shape = SubResource("tras_el_puesto")
+
+[node name="Plano" parent="."]
+transform = Transform3D(0.88208, -0.11451, 0.45698, 0, 0.97001, 0.24307, -0.47111, -0.21441, 0.85562, 2, 2, 4.6)
+
+[node name="Modelo" type="Node3D" parent="."]
+
+[node name="Vestido" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+material_override = ExtResource("vestido")
+mesh = SubResource("cuerpo")
+
+[node name="Cabeza" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0)
+material_override = ExtResource("piel")
+mesh = SubResource("cabeza")
+
+[node name="Mono" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.56, -0.05)
+material_override = ExtResource("pelo")
+mesh = SubResource("mono")
+
+[node name="OjoD" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 1.22, 0.235)
+material_override = ExtResource("tinta")
+mesh = SubResource("ojo")
+
+[node name="OjoI" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 1.22, 0.235)
+material_override = ExtResource("tinta")
+mesh = SubResource("ojo")
+
+[node name="Nariz" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.27)
+material_override = ExtResource("piel")
+mesh = SubResource("nariz")
+
+[editable path="Interactuable"]

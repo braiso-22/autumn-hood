@@ -1,7 +1,7 @@
 class_name AvisoDeAccion
 extends Control
 ## Destello sobre lo que el personaje tiene a mano, con la tecla que hay que pulsar a su derecha.
-## Si no tiene nada a mano, destella más suave, y sin tecla, lo que se vea desde donde está.
+## Si no tiene nada a mano, destella más suave, y sin tecla, lo que se vea desde donde está. Hablando o leyendo no destella nada.
 
 @export var camara: Camera3D
 @export var jugador: Jugador
@@ -49,6 +49,8 @@ func _process(delta: float) -> void:
 
 func _el_que_mas_se_ve() -> Interactuable:
 	var elegido: Interactuable = null
+	if jugador.ocupado():
+		return elegido
 	var mejor := 0.0
 	for objeto: Interactuable in get_tree().get_nodes_in_group(Interactuable.GRUPO):
 		var se_ve := objeto.se_ve(jugador.global_position)
