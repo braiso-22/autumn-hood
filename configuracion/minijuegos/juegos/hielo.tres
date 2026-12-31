@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Presentacion" format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/presentacion.gd" id="1"]
+[ext_resource type="VideoStream" path="res://assets/videos/hielo.ogv" id="2"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Batalla en el hielo"
+video = ExtResource("2")
+instrucciones = Array[String](["Patea una bola de nieve contra un rival para congelarlo.", "Échalo al agua, a empujones o a patadas: quien cae, pierde.", "Si te congelan, aporrea la patada para soltarte antes.", "El hielo se va rompiendo."])

@@ -1,11 +1,8 @@
 class_name Respuesta
 extends Resource
-## Algo que un vecino sabe contestar, y las maneras de preguntárselo.
+## Algo que un vecino sabe contestar, y cómo se le pregunta.
 
-## Cómo se lee cuando se ofrece para elegirla.
 @export var pregunta := ""
-## Otras maneras de decir lo mismo. Cuantas más y más distintas, mejor se entiende a quien escribe.
-@export_multiline var ejemplos: PackedStringArray = []
 @export var dialogo: Dialogo
 ## Lo que hay que saber ya para que la dé. Vacío si la da siempre.
 @export var hace_falta: Array[Memoria.Hecho] = []

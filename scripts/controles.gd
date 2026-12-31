@@ -69,7 +69,7 @@ func boton_de(accion: StringName) -> InputEvent:
 
 
 func tecla_de(accion: StringName) -> InputEvent:
-	return _teclas.de(accion)
+	return _teclas.de(accion) if accion in _teclas.acciones() else _la_primera(accion, false)
 
 
 ## Si se le puede poner otra tecla, u otro botón jugando con mando.

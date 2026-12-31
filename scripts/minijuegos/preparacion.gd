@@ -1,6 +1,6 @@
 class_name Preparacion
 extends Control
-## La pantalla en la que se elige a qué se juega y con quién. Cada uno se une pulsando su botón. Recuerda lo último que se eligió y los nombres.
+## La pantalla en la que se elige a qué se juega y con quién, con un vídeo de cada juego y cómo se juega. Cada uno se une pulsando su botón. Recuerda lo último que se eligió y los nombres.
 
 signal elegida
 ## Han elegido otro juego: hay que enseñar su campo.
@@ -11,26 +11,12 @@ const ARCHIVO := "user://minijuegos.cfg"
 const SECCION := "partida"
 const NOMBRES := "nombres"
 const LARGO_DEL_NOMBRE := 12
-## En el orden de Partida.Cual, igual que lo que se explica de cada uno.
-const NOMBRES_DE_LOS_JUEGOS: Array[String] = ["Fútbol", "Pilla pilla con bombas", "Lluvia de bombas", "Batalla en el hielo"]
-const EXPLICACIONES: Array[String] = [
-	"Mete el balón en la portería del otro equipo. No hay fueras: el seto lo devuelve.",
-	(
-		"Patea una bomba y dale con ella a un rival: un punto. Si le das una patada a él, se queda sin aguante. "
-		+ "Las que nadie aprovecha explotan solas."
-	),
-	"Las bombas explotan a los dos segundos de caer. Cada uno tiene tres vidas, y gana quien quede en pie. Una patada a un rival lo deja sin aguante.",
-	(
-		"Congela a un rival con una bola de nieve y échalo al agua, a empujones o a patadas. Si te congelan a ti, "
-		+ "aporrea la patada para soltarte antes."
-	),
-]
-
-const EN_SOLITARIO := "Tú y las bombas: explotan a los dos segundos de caer y tienes tres vidas. Aguanta todo lo que puedas."
 const EN_SOLITARIO_OPCION := 2
 
 @export var fila: PackedScene
 @export var ajustes: AjustesMinijuegos
+## En el orden de Partida.Cual.
+@export var presentaciones: Array[Presentacion] = []
 
 var partida: Partida
 ## Los nombres que se han puesto, por orden de llegada.
@@ -42,10 +28,11 @@ var _filas: Array[FilaDeParticipante] = []
 @onready var _minutos: Opcion = %Minutos
 @onready var _npcs: Opcion = %Npcs
 @onready var _nivel: Opcion = %Nivel
-@onready var _explicacion: Label = %Explicacion
+@onready var _video: VideoStreamPlayer = %Video
+@onready var _instrucciones: RichTextLabel = %Instrucciones
 @onready var _cartel_del_record: Control = %CartelDelRecord
 @onready var _record: Label = %Record
-@onready var _gente: VBoxContainer = %Gente
+@onready var _gente: GridContainer = %Gente
 @onready var _como_unirse: Label = %ComoUnirse
 @onready var _empezar: Button = %Empezar
 @onready var _volver: Button = %Volver
@@ -68,6 +55,7 @@ func _ready() -> void:
 	_nivel.cambiada.connect(_elegir.bind(func(cual: int) -> void: partida.nivel = cual))
 	_empezar.pressed.connect(_al_empezar)
 	_volver.pressed.connect(se_van.emit)
+	visibility_changed.connect(_poner_el_video)
 	_entrar(Aparato.el_de_ahora())
 
 
@@ -167,7 +155,7 @@ func _dibujar() -> void:
 	if not is_node_ready():
 		return
 	var futbol := partida.cual == Partida.Cual.FUTBOL
-	_juego.poner(NOMBRES_DE_LOS_JUEGOS, partida.cual)
+	_juego.poner(_textos(presentaciones.map(func(p: Presentacion) -> String: return p.nombre)), partida.cual)
 	var solo := partida.en_solitario()
 	var bandos: Array[String] = ["Todos contra todos", "Por equipos"]
 	if partida.cabe_en_solitario():
@@ -179,7 +167,9 @@ func _dibujar() -> void:
 	_npcs.poner(_textos(range(partida.caben() + 1).map(func(n: int) -> String: return str(n))), partida.npcs())
 	_nivel.poner(_textos(ajustes.niveles.map(func(n: AjustesNpc) -> String: return n.nombre)), partida.nivel)
 	_nivel.disabled = partida.npcs() == 0
-	_explicacion.text = EN_SOLITARIO if solo else EXPLICACIONES[partida.cual]
+	var presentacion := presentaciones[partida.cual]
+	_instrucciones.text = "[ul]%s[/ul]" % "\n".join(presentacion.en_solitario if solo else presentacion.instrucciones)
+	_poner_el_video()
 	_dibujar_el_record()
 	var todos := partida.todos()
 	for i in _filas.size():
@@ -190,6 +180,18 @@ func _dibujar() -> void:
 	var falta := partida.lo_que_falta()
 	_empezar.text = falta if falta else "¡A mirar!" if partida.personas.is_empty() else "¡A por el récord!" if solo else "¡A jugar!"
 	_empezar.disabled = not falta.is_empty()
+
+
+## Solo mientras se ve la pantalla: jugando no hace falta gastar en él.
+func _poner_el_video() -> void:
+	if not is_visible_in_tree():
+		_video.stop()
+		return
+	var suyo := presentaciones[partida.cual].video
+	if _video.stream != suyo:
+		_video.stream = suyo
+	if not _video.is_playing():
+		_video.play()
 
 
 ## Solo en la lluvia, se vaya a jugar solo o no. En los demás juegos deja su hueco, para que al cambiar no se mueva la pantalla.

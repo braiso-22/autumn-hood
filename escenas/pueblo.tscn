@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://escenas/cascara_de_huevo.tscn" id="cascara"]
 [ext_resource type="PackedScene" path="res://escenas/vecinos/clotilde.tscn" id="clotilde"]
 [ext_resource type="PackedScene" path="res://escenas/interfaz/charla.tscn" id="charla"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/marcas_de_vecinos.tscn" id="marcas"]
 [ext_resource type="PackedScene" path="res://escenas/vecinos/eliseo.tscn" id="eliseo"]
 [ext_resource type="PackedScene" path="res://escenas/vecinos/fermin.tscn" id="fermin"]
 [ext_resource type="PackedScene" path="res://escenas/vecinos/tita.tscn" id="tita"]
@@ -2051,6 +2052,10 @@ difuminado = 5.0
 rectangulos = Array[Rect2]([Rect2(-40, -1.5, 58, 3), Rect2(-1.5, -15, 3, 15), Rect2(12.2, -14.4, 1.4, 14), Rect2(6.207, -14.621, 5.724, 6.069), Rect2(13.862, -14.621, 6.138, 6.069), Rect2(-11.862, -15.862, 6.345, 4.828), Rect2(-19.448, -10.621, 5.931, 4.276), Rect2(-18.897, -18.483, 5.241, 4.276), Rect2(6.897, -20, 5.379, 3.31), Rect2(-18.621, 7.448, 6.345, 4), Rect2(-8.828, 8, 5.379, 3.724), Rect2(5.517, 8, 5.379, 3.724), Rect2(18.069, -2.621, 3.448, 5.517), Rect2(-2.3, -19.848, 4.6, 4.8), Rect2(14, 7.6, 5.8, 3.9), Rect2(-16.967, -4.048, 2.9, 1.2), Rect2(-12.691, -4.048, 2.9, 1.2), Rect2(-16.967, 3.055, 2.9, 1.2), Rect2(-12.691, 3.055, 2.9, 1.2), Rect2(7.033, -4.048, 2.9, 1.2), Rect2(14.688, -4.048, 2.9, 1.2), Rect2(7.033, 3.055, 2.9, 1.2), Rect2(11.309, 3.055, 2.9, 1.2), Rect2(-3.979, -13.519, 1.2, 2.9), Rect2(-3.979, -9.657, 1.2, 2.9), Rect2(2.779, -13.519, 1.2, 2.9), Rect2(2.779, -9.657, 1.2, 2.9), Rect2(-1.483, -5.6, 2.966, 0.4), Rect2(-2.522, -5.2, 5.044, 0.4), Rect2(-3.194, -4.8, 6.387, 0.4), Rect2(-3.704, -4.4, 7.408, 0.4), Rect2(-4.113, -4, 8.227, 0.4), Rect2(-4.45, -3.6, 8.899, 0.4), Rect2(-4.729, -3.2, 9.457, 0.4), Rect2(-4.96, -2.8, 9.92, 0.4), Rect2(-5.15, -2.4, 10.3, 0.4), Rect2(-5.303, -2, 10.606, 0.4), Rect2(-5.422, -1.6, 10.844, 0.4), Rect2(-5.51, -1.2, 11.02, 0.4), Rect2(-5.568, -0.8, 11.136, 0.4), Rect2(-5.596, -0.4, 11.193, 0.4), Rect2(-5.596, 0, 11.193, 0.4), Rect2(-5.568, 0.4, 11.136, 0.4), Rect2(-5.51, 0.8, 11.02, 0.4), Rect2(-5.422, 1.2, 10.844, 0.4), Rect2(-5.303, 1.6, 10.606, 0.4), Rect2(-5.15, 2, 10.3, 0.4), Rect2(-4.96, 2.4, 9.92, 0.4), Rect2(-4.729, 2.8, 9.457, 0.4), Rect2(-4.45, 3.2, 8.899, 0.4), Rect2(-4.113, 3.6, 8.227, 0.4), Rect2(-3.704, 4, 7.408, 0.4), Rect2(-3.194, 4.4, 6.387, 0.4), Rect2(-2.522, 4.8, 5.044, 0.4), Rect2(-1.483, 5.2, 2.966, 0.4)])
 
 [node name="Exterior" parent="." instance=ExtResource("exterior")]
+
+[node name="MarcasDeVecinos" parent="Exterior/Interfaz" node_paths=PackedStringArray("camara", "jugador") instance=ExtResource("marcas")]
+camara = NodePath("../../Camara")
+jugador = NodePath("../../Jugador")
 
 [node name="Charla" parent="Exterior/Interfaz" node_paths=PackedStringArray("jugador", "camara", "cuadro") instance=ExtResource("charla")]
 jugador = NodePath("../../Jugador")

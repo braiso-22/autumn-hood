@@ -10,9 +10,10 @@ size = Vector3(1.8, 1.5, 1.6)
 height = 1.6
 radius = 0.3
 
-[node name="Vecino" type="Node3D" node_paths=PackedStringArray("plano")]
+[node name="Vecino" type="Node3D" node_paths=PackedStringArray("plano", "interactuable")]
 script = ExtResource("1_vecino")
 plano = NodePath("Plano")
+interactuable = NodePath("Interactuable")
 
 [node name="Cuerpo" type="StaticBody3D" parent="."]
 
@@ -21,8 +22,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 shape = SubResource("cuerpo")
 
 [node name="Interactuable" parent="." instance=ExtResource("2_interactuable")]
-sitio_del_aviso = Vector3(0, 1.85, 0)
-se_ve_desde = 9.0
+sitio_del_aviso = Vector3(0, 2.1, 0)
+con_destello = false
 
 [node name="Zona" parent="Interactuable"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0.9)

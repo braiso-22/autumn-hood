@@ -1,5 +1,5 @@
 class_name FilaDeParticipante
-extends HBoxContainer
+extends PanelContainer
 ## Uno de los que van a jugar: su distintivo, su nombre y con qué juega. A las personas se les cambia el nombre y el equipo, y se las quita.
 
 signal renombrado(nombre: String)
@@ -29,6 +29,6 @@ func poner(quien: Participante, con_equipos: bool) -> void:
 	if _nombre.text != quien.nombre:
 		_nombre.text = quien.nombre
 	_nombre_fijo.text = quien.nombre
-	_con_que.text = quien.aparato.ayuda() if persona else "NPC"
+	_con_que.text = quien.aparato.ayuda().replace(" · ", "\n") if persona else "NPC"
 	_equipo.visible = persona and con_equipos
 	_quitar.visible = persona

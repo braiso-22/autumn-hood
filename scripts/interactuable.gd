@@ -9,6 +9,8 @@ const GRUPO := &"interactuables"
 
 ## Apagado no destella ni se puede usar. Se enciende conectando a «encender» lo que tenga que pasar antes.
 @export var encendido := true
+## Sin él, a mano solo sale la tecla. Para lo que ya lleva otra marca encima.
+@export var con_destello := true
 ## Dónde brilla el destello, respecto a este nodo.
 @export_custom(PROPERTY_HINT_NONE, "suffix:m") var sitio_del_aviso := Vector3(0.0, 1.4, 0.0)
 ## Blanco en lo que se acciona; lo que se coge usa escenas/recogible.tscn, que lo pone amarillo.

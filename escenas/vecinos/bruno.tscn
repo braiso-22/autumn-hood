@@ -55,7 +55,7 @@ size = Vector3(0.13, 0.035, 0.03)
 ficha = ExtResource("2_ficha")
 
 [node name="Interactuable" parent="."]
-sitio_del_aviso = Vector3(0, 2.0, 0)
+sitio_del_aviso = Vector3(0, 2.25, 0)
 
 [node name="Plano" parent="."]
 transform = Transform3D(0.88379, -0.10658, 0.45559, 0, 0.97371, 0.22779, -0.46789, -0.20132, 0.86055, 1.5, 1.75, 3.7)

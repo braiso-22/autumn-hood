@@ -2,7 +2,7 @@
 
 [ext_resource type="Theme" path="res://configuracion/tema_interfaz.tres" id="1_tema"]
 [ext_resource type="Script" path="res://scripts/charla.gd" id="2_charla"]
-[ext_resource type="Resource" path="res://configuracion/charla.tres" id="3_ajustes"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz/opcion_de_charla.tscn" id="3_opcion"]
 
 [node name="Charla" type="Control"]
 z_index = -1
@@ -15,7 +15,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("1_tema")
 script = ExtResource("2_charla")
-ajustes = ExtResource("3_ajustes")
+opcion = ExtResource("3_opcion")
 
 [node name="Nombre" type="PanelContainer" parent="."]
 unique_name_in_owner = true
@@ -46,30 +46,18 @@ grow_vertical = 0
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="Aviso" type="Label" parent="Caja/Filas"]
-unique_name_in_owner = true
-theme_override_font_sizes/font_size = 19
-
 [node name="Opciones" type="VBoxContainer" parent="Caja/Filas"]
 unique_name_in_owner = true
 theme_override_constants/separation = 6
 
-[node name="Escribir" type="HBoxContainer" parent="Caja/Filas"]
+[node name="Pie" type="HBoxContainer" parent="Caja/Filas"]
 theme_override_constants/separation = 10
 alignment = 2
 
-[node name="Entrada" type="LineEdit" parent="Caja/Filas/Escribir"]
+[node name="Adios" parent="Caja/Filas/Pie" instance=ExtResource("3_opcion")]
 unique_name_in_owner = true
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
-max_length = 120
-keep_editing_on_text_submit = true
-context_menu_enabled = false
-
-[node name="Decir" type="Button" parent="Caja/Filas/Escribir"]
-unique_name_in_owner = true
-text = "Decir"
-
-[node name="Adios" type="Button" parent="Caja/Filas/Escribir"]
-unique_name_in_owner = true
+custom_minimum_size = Vector2(118, 0)
 text = "Irme"
+alignment = 0
+siempre = true
+accion = &"ui_cancel"

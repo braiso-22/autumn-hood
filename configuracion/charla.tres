@@ -1,6 +1,0 @@
-[gd_resource type="Resource" script_class="AjustesCharla" format=3]
-
-[ext_resource type="Script" path="res://scripts/ajustes_charla.gd" id="1_ajustes"]
-
-[resource]
-script = ExtResource("1_ajustes")

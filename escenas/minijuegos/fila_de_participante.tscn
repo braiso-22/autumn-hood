@@ -31,49 +31,73 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[node name="FilaDeParticipante" type="HBoxContainer"]
-custom_minimum_size = Vector2(0, 46)
-theme_override_constants/separation = 10
+[sub_resource type="StyleBoxFlat" id="tarjeta"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.353, 0.231, 0.165, 0.09)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="FilaDeParticipante" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 99)
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("tarjeta")
 script = ExtResource("1")
 
-[node name="Emblema" type="Control" parent="."]
+[node name="Todo" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="Quien" type="HBoxContainer" parent="Todo"]
+theme_override_constants/separation = 6
+
+[node name="Emblema" type="Control" parent="Todo/Quien"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(32, 32)
+custom_minimum_size = Vector2(28, 28)
 size_flags_vertical = 4
 script = ExtResource("2")
 
-[node name="Quien" type="VBoxContainer" parent="."]
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_constants/separation = 0
-
-[node name="Nombre" type="LineEdit" parent="Quien"]
+[node name="Nombre" type="LineEdit" parent="Todo/Quien"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(170, 0)
-size_flags_horizontal = 0
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.29, 0.184, 0.133, 1)
 theme_override_colors/caret_color = Color(0.29, 0.184, 0.133, 1)
+theme_override_constants/minimum_character_width = 0
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("campo")
 theme_override_styles/focus = SubResource("campo_elegido")
 max_length = 12
 select_all_on_focus = true
 
-[node name="NombreFijo" type="Label" parent="Quien"]
+[node name="NombreFijo" type="Label" parent="Todo/Quien"]
 unique_name_in_owner = true
+size_flags_horizontal = 3
 
-[node name="ConQue" type="Label" parent="Quien"]
+[node name="Quitar" type="Button" parent="Todo/Quien"]
 unique_name_in_owner = true
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 12
+tooltip_text = "Quitar"
+text = "×"
+
+[node name="Abajo" type="HBoxContainer" parent="Todo"]
+theme_override_constants/separation = 6
+
+[node name="ConQue" type="Label" parent="Todo/Abajo"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.29, 0.184, 0.133, 0.75)
-theme_override_font_sizes/font_size = 13
+theme_override_constants/line_spacing = -1
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
 
-[node name="Equipo" type="Button" parent="."]
+[node name="Equipo" type="Button" parent="Todo/Abajo"]
 unique_name_in_owner = true
 size_flags_vertical = 4
-theme_override_font_sizes/font_size = 14
-text = "Cambiar de equipo"
-
-[node name="Quitar" type="Button" parent="."]
-unique_name_in_owner = true
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 14
-text = "Quitar"
+theme_override_font_sizes/font_size = 12
+tooltip_text = "Cambiar de equipo"
+text = "Equipo"

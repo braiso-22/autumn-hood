@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Presentacion" format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/presentacion.gd" id="1"]
+[ext_resource type="VideoStream" path="res://assets/videos/bombas.ogv" id="2"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Pilla pilla con bombas"
+video = ExtResource("2")
+instrucciones = Array[String](["Patea una bomba y dale con ella a un rival: un punto.", "Las que nadie aprovecha explotan solas.", "Si le das una patada a un rival, se queda sin aguante."])

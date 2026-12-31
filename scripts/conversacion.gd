@@ -1,7 +1,7 @@
 class_name Conversacion
 extends RefCounted
 ## Las reglas de hablar con un vecino: qué puede contestar ahora y qué se aprende. Se acuerda de lo que ya ha dicho.
-## No sabe nada de nodos, de pantallas ni de cómo se entiende lo que se escribe.
+## No sabe nada de nodos ni de pantallas.
 
 var ficha: Ficha
 var _memoria: Memoria
@@ -37,7 +37,7 @@ func _vale(respuesta: Respuesta) -> bool:
 	return not pasada and respuesta.hace_falta.all(_memoria.sabe)
 
 
-## Unas pocas para quien no escribe: primero las que aún no ha dado. Las de despedirse, no, que para eso siempre se puede ir.
+## Unas pocas para elegir: primero las que aún no ha dado. Las de despedirse, no, que para eso siempre se puede ir.
 func sugerencias(cuantas: int) -> Array[Respuesta]:
 	var de_hablar := posibles().filter(func(r: Respuesta) -> bool: return not r.se_despide)
 	var nuevas := de_hablar.filter(func(r: Respuesta) -> bool: return not r in _dadas)

@@ -12,10 +12,6 @@ paginas = Array[String](["Qué. Si vienes a decirme que hay un farol apagado, ya
 script = ExtResource("dialogo")
 paginas = Array[String](["Qué. ¿Otra vez?"])
 
-[sub_resource type="Resource" id="dice_ficha_no_entiende"]
-script = ExtResource("dialogo")
-paginas = Array[String](["Ni idea. Yo sé de faroles. De lo demás, que se encargue otro."])
-
 [sub_resource type="Resource" id="dice_norma"]
 script = ExtResource("dialogo")
 paginas = Array[String](["Yo miro para arriba, no para abajo. Cuarenta farolillos en una noche. Como para fijarme en quién pasa.", "Pregunta por el mercado. Y si alguien vio algo de verdad, vuelve, y entonces ya haré memoria."])
@@ -24,7 +20,6 @@ paginas = Array[String](["Yo miro para arriba, no para abajo. Cuarenta farolillo
 resource_name = "norma"
 script = ExtResource("respuesta")
 pregunta = "¿Has visto a mi hermana Norma?"
-ejemplos = PackedStringArray("busco a mi hermana", "¿sabes dónde está Norma?", "¿dónde está mi hermana?", "mi hermana no ha vuelto a casa", "mi hermana ha desaparecido", "¿ha pasado por aquí una chica pelirroja?", "estoy buscando a una chica con pecas", "¿conoces a Norma?", "¿has visto a una pelirroja?", "se llama Norma, ¿la has visto?", "¿cuándo viste a Norma?", "¿ha venido Norma hoy?", "no encuentro a mi hermana", "¿estuvo aquí mi hermana?", "busco a una chica", "busco a alguien", "¿sabes algo de Norma?", "Norma", "mi hermana", "una pelirroja", "¿la has visto?", "¿vino una chica a comprar huevos?", "Norma salió a comprar y no aparece", "háblame de Norma", "¿te suena una muchacha pelirroja?", "estoy buscando a mi hermana", "una chica con el pelo rojo", "oye, ¿has visto a mi hermana?", "tiene el pelo rojo y pecas")
 dialogo = SubResource("dice_norma")
 ya_no_si = Array[int]([2, 3])
 
@@ -36,7 +31,6 @@ paginas = Array[String](["¿Dos tipos con un saco? Espera, espera.", "Oí un gol
 resource_name = "norma_pistas"
 script = ExtResource("respuesta")
 pregunta = "¿Has visto a mi hermana Norma?"
-ejemplos = PackedStringArray("busco a mi hermana", "¿sabes dónde está Norma?", "¿dónde está mi hermana?", "mi hermana no ha vuelto a casa", "mi hermana ha desaparecido", "¿ha pasado por aquí una chica pelirroja?", "estoy buscando a una chica con pecas", "¿conoces a Norma?", "¿has visto a una pelirroja?", "se llama Norma, ¿la has visto?", "¿cuándo viste a Norma?", "¿ha venido Norma hoy?", "no encuentro a mi hermana", "¿estuvo aquí mi hermana?", "busco a una chica", "busco a alguien", "¿sabes algo de Norma?", "Norma", "mi hermana", "una pelirroja", "¿la has visto?", "¿vino una chica a comprar huevos?", "Norma salió a comprar y no aparece", "háblame de Norma", "¿te suena una muchacha pelirroja?", "estoy buscando a mi hermana", "una chica con el pelo rojo", "oye, ¿has visto a mi hermana?", "tiene el pelo rojo y pecas", "¿quiénes eran esos dos?", "¿qué pinta tenían los dos tipos?", "háblame de los dos tipos", "¿los habías visto antes?", "¿cómo iban vestidos?", "¿eran del pueblo?", "descríbeme a esos tipos", "¿los conocías?", "¿quiénes eran los que la seguían?", "¿eran altos o bajos?", "¿les viste la cara?", "¿qué hacían esos hombres?", "¿quién la seguía?", "los dos tipos", "esos dos hombres", "¿sabes sus nombres?", "¿iban con ella?", "¿quién se la ha llevado?", "¿quién crees que ha sido?", "¿sospechas de alguien?", "¿qué querían esos dos?", "¿dónde están esos dos tipos?", "¿y esos quiénes son?", "háblame del saco", "¿qué llevaban en el saco?", "¿cómo era el saco?", "¿de verdad pataleaba?", "¿era mi hermana la del saco?", "¿era grande el saco?", "¿estaba viva?", "¿se movía el saco?", "el saco", "¿gritaba?", "¿oíste algo dentro del saco?", "¿seguro que era un saco?", "¿y no hiciste nada?", "dos tipos se han llevado a mi hermana en un saco", "Tita vio a dos tipos con un saco", "se han llevado a Norma", "han secuestrado a mi hermana", "¿viste pasar un saco que pataleaba?", "unos hombres se llevaron a mi hermana", "Clotilde vio a dos tipos")
 dialogo = SubResource("dice_norma_pistas")
 hace_falta = Array[int]([2, 3])
 ya_no_si = Array[int]([4])
@@ -49,7 +43,6 @@ paginas = Array[String](["Desde aquí se ve la luz del cruce. Buena patada.", "C
 resource_name = "norma_con_farol"
 script = ExtResource("respuesta")
 pregunta = "¿Has visto a mi hermana Norma?"
-ejemplos = PackedStringArray("busco a mi hermana", "¿sabes dónde está Norma?", "¿dónde está mi hermana?", "mi hermana no ha vuelto a casa", "mi hermana ha desaparecido", "¿ha pasado por aquí una chica pelirroja?", "estoy buscando a una chica con pecas", "¿conoces a Norma?", "¿has visto a una pelirroja?", "se llama Norma, ¿la has visto?", "¿cuándo viste a Norma?", "¿ha venido Norma hoy?", "no encuentro a mi hermana", "¿estuvo aquí mi hermana?", "busco a una chica", "busco a alguien", "¿sabes algo de Norma?", "Norma", "mi hermana", "una pelirroja", "¿la has visto?", "¿vino una chica a comprar huevos?", "Norma salió a comprar y no aparece", "háblame de Norma", "¿te suena una muchacha pelirroja?", "estoy buscando a mi hermana", "una chica con el pelo rojo", "oye, ¿has visto a mi hermana?", "tiene el pelo rojo y pecas")
 dialogo = SubResource("dice_norma_con_farol")
 hace_falta = Array[int]([2, 3, 4])
 
@@ -61,7 +54,6 @@ paginas = Array[String](["Que me lo han dejado torcido y apagado. ¡Treinta año
 resource_name = "farol"
 script = ExtResource("respuesta")
 pregunta = "¿Qué le pasa al farol del cruce?"
-ejemplos = PackedStringArray("¿por qué estás enfadado?", "¿qué te pasa?", "¿por qué estás de mal humor?", "háblame del farol", "hay un farol apagado en el cruce", "¿quién ha roto el farol?", "¿cómo se arregla el farol?", "el farol del cruce", "¿has visto el farol torcido?", "¿puedo arreglar el farol?", "¿te ayudo con el farol?", "¿qué te preocupa?", "el farol está roto", "¿le doy una patada al farol?", "vaya cara tienes", "¿por qué no arreglas el farol?")
 dialogo = SubResource("dice_farol")
 ya_no_si = Array[int]([4])
 
@@ -73,7 +65,6 @@ paginas = Array[String](["Lo he visto. Una patada limpia, a media altura. Se not
 resource_name = "farol_arreglado"
 script = ExtResource("respuesta")
 pregunta = "¿Has visto el farol del cruce?"
-ejemplos = PackedStringArray("¿sigues enfadado?", "¿qué te pasa?", "¿estás de mejor humor?", "he arreglado el farol", "ya funciona el farol", "háblame del farol", "el farol del cruce", "le he dado una patada al farol", "¿qué tal el farol?", "ya está el farol", "¿quién ha roto el farol?", "he encendido el farol")
 dialogo = SubResource("dice_farol_arreglado")
 hace_falta = Array[int]([4])
 
@@ -85,7 +76,6 @@ paginas = Array[String](["No les vi la cara. Yo solo vi lo que le hicieron a mi 
 resource_name = "tipos"
 script = ExtResource("respuesta")
 pregunta = "¿Cómo eran esos dos tipos?"
-ejemplos = PackedStringArray("¿quiénes eran esos dos?", "¿qué pinta tenían los dos tipos?", "háblame de los dos tipos", "¿los habías visto antes?", "¿cómo iban vestidos?", "¿eran del pueblo?", "descríbeme a esos tipos", "¿los conocías?", "¿quiénes eran los que la seguían?", "¿eran altos o bajos?", "¿les viste la cara?", "¿qué hacían esos hombres?", "¿quién la seguía?", "los dos tipos", "esos dos hombres", "¿sabes sus nombres?", "¿iban con ella?", "¿quién se la ha llevado?", "¿quién crees que ha sido?", "¿sospechas de alguien?", "¿qué querían esos dos?", "¿dónde están esos dos tipos?", "¿y esos quiénes son?")
 dialogo = SubResource("dice_tipos")
 hace_falta = Array[int]([2])
 ya_no_si = Array[int]([3])
@@ -98,7 +88,6 @@ paginas = Array[String](["No les vi la cara. Pero sé que tropiezan. Yo que tú 
 resource_name = "tipos_ya"
 script = ExtResource("respuesta")
 pregunta = "¿Cómo eran esos dos tipos?"
-ejemplos = PackedStringArray("¿quiénes eran esos dos?", "¿qué pinta tenían los dos tipos?", "háblame de los dos tipos", "¿los habías visto antes?", "¿cómo iban vestidos?", "¿eran del pueblo?", "descríbeme a esos tipos", "¿los conocías?", "¿quiénes eran los que la seguían?", "¿eran altos o bajos?", "¿les viste la cara?", "¿qué hacían esos hombres?", "¿quién la seguía?", "los dos tipos", "esos dos hombres", "¿sabes sus nombres?", "¿iban con ella?", "¿quién se la ha llevado?", "¿quién crees que ha sido?", "¿sospechas de alguien?", "¿qué querían esos dos?", "¿dónde están esos dos tipos?", "¿y esos quiénes son?")
 dialogo = SubResource("dice_tipos_ya")
 hace_falta = Array[int]([2, 3, 4])
 
@@ -110,7 +99,6 @@ paginas = Array[String](["Pasó uno por aquí delante, y me dije: «cuántas pat
 resource_name = "saco"
 script = ExtResource("respuesta")
 pregunta = "¿Qué había en el saco?"
-ejemplos = PackedStringArray("háblame del saco", "¿qué llevaban en el saco?", "¿cómo era el saco?", "¿de verdad pataleaba?", "¿era mi hermana la del saco?", "¿era grande el saco?", "¿estaba viva?", "¿se movía el saco?", "el saco", "¿gritaba?", "¿oíste algo dentro del saco?", "¿seguro que era un saco?", "¿y no hiciste nada?")
 dialogo = SubResource("dice_saco")
 hace_falta = Array[int]([2, 3, 4])
 
@@ -122,7 +110,6 @@ paginas = Array[String](["Por aquí se sale y se entra, no hay otro camino. Y en
 resource_name = "adonde"
 script = ExtResource("respuesta")
 pregunta = "¿Hacia dónde se fue?"
-ejemplos = PackedStringArray("¿adónde fue?", "¿por dónde se marchó?", "¿qué camino cogió?", "¿en qué dirección se fueron?", "¿para qué lado tiró?", "¿adónde se la llevaron?", "¿se fue por ahí?", "¿por qué calle se metió?", "¿salió del pueblo?", "¿volvió a casa?", "¿y luego dónde se metió?", "¿hacia dónde iban?", "¿adónde iba después?", "¿la viste marcharse?", "¿por dónde se fueron los dos tipos?", "¿dónde puede estar ahora?", "¿se fueron juntos?", "¿por dónde salió?")
 dialogo = SubResource("dice_adonde")
 
 [sub_resource type="Resource" id="dice_hora"]
@@ -133,7 +120,6 @@ paginas = Array[String](["Cuando enciendo el último farolillo. Si quieres núme
 resource_name = "hora"
 script = ExtResource("respuesta")
 pregunta = "¿A qué hora estuvo aquí?"
-ejemplos = PackedStringArray("¿cuándo fue eso?", "¿qué hora era?", "¿hace mucho que se fue?", "¿cuánto hace que la viste?", "¿era ya de noche?", "¿fue hace rato?", "¿a qué hora vino?", "¿cuándo estuvo Norma?", "¿qué hora es?", "¿tienes hora?", "¿hace cuánto?", "¿fue esta tarde?", "¿a qué hora se marchó?", "¿sabes la hora?", "¿cuánto tiempo ha pasado?", "¿cuándo la viste?", "¿cuándo se fue?")
 dialogo = SubResource("dice_hora")
 
 [sub_resource type="Resource" id="dice_suceso"]
@@ -144,7 +130,6 @@ paginas = Array[String](["Un farol roto. ¿Te parece poco? A mí me parece una b
 resource_name = "suceso"
 script = ExtResource("respuesta")
 pregunta = "¿Has visto algo raro esta noche?"
-ejemplos = PackedStringArray("¿ha pasado algo raro?", "¿oíste algún ruido?", "¿has visto algo extraño?", "¿ha ocurrido algo en el pueblo?", "¿hay algún problema aquí?", "¿has notado algo fuera de lo normal?", "¿escuchaste gritos?", "¿ha venido algún forastero?", "¿hay gente rara?", "¿ha habido alguna pelea?", "¿viste algo sospechoso?", "¿algo que te llamara la atención?", "¿ha pasado algo malo?", "¿hubo jaleo?", "¿qué ha pasado aquí?", "cuéntame algo raro", "¿has visto a alguien sospechoso?")
 dialogo = SubResource("dice_suceso")
 ya_no_si = Array[int]([4])
 
@@ -156,7 +141,6 @@ paginas = Array[String](["Que alguien me arregle un farol sin que se lo pida tre
 resource_name = "suceso_ya"
 script = ExtResource("respuesta")
 pregunta = "¿Has visto algo raro esta noche?"
-ejemplos = PackedStringArray("¿ha pasado algo raro?", "¿oíste algún ruido?", "¿has visto algo extraño?", "¿ha ocurrido algo en el pueblo?", "¿hay algún problema aquí?", "¿has notado algo fuera de lo normal?", "¿escuchaste gritos?", "¿ha venido algún forastero?", "¿hay gente rara?", "¿ha habido alguna pelea?", "¿viste algo sospechoso?", "¿algo que te llamara la atención?", "¿ha pasado algo malo?", "¿hubo jaleo?", "¿qué ha pasado aquí?", "cuéntame algo raro", "¿has visto a alguien sospechoso?")
 dialogo = SubResource("dice_suceso_ya")
 hace_falta = Array[int]([4])
 
@@ -168,7 +152,6 @@ paginas = Array[String](["Se me ha quemado cuatro veces. Gajes del oficio. Cada 
 resource_name = "bigote"
 script = ExtResource("respuesta")
 pregunta = "¡Menudo bigote!"
-ejemplos = PackedStringArray("me gusta tu bigote", "háblame de tu bigote", "¿desde cuándo tienes bigote?", "qué bigote más grande", "¿te peinas el bigote?", "tu bigote", "¿por qué no te afeitas?", "¿se te quema el bigote?", "¿es de verdad el bigote?", "qué mandíbula tienes")
 dialogo = SubResource("dice_bigote")
 
 [sub_resource type="Resource" id="dice_farolillos"]
@@ -179,7 +162,6 @@ paginas = Array[String](["Cuarenta en noche de mercado, y uno que dejo en mi ven
 resource_name = "farolillos"
 script = ExtResource("respuesta")
 pregunta = "¿Cuántos farolillos enciendes?"
-ejemplos = PackedStringArray("háblame de los farolillos", "¿tú enciendes los farolillos?", "¿quién pone los farolillos?", "¿cómo se encienden los farolillos?", "qué bonitos los farolillos", "¿tienes un farolillo para mí?", "mi farolillo se apaga", "¿con qué se encienden?", "¿quién hace los farolillos?", "¿cuánto duran encendidos?")
 dialogo = SubResource("dice_farolillos")
 
 [sub_resource type="Resource" id="dice_vecinos"]
@@ -190,7 +172,6 @@ paginas = Array[String](["Clotilde vende huevos ahí al fondo, y habla por los d
 resource_name = "vecinos"
 script = ExtResource("respuesta")
 pregunta = "¿Con quién más puedo hablar?"
-ejemplos = PackedStringArray("¿a quién le pregunto?", "¿quién sabrá algo más?", "¿quién más vive aquí?", "háblame de los vecinos", "¿con quién debería hablar ahora?", "¿quién podría haberla visto?", "¿hay más gente en el pueblo?", "¿quién es Tita?", "¿quién es Fermín?", "¿quién es Bruno?", "¿quién es Eliseo?", "¿dónde está Tita?", "¿dónde está Fermín?", "¿alguien más vio algo?", "¿quién más estaba aquí?", "¿conoces a todo el mundo?", "¿quién vive en esa casa?", "háblame de Bruno", "¿qué sabes de Eliseo?", "la gente del pueblo")
 dialogo = SubResource("dice_vecinos")
 
 [sub_resource type="Resource" id="dice_ayuda"]
@@ -201,7 +182,6 @@ paginas = Array[String](["Yo ayudo con luz. Donde haya un farol mío, no te va a
 resource_name = "ayuda"
 script = ExtResource("respuesta")
 pregunta = "¿Me ayudas a buscarla?"
-ejemplos = PackedStringArray("ayúdame", "necesito ayuda", "échame una mano", "¿puedes venir conmigo?", "no sé qué hacer", "¿qué hago ahora?", "estoy perdido", "¿por dónde empiezo?", "acompáñame", "dame una pista", "¿puedes ayudarme?", "ayúdame a encontrar a mi hermana", "¿qué me aconsejas?", "no sé por dónde seguir", "estoy preocupado", "tengo miedo", "¿vienes conmigo a buscarla?", "dame un consejo")
 dialogo = SubResource("dice_ayuda")
 
 [sub_resource type="Resource" id="dice_quien"]
@@ -212,7 +192,6 @@ paginas = Array[String](["Bruno. El farolero. Si por la noche ves dónde pisas, 
 resource_name = "quien"
 script = ExtResource("respuesta")
 pregunta = "¿Quién eres?"
-ejemplos = PackedStringArray("¿cómo te llamas?", "háblame de ti", "¿cuál es tu nombre?", "¿tú quién eres?", "preséntate", "no me has dicho tu nombre", "¿eres de aquí?", "¿vives en el pueblo?", "cuéntame algo de ti")
 dialogo = SubResource("dice_quien")
 
 [sub_resource type="Resource" id="dice_familia"]
@@ -223,7 +202,6 @@ paginas = Array[String](["Mi mujer se acuesta cuando yo me levanto. Nos cruzamos
 resource_name = "familia"
 script = ExtResource("respuesta")
 pregunta = "¿Tienes familia?"
-ejemplos = PackedStringArray("¿estás casado?", "¿tienes hijos?", "háblame de tu familia", "¿tienes hermanos?", "¿vives con alguien?", "¿quiénes son tus padres?", "¿tienes marido?", "¿tienes mujer?", "¿vives solo?", "¿vives sola?", "¿tienes nietos?", "¿cómo es tu familia?", "¿y tu madre?", "¿y tu padre?", "¿tienes novio?", "¿tienes novia?", "¿te has enamorado alguna vez?", "¿estás enamorado?", "¿dónde está tu familia?")
 dialogo = SubResource("dice_familia")
 
 [sub_resource type="Resource" id="dice_infancia"]
@@ -234,7 +212,6 @@ paginas = Array[String](["Era un crío muy miedoso. Dormía con una vela, y mi p
 resource_name = "infancia"
 script = ExtResource("respuesta")
 pregunta = "¿Cómo eras de pequeño?"
-ejemplos = PackedStringArray("¿dónde naciste?", "¿qué hacías de niño?", "cuéntame algo de cuando eras joven", "háblame de tu infancia", "¿siempre has vivido aquí?", "¿llevas mucho tiempo en el pueblo?", "cuéntame tu vida", "¿qué querías ser de mayor?", "¿cómo era el pueblo antes?", "cuéntame un recuerdo", "¿fuiste a la escuela?", "¿a qué jugabas?", "¿te acuerdas de cuando eras pequeña?", "cuéntame tu historia", "¿cómo has llegado hasta aquí?")
 dialogo = SubResource("dice_infancia")
 
 [sub_resource type="Resource" id="dice_gusta"]
@@ -245,7 +222,6 @@ paginas = Array[String](["El silencio. Y las croquetas. Por ese orden, si las cr
 resource_name = "gusta"
 script = ExtResource("respuesta")
 pregunta = "¿Qué te gusta hacer?"
-ejemplos = PackedStringArray("¿qué haces cuando no trabajas?", "¿qué aficiones tienes?", "¿qué te hace feliz?", "¿cuál es tu comida favorita?", "¿qué comes?", "¿cuál es tu color favorito?", "¿te gusta la música?", "¿sabes bailar?", "¿qué haces para divertirte?", "¿te gusta leer?", "¿qué es lo que más te gusta?", "¿qué haces en tu tiempo libre?", "¿cuáles son tus gustos?", "¿te gustan los animales?", "¿qué te gusta comer?", "¿a qué te gusta jugar?")
 dialogo = SubResource("dice_gusta")
 
 [sub_resource type="Resource" id="dice_trabajo"]
@@ -256,7 +232,6 @@ paginas = Array[String](["Subo una escalera, enciendo, bajo una escalera. Cuaren
 resource_name = "trabajo"
 script = ExtResource("respuesta")
 pregunta = "¿Te gusta tu trabajo?"
-ejemplos = PackedStringArray("¿a qué te dedicas?", "¿en qué trabajas?", "¿es difícil tu trabajo?", "¿cuál es tu oficio?", "¿trabajas mucho?", "háblame de tu trabajo", "¿desde cuándo trabajas en esto?", "¿quién te enseñó el oficio?", "¿ganas mucho dinero?", "¿no te cansas de trabajar?", "¿por qué elegiste este trabajo?", "¿qué haces todo el día?", "¿te aburres trabajando?", "¿te gusta ser farolero?", "¿te gusta vender huevos?", "¿te gusta ser relojero?")
 dialogo = SubResource("dice_trabajo")
 
 [sub_resource type="Resource" id="dice_suenos"]
@@ -267,7 +242,6 @@ paginas = Array[String](["Ver amanecer sin tener que apagar nada."])
 resource_name = "suenos"
 script = ExtResource("respuesta")
 pregunta = "¿Con qué sueñas?"
-ejemplos = PackedStringArray("¿cuál es tu sueño?", "¿qué te gustaría hacer?", "¿has viajado mucho?", "¿adónde te gustaría ir?", "¿qué deseas?", "si pudieras pedir un deseo, ¿qué pedirías?", "¿eres feliz?", "¿estás contento con tu vida?", "¿cambiarías algo de tu vida?", "¿has salido alguna vez del pueblo?", "¿has visto el mar?", "¿qué esperas del futuro?", "¿te arrepientes de algo?", "¿qué echas de menos?")
 dialogo = SubResource("dice_suenos")
 
 [sub_resource type="Resource" id="dice_miedo"]
@@ -278,7 +252,6 @@ paginas = Array[String](["A la oscuridad, de toda la vida. ¿Por qué crees que 
 resource_name = "miedo"
 script = ExtResource("respuesta")
 pregunta = "¿A qué le tienes miedo?"
-ejemplos = PackedStringArray("¿te da miedo la noche?", "¿qué te asusta?", "¿tienes miedo de algo?", "¿eres valiente?", "¿tienes pesadillas?", "¿te da miedo la oscuridad?", "¿cuál es tu mayor miedo?", "¿qué es lo que más te asusta?", "¿nunca tienes miedo?", "¿te asustas fácilmente?", "¿qué te da miedo?")
 dialogo = SubResource("dice_miedo")
 
 [sub_resource type="Resource" id="dice_edad"]
@@ -289,7 +262,6 @@ paginas = Array[String](["Cincuenta y pocos. La rodilla, setenta."])
 resource_name = "edad"
 script = ExtResource("respuesta")
 pregunta = "¿Cuántos años tienes?"
-ejemplos = PackedStringArray("¿qué edad tienes?", "¿eres muy mayor?", "¿cuándo es tu cumpleaños?", "¿cuándo naciste?", "dime tu edad", "pareces joven", "¿cuántos años cumples?", "¿en qué año naciste?")
 dialogo = SubResource("dice_edad")
 
 [sub_resource type="Resource" id="dice_bosque"]
@@ -300,7 +272,6 @@ paginas = Array[String](["El único sitio donde no me han pedido nunca un farol.
 resource_name = "bosque"
 script = ExtResource("respuesta")
 pregunta = "¿Qué hay en el bosque oscuro?"
-ejemplos = PackedStringArray("háblame del bosque oscuro", "¿qué sabes del bosque?", "¿es peligroso el bosque?", "¿adónde lleva el camino de arriba?", "¿has entrado en el bosque?", "¿quién vive en el bosque?", "¿se puede ir al bosque?", "¿qué hay al final del camino?", "¿por qué está tan oscuro?", "quiero ir al bosque", "vengo del bosque", "¿da miedo el bosque?", "¿qué hay más allá del cruce?", "el bosque oscuro")
 dialogo = SubResource("dice_bosque")
 
 [sub_resource type="Resource" id="dice_castanitos"]
@@ -311,7 +282,6 @@ paginas = Array[String](["Se me duermen dentro de los faroles, por el calorcito.
 resource_name = "castanitos"
 script = ExtResource("respuesta")
 pregunta = "¿Qué sabes de los castañitos?"
-ejemplos = PackedStringArray("¿qué son los castañitos?", "me he peleado con un bicho gigante", "hay escarabajos en el camino", "los bichos me han atacado", "¿son peligrosos los castañitos?", "he vencido al castañito gigante", "¿qué son esos bichos que vuelan?", "un escarabajo con cuernos", "¿de dónde salen los bichos?", "¿sabes algo del monstruo?", "he visto un bicho enorme", "me ha embestido un castañito", "háblame de los castañitos", "los bichos del bosque", "le he quitado un colmillo al gigante")
 dialogo = SubResource("dice_castanitos")
 
 [sub_resource type="Resource" id="dice_mercado"]
@@ -322,7 +292,6 @@ paginas = Array[String](["Noche de mercado. Para vosotros, fiesta. Para mí, esc
 resource_name = "mercado"
 script = ExtResource("respuesta")
 pregunta = "¿Qué se celebra esta noche?"
-ejemplos = PackedStringArray("¿qué fiesta es esta?", "¿por qué hay tanta luz?", "¿hasta cuándo dura el mercado?", "¿siempre hay mercado?", "¿qué es todo esto?", "¿por qué está todo el mundo despierto?", "¿hay mercado todas las noches?", "¿qué tal va la venta?", "¿cómo va la noche?", "qué bonito está el pueblo", "me gustan los farolillos", "háblame del pueblo", "¿qué se puede hacer aquí?", "¿qué pueblo es este?", "¿cómo se llama el pueblo?", "¿qué venden en los otros puestos?", "¿estás cansada?")
 dialogo = SubResource("dice_mercado")
 
 [sub_resource type="Resource" id="dice_antes"]
@@ -333,7 +302,6 @@ paginas = Array[String](["El huevo, la gallina... Lo primero fue la luz. Y punto
 resource_name = "antes"
 script = ExtResource("respuesta")
 pregunta = "¿Qué fue antes, el huevo o la gallina?"
-ejemplos = PackedStringArray("¿el huevo o la gallina?", "¿qué va primero, la gallina o el huevo?", "¿quién fue primero, el huevo o la gallina?", "cuéntame un chiste", "dime algo gracioso", "¿sabes algún chiste?", "hazme reír", "una adivinanza")
 dialogo = SubResource("dice_antes")
 
 [sub_resource type="Resource" id="dice_saludo"]
@@ -344,7 +312,6 @@ paginas = Array[String](["Buenas serán para ti."])
 resource_name = "saludo"
 script = ExtResource("respuesta")
 pregunta = "¡Hola!"
-ejemplos = PackedStringArray("buenas noches", "buenas", "hola, ¿qué tal?", "¿cómo estás?", "hola, señora", "saludos", "muy buenas", "¿qué tal estás?", "encantado de conocerte", "¿todo bien?", "perdona", "disculpe", "oye", "buenos días", "buenas tardes", "¿puedo hacerte una pregunta?")
 dialogo = SubResource("dice_saludo")
 
 [sub_resource type="Resource" id="dice_gracias"]
@@ -355,7 +322,6 @@ paginas = Array[String](["Bah. Quita, quita."])
 resource_name = "gracias"
 script = ExtResource("respuesta")
 pregunta = "¡Gracias!"
-ejemplos = PackedStringArray("muchas gracias", "gracias por todo", "te lo agradezco", "qué amable", "eres muy maja", "me has ayudado mucho", "mil gracias", "eres un sol", "me caes bien", "vale, gracias", "perfecto", "qué simpática")
 dialogo = SubResource("dice_gracias")
 
 [sub_resource type="Resource" id="dice_insulto"]
@@ -366,7 +332,6 @@ paginas = Array[String](["Eso me lo dicen los mosquitos todas las noches, y aqu�
 resource_name = "insulto"
 script = ExtResource("respuesta")
 pregunta = "¡Qué antipático!"
-ejemplos = PackedStringArray("eres tonta", "cállate", "eres fea", "vete a paseo", "idiota", "imbécil", "me caes mal", "qué pesada eres", "no sirves para nada", "hueles mal", "eres una inútil", "mentirosa", "no te creo", "te voy a pegar", "vieja", "estúpida", "menuda cara tienes", "tonta del bote", "qué antipático", "eres tonto", "eres idiota", "viejo", "feo", "mentiroso")
 dialogo = SubResource("dice_insulto")
 
 [sub_resource type="Resource" id="dice_adios"]
@@ -377,7 +342,6 @@ paginas = Array[String](["Hala. Y no te salgas de la luz."])
 resource_name = "adios"
 script = ExtResource("respuesta")
 pregunta = "Adiós"
-ejemplos = PackedStringArray("hasta luego", "me voy", "nos vemos", "hasta mañana", "chao", "tengo que irme", "me marcho", "ya no quiero nada más", "eso es todo", "nada más", "hasta pronto", "me tengo que ir", "ya está", "nada, déjalo")
 dialogo = SubResource("dice_adios")
 se_despide = true
 
@@ -386,5 +350,4 @@ script = ExtResource("ficha")
 nombre = "Bruno"
 saludo = SubResource("dice_ficha_saludo")
 al_volver = SubResource("dice_ficha_al_volver")
-no_entiende = SubResource("dice_ficha_no_entiende")
 respuestas = Array[ExtResource("respuesta")]([SubResource("respuesta_norma"), SubResource("respuesta_norma_pistas"), SubResource("respuesta_norma_con_farol"), SubResource("respuesta_farol"), SubResource("respuesta_farol_arreglado"), SubResource("respuesta_tipos"), SubResource("respuesta_tipos_ya"), SubResource("respuesta_saco"), SubResource("respuesta_adonde"), SubResource("respuesta_hora"), SubResource("respuesta_suceso"), SubResource("respuesta_suceso_ya"), SubResource("respuesta_bigote"), SubResource("respuesta_farolillos"), SubResource("respuesta_vecinos"), SubResource("respuesta_ayuda"), SubResource("respuesta_quien"), SubResource("respuesta_familia"), SubResource("respuesta_infancia"), SubResource("respuesta_gusta"), SubResource("respuesta_trabajo"), SubResource("respuesta_suenos"), SubResource("respuesta_miedo"), SubResource("respuesta_edad"), SubResource("respuesta_bosque"), SubResource("respuesta_castanitos"), SubResource("respuesta_mercado"), SubResource("respuesta_antes"), SubResource("respuesta_saludo"), SubResource("respuesta_gracias"), SubResource("respuesta_insulto"), SubResource("respuesta_adios")])

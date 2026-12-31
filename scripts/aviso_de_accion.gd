@@ -40,6 +40,7 @@ func _process(delta: float) -> void:
 		_fuerza = lerpf(_objeto.se_ve(jugador.global_position) * fuerza_de_lejos, 1.0, _a_mano)
 	# Sale girando, como un destello.
 	_estrella.rotation = (1.0 - ease(_abierto, 0.4)) * -PI / 2.0
+	_estrella.visible = _objeto.con_destello
 	_estrella.modulate = Color(_objeto.color_del_destello, _fuerza)
 	_tecla.modulate.a = _a_mano
 	scale = Vector2.ONE * lerpf(0.4, 1.0, ease(_abierto, 0.4))

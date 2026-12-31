@@ -6,7 +6,7 @@ extends PanelContainer
 ## Las que no son una letra y no se entienden con el nombre que les da Godot.
 const NOMBRES: Dictionary[Key, String] = {
 	KEY_LEFT: "←", KEY_UP: "↑", KEY_RIGHT: "→", KEY_DOWN: "↓",
-	KEY_SHIFT: "Mayús", KEY_CTRL: "Ctrl", KEY_ALT: "Alt", KEY_ENTER: "Intro", KEY_KP_ENTER: "Intro",
+	KEY_SHIFT: "Mayús", KEY_CTRL: "Ctrl", KEY_ALT: "Alt", KEY_ESCAPE: "Esc", KEY_ENTER: "Intro", KEY_KP_ENTER: "Intro",
 	KEY_TAB: "Tab", KEY_BACKSPACE: "Borrar", KEY_DELETE: "Supr", KEY_INSERT: "Ins", KEY_CAPSLOCK: "Bloq Mayús",
 	KEY_HOME: "Inicio", KEY_END: "Fin", KEY_PAGEUP: "Re Pág", KEY_PAGEDOWN: "Av Pág",
 }
@@ -67,6 +67,9 @@ static func nombre_de(tecla: InputEventKey) -> String:
 
 ## La misma tecla escribe una letra u otra según el idioma del teclado. El navegador no lo dice, así que allí vale la que se vio al pulsarla.
 static func _segun_el_teclado(tecla: InputEventKey) -> Key:
+	# Las de los menús, que no se cambian, no van por su sitio.
+	if tecla.physical_keycode == KEY_NONE:
+		return tecla.keycode
 	if OS.has_feature("web"):
 		return tecla.key_label if tecla.key_label != KEY_NONE else tecla.physical_keycode
 	return DisplayServer.keyboard_get_label_from_physical(tecla.physical_keycode)

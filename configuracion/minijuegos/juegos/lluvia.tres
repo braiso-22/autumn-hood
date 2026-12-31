@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Presentacion" format=3]
+
+[ext_resource type="Script" path="res://scripts/minijuegos/presentacion.gd" id="1"]
+[ext_resource type="VideoStream" path="res://assets/videos/lluvia.ogv" id="2"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Lluvia de bombas"
+video = ExtResource("2")
+instrucciones = Array[String](["Las bombas explotan a los dos segundos de caer. Apártate.", "Cada uno tiene tres vidas, y gana quien quede en pie.", "Si le das una patada a un rival, se queda sin aguante."])
+en_solitario = Array[String](["Tú y las bombas: explotan a los dos segundos de caer.", "Tienes tres vidas. Aguanta todo lo que puedas."])

@@ -53,7 +53,7 @@ rings = 12
 ficha = ExtResource("2_ficha")
 
 [node name="Interactuable" parent="."]
-sitio_del_aviso = Vector3(0, 1.75, 0)
+sitio_del_aviso = Vector3(0, 2, 0)
 
 [node name="Plano" parent="."]
 transform = Transform3D(0.88312, -0.11072, 0.4559, 0, 0.97175, 0.236, -0.46916, -0.20841, 0.85817, 1.4, 1.6, 3.5)

@@ -3341,15 +3341,14 @@ Las dos zonas, los cinco vecinos, los favores y las pistas ya están. Faltan la 
 
 - **Un vecino son datos, no una clase por persona.** `Vecino` es una sola escena, y lo que cambia va en su `Ficha`: el nombre, el saludo y lo que sabe contestar. El
   modelo se le pone dentro.
-- **Cada `Respuesta` lleva el texto y las maneras de preguntar por ella** (D346). También dice qué hace falta saber ya para que la dé, y qué se aprende con ella. Así
+- **Cada `Respuesta` lleva el texto y la pregunta que se elige** (D363). También dice qué hace falta saber ya para que la dé, y qué se aprende con ella. Así
   Bruno solo se decide cuando se tienen las otras dos pistas, sin código para él.
 - **Las pistas son hechos de la `Memoria`**, que ya va con el personaje de una zona a otra. No hace falta un cuaderno de pistas aparte.
-- **`Conversacion` son las reglas**: qué respuestas valen ahora y qué se apunta. No sabe de nodos ni de pantallas. `Charla` es la caja en la que se escribe o se habla.
-- **`Interprete` solo entiende la frase**: recibe lo que se ha dicho y las respuestas posibles, y devuelve las más parecidas y si está claro. Cambiarlo no toca lo demás.
+- **`Conversacion` son las reglas**: qué respuestas valen ahora y qué se apunta. No sabe de nodos ni de pantallas. `Charla` es la caja en la que se elige qué preguntar.
 - **La conversación la guarda el vecino,** así que se acuerda de lo que ya se ha hablado y la segunda vez saluda de otra manera.
 - **Mientras se habla, la cámara va al `Plano` del vecino,** por encima del hombro del personaje, y se le ve la cara. Clotilde está de espaldas a la vista de juego, así que si no,
   no se le vería.
-- **Lo que dice cada uno está en `dialogos/vecinos/`:** unas 30 respuestas por vecino, también sobre su vida, y entre 430 y 600 maneras de preguntar. Se puede cambiar desde Godot.
+- **Lo que dice cada uno está en `dialogos/vecinos/`:** unas 30 respuestas por vecino, también sobre su vida. Se puede cambiar desde Godot.
 - **Una respuesta deja de darse cuando ya hay otra mejor** (`ya_no_si`). Tita, sin la cometa, la pide; con ella, cuenta lo que vio. Es la misma pregunta con dos respuestas, y nunca valen las dos a la vez.
 - **Los favores no tienen código propio.** Una patada a un `Golpeable` apunta un hecho con `Recuerdo`, y él pone en marcha la animación. Al volver a la zona se repite solo, lejos de la vista, y todo queda como estaba.
 - **`LuzDeTita` solo la alumbra a ella,** para no gastar el cupo de luces del suelo en la web.
@@ -3379,13 +3378,12 @@ classDiagram
         +String nombre
         +Dialogo saludo
         +Dialogo al_volver
-        +Dialogo no_entiende
+        +hace_falta_para_avanzar(memoria) bool
     }
     class Respuesta {
         <<Resource>>
         +Dialogo dialogo
         +String pregunta
-        +ejemplos
         +hace_falta
         +ya_no_si
         +se_aprende
@@ -3401,10 +3399,6 @@ classDiagram
         +posibles() Respuestas
         +sugerencias(cuantas) Respuestas
         +dar(respuesta) Dialogo
-    }
-    class Interprete {
-        <<RefCounted>>
-        +entender(frase, posibles) Entendido
     }
     class Memoria {
         <<RefCounted>>
@@ -3422,11 +3416,11 @@ classDiagram
     Vecino --> Ficha
     Ficha *-- Respuesta
     Charla --> CuadroDeDialogo : enseña lo que dice
-    Charla --> Interprete : qué ha preguntado
     Vecino *-- Conversacion : se acuerda
     Charla --> Conversacion
-    Charla --> AjustesCharla : cuándo duda
     Vecino ..> Charla : abordado, en la escena
+    Charla *-- OpcionDeCharla : una por pregunta
+    MarcasDeVecinos --> Vecino : dónde y cuál
     Conversacion --> Ficha
     Conversacion --> Memoria : mira y apunta
     RequisitoDeSaber --> Memoria : las tres pistas
@@ -3457,27 +3451,18 @@ sequenceDiagram
     actor P as Quien juega
     participant V as Vecino
     participant C as Charla
-    participant I as Interprete
     participant R as Conversacion
     participant M as Memoria
     P->>V: usar
     V->>C: abordado, hablar_con(Clotilde)
-    C-->>P: su saludo, y la caja para escribir o hablar
-    P->>C: «¿Has visto a una chica pelirroja?»
-    C->>R: posibles()
+    C-->>P: su saludo
+    C->>R: sugerencias(4)
     R->>M: qué se sabe ya
-    C->>I: entender(la frase, las posibles)
-    alt está claro
-        I-->>C: la de Norma
-        C->>R: dar(la de Norma)
-        R->>M: apunta la pista
-        C-->>P: «Me compró una docena. Y dos tipos no le quitaban ojo.»
-    else hay duda
-        I-->>C: dos o tres parecidas
-        C-->>P: «¿Quieres decir...?», y elige
-    else no se parece a nada
-        C-->>P: «De eso no sé nada.»
-    end
+    C-->>P: cuatro preguntas, y «Irme»
+    P->>C: «¿Has visto a mi hermana Norma?»
+    C->>R: dar(la de Norma)
+    R->>M: apunta la pista
+    C-->>P: «Me compró una docena. Y dos tipos no le quitaban ojo.»
 ```
 
 ### Por decidir
@@ -3489,9 +3474,9 @@ sequenceDiagram
 
 ## Hablar con los vecinos
 
-Intención: [0067](intenciones/0067-hablar-con-los-vecinos.md). Estado: en curso. Con los cinco vecinos ya se habla, escribiendo o con el mando. Faltan la voz, e5 y más respuestas.
+Intención: [0067](intenciones/0067-hablar-con-los-vecinos.md). Estado: hecha, con los cinco vecinos.
 
-En el pueblo se escribe o se dice lo que se quiera, y el vecino contesta con una de sus respuestas.
+En el pueblo se elige qué preguntar, y el vecino contesta.
 
 ### Decisiones
 
@@ -3499,95 +3484,26 @@ En el pueblo se escribe o se dice lo que se quiera, y el vecino contesta con una
 - Porqué: lo decidió el usuario. Es barato, y un vecino no puede inventarse pistas.
 - Descartado: un modelo que genere la respuesta mientras se juega.
 
-**D298. Sustituida por la D346.** Decía: la elige un modelo local, `multilingual-e5-small`, que compara lo que se escribe con unas 20 maneras de preguntar cada cosa, y se queda con la más
-parecida.
-- Porqué: lo decidió el usuario tras ver la prueba. No necesita servidor, clave ni conexión, y si algo falla se arregla añadiendo ejemplos.
-- Probado el 2026-12-29 fuera del juego, con un vecino de 15 respuestas y 26 frases que no coincidían con ningún ejemplo:
+**D363. No se escribe ni se habla por voz: se elige siempre entre cuatro preguntas, con mando, teclado o ratón.** Primero salen las que aún no se han hecho, y entre ellas, las que
+hacen avanzar la historia. «Irme» está siempre.
+- Porqué: lo decidió el usuario el 2026-12-31. Todos juegan igual, y nadie se queda sin una pista por no dar con las palabras.
+- Sustituye a las decisiones D298 a D301 y D346 a D348: escribir lo que se quisiera, hablar con Whisper, que no llegó a hacerse, y elegir solo con el mando.
+- Se ha quitado también lo que servía para entender lo escrito: `Interprete`, `AjustesCharla`, los ejemplos de cada respuesta y el «no te entiendo» de cada vecino. Está en git, en la
+  versión 0.7.1, con las pruebas que se hicieron en este documento.
+- Se llega a todas las respuestas menos a la de «Adiós», que solo se podía escribir.
 
-  | | Acierta a la primera | La buena está entre las tres primeras | Tarda, en un M3 Pro |
-  |---|---|---|---|
-  | e5, con 20 maneras de preguntar cada cosa | 23 de 26 | 25 de 26 | 1,3 ms |
-  | GLiNER2.5-multi-Decide, solo con el nombre de cada respuesta | 15 de 26 | Sin medir | 77 ms |
+**D364. En la charla se ve qué tecla pulsa cada cosa:** la opción seleccionada lleva la de la acción principal, e «Irme», siempre la suya, Escape o el botón de abajo del mando.
+- Porqué: lo pidió el usuario. Los botones del mando se dibujan por su sitio, como en el resto del juego (D206).
+- Una opción se elige con la misma tecla con la que se pasa el diálogo, aunque se haya cambiado en los controles. Intro también vale.
+- Pasar el ratón por encima selecciona, para que solo haya una marcada.
 
-- Las frases y los ejemplos los escribió Claude, así que con gente de verdad acertará menos.
-- Descartado: Jev, de TypeSafe, a través de OpenRouter, que necesita conexión y un servidor que guarde la clave, porque el juego es público. Queda de reserva por
-  si e5 no va bien en Godot. GLiNER, que acierta menos y es más grande.
-
-**D299. También se les puede hablar por el micrófono.** Un modelo como Whisper pasa la voz a texto en el propio ordenador, y desde ahí todo sigue igual que si se
-hubiera escrito.
-- Porqué: lo pidió el usuario. Así con el mando también se dice lo que se quiera.
-
-```mermaid
-flowchart LR
-    M[Micrófono] --> W[Whisper<br/>voz a texto] --> T[Texto]
-    K[Teclado] --> T
-    T --> E[Interprete<br/>qué se ha preguntado] --> R[Respuesta ya escrita]
-```
-
-**D300. Para la voz se usa Whisper `small`, y se descarga aparte, solo si se quiere.** Ocupa unos 190 MB.
-- Porqué: lo decidió el usuario. Acierta casi lo mismo que escribiendo, y el juego no engorda para quien no vaya a hablar.
-- Descartado: `base`, que falla bastante más; incluirlo siempre en el juego.
-- Probado el 2026-12-29 fuera del juego, en un M3 Pro con su gráfica, leyendo con cuatro voces del Mac las mismas 26 frases de la D298. Escritas, e5
-  acierta 23 a la primera:
-
-  | | A la primera | Entre las tres primeras | A la primera, con ruido | Entre las tres, con ruido | Tarda | Ocupa |
-  |---|---|---|---|---|---|---|
-  | `base` | 17 | 22 | 9 | 17 | 0,07 s | 60 MB |
-  | `small` | 22 | 25 | 15 | 21 | 0,2 s | 190 MB |
-
-  Ayuda dejar medio segundo de silencio al principio y al final, y darle a Whisper una lista con los nombres del juego. Dos de las voces eran muy robóticas. Falta
-  probarlo con voces de verdad y dentro de Godot, con el plugin `godot-whisper`, que anuncia Mac, Windows y web.
-
-**D301. La caja en la que se escribe a un vecino lleva un botón de micrófono, y si no está descargado, al pulsarlo se pregunta si se quiere descargar**, diciendo que son
-unos 190 MB. También se activa en los ajustes.
-- Porqué: lo pidió el usuario, como la caja de Claude. Se descubre justo cuando hace falta.
-
-```mermaid
-stateDiagram-v2
-    state "Sin descargar" as Sin
-    state "Aviso: ¿descargar unos 190 MB?" as Aviso
-    [*] --> Sin
-    Sin --> Aviso : micrófono, o los ajustes
-    Aviso --> Sin : ahora no
-    Aviso --> Descargando : descargar
-    Descargando --> Sin : se cancela o falla
-    Descargando --> Listo : termina
-    Listo --> Escuchando : micrófono
-    Escuchando --> Listo : el texto sale en la caja
-```
-
-**D346. La elige un método propio, sin modelo ni descargas.** Parte las palabras en trozos de tres letras y busca la pregunta escrita que más se parece, dando más peso a los
-trozos raros.
-- Porqué: lo decidió el usuario el 2026-12-30. El plugin para usar e5 en Godot, NobodyWho, no tiene versión web, y el juego sí. Medido fuera del juego con los mismos
-  ejemplos y 71 frases que no están en ellos, 45 de ellas nuevas y con faltas de ortografía:
-
-  | | A la primera | Entre las tres primeras | Añade al juego | Web |
-  |---|---|---|---|---|
-  | e5 | 59 de 71 | 67 de 71 | Unos 120 MB, más el plugin | No |
-  | Sin modelo | 60 de 71 | 70 de 71 | Nada | Sí |
-
-- Todas las frases las escribió Claude, así que con gente de verdad acertará menos. Aguanta bien las faltas, pero no los sinónimos: se arregla añadiendo ejemplos.
-- Si se queda corto, `Interprete` es lo único que hay que cambiar.
-
-**Más adelante, e5 y más respuestas.** El usuario probó a Clotilde el 2026-12-30. Lo que hay le sirve de momento, pero no le gusta: quiere poner e5 y muchas más respuestas, para poder
-hablar con los vecinos de su vida y de lo que sea.
-
-**D347. Cuando no está claro, se enseñan hasta tres preguntas parecidas y elige quien juega.** Si no se parece a nada, el vecino dice que no sabe.
-- Porqué: lo aprobó el usuario. Es mejor preguntar que contestar otra cosa.
-- Desde qué parecido se duda está en `configuracion/charla.tres`.
-
-**D348. Con el mando no se escribe: se elige entre cuatro preguntas, primero las que aún no se han hecho.**
-- Porqué: lo aprobó el usuario. Cuando esté la voz (D299), también se podrá hablar.
-
-### Por decidir
-
-- Cómo poner e5 (D346): el plugin NobodyWho no tiene versión web, así que hay que buscar otra manera o usar e5 solo en Windows y Mac.
-- Mientras se descarga. Propuesta: se puede seguir jugando y escribiendo, con lo que falta a la vista junto al micrófono y en los ajustes.
-- Si se puede borrar desde los ajustes. Propuesta: sí.
-- Cómo se habla. Propuesta: mantener pulsado. El texto sale en la caja y se envía aparte, así que se puede corregir antes de que el vecino conteste.
-- El permiso del micrófono: en Mac hay que declararlo al exportar, y hoy no lo está.
-- Qué hace quien no tenga micrófono o no quiera hablar, y la web si los modelos no funcionan ahí. Propuesta: elegir de una lista de preguntas.
-- Con qué se ejecuta en Godot 4.8. El candidato es NobodyWho. Al probarlo, medir la memoria y lo que crece la descarga, unos 120 MB.
+**D365. Cada vecino lleva una marca encima: una exclamación si todavía hace falta hablar con él para avanzar, y un bocadillo si es solo por charlar.** Sustituye al destello. La
+tecla sigue saliendo al lado cuando se está cerca, y hablando se esconden todas.
+- Porqué: lo pidió el usuario. Dice con quién hablar primero, y la forma se distingue sin depender del color.
+- Cuál toca sale de los datos: hay exclamación mientras alguna de sus respuestas enseñe algo que no se sabe (`se_aprende`). Al aprenderlo, pasa a bocadillo.
+- Tita la lleva hasta que cuenta lo que vio, también mientras espera su cometa. Bruno lleva bocadillo, porque su pista ayuda pero no hace falta (D352).
+- La exclamación da saltitos y se ve desde 40 metros; el bocadillo, desde 14, para no llenar la pantalla.
+- Las pone `MarcasDeVecinos`, en la interfaz. El `Interactuable` de los vecinos va sin destello (`con_destello`).
 
 ## Menú de inicio y controles
 
@@ -4274,6 +4190,16 @@ reaccionar, lo que apuntan y las veces que esquivan.
 - Porqué: se ve siempre a los demás, y en eso consisten los dos juegos.
 - Descartado: partir la pantalla, que con cuatro deja trozos pequeños y dibuja la escena cuatro veces.
 - En LAN, quien juega solo en su ordenador puede elegir otra (D285).
+
+**D366. En la preparación se ve un vídeo corto del juego elegido, con las instrucciones debajo, al lado de los jugadores.** Dura entre seis y ocho segundos, sin
+sonido, y se repite.
+- Porqué: lo pidió el usuario. Se entiende antes viéndolo que leyéndolo.
+- Los jugadores ocupan menos: van en tarjetas, en dos columnas. También lo pidió el usuario.
+- Son partidas de NPC grabadas, sin marcador ni nombres. Se hacen con `fuentes/videos/grabar.sh`, y hay que repetirlas si cambia mucho un juego.
+- Van en Theora, el único vídeo que reproduce Godot, y ocupan unos 11 MB entre los cuatro. Más comprimidos se estropeaban.
+- Lo de cada juego (nombre, vídeo e instrucciones) está en una `Presentacion`, en `configuracion/minijuegos/juegos/`.
+- El vídeo se para al empezar a jugar, para no gastar en lo que no se ve.
+- Descartado: una partida de NPC en directo, que haría trabajar a la gráfica todo el rato (D269).
 
 **D266. Se recuerda lo último que se eligió y los nombres**, en `user://minijuegos.cfg`. De los resultados solo se guarda el récord de la lluvia (D290).
 
